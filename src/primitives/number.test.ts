@@ -37,6 +37,6 @@ describe('number', () => {
     it('should fail on non-numeric input', () => {
         const result = number('abc');
 
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['float', 'integer']);
     });
 });

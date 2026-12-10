@@ -99,6 +99,7 @@ Parse a floating point number.
 float('1.23'); // { ok: true, value: 1.23, index: 4 }
 float('-2.5'); // { ok: true, value: -2.5, index: 4 }
 float('1.23abc'); // { ok: true, value: 1.23, index: 4 }
+float('12'); // { ok: false, index: 0, expected: ['float'] }
 ```
 
 ### `hexDigit`
@@ -123,6 +124,7 @@ Parse an identifier — starts with letter or underscore, no leading digit, no h
 
 ```typescript
 identifier('variable_name'); // { ok: true, value: 'variable_name', index: 13 }
+identifier('1st'); // { ok: false, index: 0, expected: ['identifier'] }
 ```
 
 ### `integer`
@@ -133,6 +135,7 @@ Parse a signed integer.
 integer('42'); // { ok: true, value: 42, index: 2 }
 integer('-7'); // { ok: true, value: -7, index: 2 }
 integer('123abc'); // { ok: true, value: 123, index: 3 }
+integer('x'); // { ok: false, index: 0, expected: ['integer'] }
 ```
 
 ### `letter`

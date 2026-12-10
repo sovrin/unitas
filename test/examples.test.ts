@@ -763,6 +763,12 @@ describe('examples from source', () => {
             expect(result1).toEqual({ ok: true, value: -2.5, index: 4 });
             const result2 = float('1.23abc');
             expect(result2).toEqual({ ok: true, value: 1.23, index: 4 });
+            const result3 = float('12');
+            expect(result3).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['float'],
+            });
         });
 
         it('hexDigit: Parse a single hexadecimal digit.', () => {
@@ -782,6 +788,12 @@ describe('examples from source', () => {
                 value: 'variable_name',
                 index: 13,
             });
+            const result1 = identifier('1st');
+            expect(result1).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['identifier'],
+            });
         });
 
         it('integer: Parse a signed integer.', () => {
@@ -791,6 +803,12 @@ describe('examples from source', () => {
             expect(result1).toEqual({ ok: true, value: -7, index: 2 });
             const result2 = integer('123abc');
             expect(result2).toEqual({ ok: true, value: 123, index: 3 });
+            const result3 = integer('x');
+            expect(result3).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['integer'],
+            });
         });
 
         it('letter: Parse a single letter.', () => {

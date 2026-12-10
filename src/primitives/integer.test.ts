@@ -30,11 +30,11 @@ describe('integer', () => {
 
     it('should fail on non-numeric input', () => {
         const result = integer('abc');
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['integer']);
     });
 
     it('should fail on empty input', () => {
         const result = integer('');
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['integer']);
     });
 });
