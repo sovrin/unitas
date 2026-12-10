@@ -433,6 +433,16 @@ describe('examples from source', () => {
             expect(result1).toEqual({ ok: true, value: 'b', index: 3 });
         });
 
+        it('trace: Logs to `console.error` by default, so it never mixes into stdout.', () => {
+            const lines = [];
+            const result0 = trace('num', digits, (line) => lines.push(line))(
+                '12',
+            );
+            expect(result0).toEqual({ ok: true, value: 12, index: 2 });
+            const result1 = lines;
+            expect(result1).toEqual(['num @0 "12" → ok 12 @2']);
+        });
+
         it('unless: Parse unless condition is true (inverse of guard).', () => {
             const result0 = unless(false, string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
