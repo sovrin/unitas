@@ -42,6 +42,7 @@ export * from './outer';
 export * from './padded';
 export * from './parenthesized';
 export * from './peek';
+export * from './permutation';
 export * from './postfix';
 export * from './prefix';
 export * from './pure';

@@ -328,6 +328,25 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'hello', index: 0 });
         });
 
+        it('permutation: When every member may be left out, use {@link optionalPermutation}.', () => {
+            const result0 = permutation(char('a'), char('b'), char('c'))('cab');
+            expect(result0).toEqual({
+                ok: true,
+                value: ['a', 'b', 'c'],
+                index: 3,
+            });
+            const result1 = permutation(optional(char('a')), char('b'))('ba');
+            expect(result1).toEqual({ ok: true, value: ['a', 'b'], index: 2 });
+            const result2 = permutation(optional(char('a')), char('b'))('b');
+            expect(result2).toEqual({ ok: true, value: [null, 'b'], index: 1 });
+            const result3 = permutation({ a: char('a'), b: char('b') })('ba');
+            expect(result3).toEqual({
+                ok: true,
+                value: { a: 'a', b: 'b' },
+                index: 2,
+            });
+        });
+
         it('postfix: Apply zero or more postfix operators to an atom.', () => {
             const result0 = postfix(
                 digits,
