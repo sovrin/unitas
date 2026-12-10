@@ -20,6 +20,7 @@ npm run format            # oxfmt (format all files)
 npm run generate:index    # regenerate all index.ts barrel files from source
 npm run generate:readme   # regenerate README.md and doc/api/*.md from JSDoc examples
 npm run test:extract      # extract JSDoc @examples from .js files into test/examples.test.ts
+npm run eval:mcp          # score how well the MCP server's find/describe pick the right export
 ```
 
 Run a single test file:

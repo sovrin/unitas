@@ -87,6 +87,7 @@
         "test:types": "attw --pack .",
         "test:extract": "tsx bin/extract-examples.mjs && oxfmt ./test/examples.test.ts",
         "test:coverage": "vitest run --coverage",
+        "eval:mcp": "node bin/eval-mcp.mjs",
         "generate:index": "tsx bin/generate-index.mjs",
         "generate:readme": "tsx bin/generate-readme.mjs && oxfmt ./README.md ./doc/api ./mcp/catalog.json",
         "lint": "oxlint && node bin/check-test-imports.mjs",
