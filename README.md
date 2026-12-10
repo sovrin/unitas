@@ -78,7 +78,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | a fixed number of characters, or a run      | `take`, `takeWhile`                                                                        |
 | a keyword not glued to more word characters | `word`                                                                                     |
 | a token, eating trailing whitespace         | `token`, `lexeme`                                                                          |
-| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `literal`, `line`, `rest`              |
+| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
 | a character class                           | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
 | whitespace or a line break                  | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
@@ -436,41 +436,41 @@ Factories that match the input string directly. **13** exports — [full referen
 
 Ready-made parsers for the usual suspects. **33** exports — [full reference →][api-primitives]
 
-|                                         |                                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------ |
-| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                               |
-| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                               |
-| [`anyChar`][primitives-anychar]         | Parse any single character.                                                          |
-| [`bool`][primitives-bool]               | Parse a boolean literal.                                                             |
-| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                              |
-| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                           |
-| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                     |
-| [`eof`][primitives-eof]                 | Match the end of the input.                                                          |
-| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                             |
-| [`float`][primitives-float]             | Parse a floating point number.                                                       |
-| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                    |
-| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                            |
-| [`identifier`][primitives-identifier]   | Parse an identifier — starts with letter or underscore, no leading digit, no hyphen. |
-| [`integer`][primitives-integer]         | Parse a signed integer.                                                              |
-| [`letter`][primitives-letter]           | Parse a single letter.                                                               |
-| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                               |
-| [`line`][primitives-line]               | Parse until end of line.                                                             |
-| [`literal`][primitives-literal]         | Parse a word-like value including hyphens.                                           |
-| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                     |
-| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                     |
-| [`nl`][primitives-nl]                   | Parse a newline character.                                                           |
-| [`number`][primitives-number]           | Parse an integer or float.                                                           |
-| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                          |
-| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                          |
-| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                   |
-| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                     |
-| [`space`][primitives-space]             | Parse a single space character.                                                      |
-| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                |
-| [`tab`][primitives-tab]                 | Parse tab character.                                                                 |
-| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                    |
-| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                     |
-| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                |
-| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                           |
+|                                         |                                                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                                                              |
+| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                                                              |
+| [`anyChar`][primitives-anychar]         | Parse any single character.                                                                                         |
+| [`bool`][primitives-bool]               | Parse a boolean literal.                                                                                            |
+| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                                                             |
+| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                                                          |
+| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                                                    |
+| [`eof`][primitives-eof]                 | Match the end of the input.                                                                                         |
+| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                                                            |
+| [`float`][primitives-float]             | Parse a floating point number.                                                                                      |
+| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                                                   |
+| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                                                           |
+| [`identifier`][primitives-identifier]   | Parse an identifier — starts with letter or underscore, no leading digit, no hyphen.                                |
+| [`integer`][primitives-integer]         | Parse a signed integer.                                                                                             |
+| [`letter`][primitives-letter]           | Parse a single letter.                                                                                              |
+| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                                                              |
+| [`line`][primitives-line]               | Parse until end of line.                                                                                            |
+| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                                                    |
+| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                                                    |
+| [`nl`][primitives-nl]                   | Parse a newline character.                                                                                          |
+| [`number`][primitives-number]           | Parse an integer or float.                                                                                          |
+| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                                                         |
+| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                                                         |
+| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                                                  |
+| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                                                    |
+| [`slug`][primitives-slug]               | Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. |
+| [`space`][primitives-space]             | Parse a single space character.                                                                                     |
+| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                                               |
+| [`tab`][primitives-tab]                 | Parse tab character.                                                                                                |
+| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                                                   |
+| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                                                    |
+| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                                               |
+| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                                                          |
 
 ### Combinators — `unitas/combinators`
 
@@ -613,7 +613,6 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [primitives-letter]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#letter
 [primitives-letters]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#letters
 [primitives-line]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#line
-[primitives-literal]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#literal
 [primitives-lowercase]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#lowercase
 [primitives-lowercases]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#lowercases
 [primitives-nl]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#nl
@@ -622,6 +621,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [primitives-octdigits]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#octdigits
 [primitives-position]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#position
 [primitives-rest]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#rest
+[primitives-slug]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#slug
 [primitives-space]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#space
 [primitives-spaces]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#spaces
 [primitives-tab]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#tab
@@ -763,6 +763,7 @@ The rest, in full:
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
+| `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
 New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 

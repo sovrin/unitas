@@ -12,7 +12,7 @@ import { digit, letters, whitespace } from 'unitas/primitives';
 
 ## Index
 
-33 exports: [`alphaNum`](#alphanum) · [`alphaNums`](#alphanums) · [`anyChar`](#anychar) · [`bool`](#bool) · [`crlf`](#crlf) · [`digit`](#digit) · [`digits`](#digits) · [`eof`](#eof) · [`eol`](#eol) · [`float`](#float) · [`hexDigit`](#hexdigit) · [`hexDigits`](#hexdigits) · [`identifier`](#identifier) · [`integer`](#integer) · [`letter`](#letter) · [`letters`](#letters) · [`line`](#line) · [`literal`](#literal) · [`lowercase`](#lowercase) · [`lowercases`](#lowercases) · [`nl`](#nl) · [`number`](#number) · [`octDigit`](#octdigit) · [`octDigits`](#octdigits) · [`position`](#position) · [`rest`](#rest) · [`space`](#space) · [`spaces`](#spaces) · [`tab`](#tab) · [`uppercase`](#uppercase) · [`uppercases`](#uppercases) · [`whitespace`](#whitespace) · [`whitespaces`](#whitespaces)
+33 exports: [`alphaNum`](#alphanum) · [`alphaNums`](#alphanums) · [`anyChar`](#anychar) · [`bool`](#bool) · [`crlf`](#crlf) · [`digit`](#digit) · [`digits`](#digits) · [`eof`](#eof) · [`eol`](#eol) · [`float`](#float) · [`hexDigit`](#hexdigit) · [`hexDigits`](#hexdigits) · [`identifier`](#identifier) · [`integer`](#integer) · [`letter`](#letter) · [`letters`](#letters) · [`line`](#line) · [`lowercase`](#lowercase) · [`lowercases`](#lowercases) · [`nl`](#nl) · [`number`](#number) · [`octDigit`](#octdigit) · [`octDigits`](#octdigits) · [`position`](#position) · [`rest`](#rest) · [`slug`](#slug) · [`space`](#space) · [`spaces`](#spaces) · [`tab`](#tab) · [`uppercase`](#uppercase) · [`uppercases`](#uppercases) · [`whitespace`](#whitespace) · [`whitespaces`](#whitespaces)
 
 ## Reference
 
@@ -159,15 +159,6 @@ Parse until end of line.
 line('hello\nworld'); // { ok: true, value: 'hello', index: 5 }
 ```
 
-### `literal`
-
-Parse a word-like value including hyphens.
-
-```typescript
-literal('foo-bar'); // { ok: true, value: 'foo-bar', index: 7 }
-literal('123abc'); // { ok: true, value: '123abc', index: 6 }
-```
-
 ### `lowercase`
 
 Parse a single lowercase letter.
@@ -234,6 +225,16 @@ Consume and return everything left in the input.
 
 ```typescript
 rest('abc'); // { ok: true, value: 'abc', index: 3 }
+```
+
+### `slug`
+
+Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. A hyphen never starts, ends or doubles up, so `-5` is left for `number` and `foo-` stops before the hyphen. Unlike `identifier`, a slug may contain hyphens and start with a digit.
+
+```typescript
+slug('my-post-42'); // { ok: true, value: 'my-post-42', index: 10 }
+slug('foo- bar'); // { ok: true, value: 'foo', index: 3 }
+slug('-5'); // { ok: false, index: 0, expected: ['slug'] }
 ```
 
 ### `space`

@@ -78,7 +78,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | a fixed number of characters, or a run      | `take`, `takeWhile`                                                                        |
 | a keyword not glued to more word characters | `word`                                                                                     |
 | a token, eating trailing whitespace         | `token`, `lexeme`                                                                          |
-| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `literal`, `line`, `rest`              |
+| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
 | a character class                           | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
 | whitespace or a line break                  | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
@@ -444,6 +444,7 @@ The rest, in full:
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
+| `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
 New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 

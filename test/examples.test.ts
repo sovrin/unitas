@@ -812,13 +812,6 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
 
-        it('literal: Parse a word-like value including hyphens.', () => {
-            const result0 = literal('foo-bar');
-            expect(result0).toEqual({ ok: true, value: 'foo-bar', index: 7 });
-            const result1 = literal('123abc');
-            expect(result1).toEqual({ ok: true, value: '123abc', index: 6 });
-        });
-
         it('lowercase: Parse a single lowercase letter.', () => {
             const result0 = lowercase('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
@@ -869,6 +862,23 @@ describe('examples from source', () => {
         it('rest: Consume and return everything left in the input.', () => {
             const result0 = rest('abc');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
+        });
+
+        it('slug: Unlike `identifier`, a slug may contain hyphens and start with a digit.', () => {
+            const result0 = slug('my-post-42');
+            expect(result0).toEqual({
+                ok: true,
+                value: 'my-post-42',
+                index: 10,
+            });
+            const result1 = slug('foo- bar');
+            expect(result1).toEqual({ ok: true, value: 'foo', index: 3 });
+            const result2 = slug('-5');
+            expect(result2).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['slug'],
+            });
         });
 
         it('space: Parse a single space character.', () => {
