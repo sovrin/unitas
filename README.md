@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **137 composable exports** — grouped by what they do, indexed below
+- **138 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -120,14 +120,15 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Shaping the result
 
-| I want to…                                 | Reach for                                             |
-| ------------------------------------------ | ----------------------------------------------------- |
-| transform the parsed value                 | `map`, `pipe`                                         |
-| replace it with a constant                 | `value`, `pure`, `consume`                            |
-| build a typed AST node                     | `node`                                                |
-| reject a value after parsing it            | `validate`                                            |
-| choose the next parser from the last value | `bind`                                                |
-| tidy up arrays inside a `map`              | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
+| I want to…                                     | Reach for                                             |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| transform the parsed value                     | `map`, `pipe`                                         |
+| keep a value's source position (start and end) | `spanned`                                             |
+| replace it with a constant                     | `value`, `pure`, `consume`                            |
+| build a typed AST node                         | `node`                                                |
+| reject a value after parsing it                | `validate`                                            |
+| choose the next parser from the last value     | `bind`                                                |
+| tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
 ### Grammars, recursion and errors
 
@@ -471,7 +472,7 @@ Ready-made parsers for the usual suspects. **33** exports — [full reference �
 
 ### Combinators — `unitas/combinators`
 
-Take parsers, return a new parser. **66** exports — [full reference →][api-combinators]
+Take parsers, return a new parser. **67** exports — [full reference →][api-combinators]
 
 |                                                          |                                                                                                                     |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -534,6 +535,7 @@ Take parsers, return a new parser. **66** exports — [full reference →][api-c
 | [`skip`][combinators-skip]                               | Skip a parser n times.                                                                                              |
 | [`skipMany`][combinators-skipmany]                       | Skip zero or more occurrences (never fails, returns null).                                                          |
 | [`skipMany1`][combinators-skipmany1]                     | Skip one or more occurrences (fails if no matches).                                                                 |
+| [`spanned`][combinators-spanned]                         | Keep where a value came from.                                                                                       |
 | [`surrounded`][combinators-surrounded]                   | Parse content surrounded by delimiters.                                                                             |
 | [`trace`][combinators-trace]                             | Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result. |
 | [`unless`][combinators-unless]                           | Parse unless condition is true (inverse of guard).                                                                  |
@@ -683,6 +685,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-skip]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skip
 [combinators-skipmany]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skipmany
 [combinators-skipmany1]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skipmany1
+[combinators-spanned]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#spanned
 [combinators-surrounded]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#surrounded
 [combinators-trace]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#trace
 [combinators-unless]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#unless
@@ -755,7 +758,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

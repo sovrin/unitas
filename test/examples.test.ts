@@ -422,6 +422,21 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: null, index: 3 });
         });
 
+        it('spanned: parsing, such as an undeclared name.', () => {
+            const result0 = spanned(digits)('42');
+            expect(result0).toEqual({
+                ok: true,
+                value: { value: 42, start: 0, end: 2 },
+                index: 2,
+            });
+            const result1 = spanned(digits)('x = 42', 4);
+            expect(result1).toEqual({
+                ok: true,
+                value: { value: 42, start: 4, end: 6 },
+                index: 6,
+            });
+        });
+
         it('surrounded: Parse content surrounded by delimiters.', () => {
             const result0 = surrounded(
                 char('['),

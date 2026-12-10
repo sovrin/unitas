@@ -120,14 +120,15 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Shaping the result
 
-| I want to…                                 | Reach for                                             |
-| ------------------------------------------ | ----------------------------------------------------- |
-| transform the parsed value                 | `map`, `pipe`                                         |
-| replace it with a constant                 | `value`, `pure`, `consume`                            |
-| build a typed AST node                     | `node`                                                |
-| reject a value after parsing it            | `validate`                                            |
-| choose the next parser from the last value | `bind`                                                |
-| tidy up arrays inside a `map`              | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
+| I want to…                                     | Reach for                                             |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| transform the parsed value                     | `map`, `pipe`                                         |
+| keep a value's source position (start and end) | `spanned`                                             |
+| replace it with a constant                     | `value`, `pure`, `consume`                            |
+| build a typed AST node                         | `node`                                                |
+| reject a value after parsing it                | `validate`                                            |
+| choose the next parser from the last value     | `bind`                                                |
+| tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
 ### Grammars, recursion and errors
 
@@ -442,7 +443,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 
