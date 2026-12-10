@@ -42,10 +42,11 @@ noneOf(['a', 'b', 'c'])('xyz'); // { ok: true, value: 'x', index: 1 }
 
 ### `oneOf`
 
-Parse one string from a set of strings. Candidates are tried in order and the first match wins, so list a longer string before any of its prefixes.
+Parse one string from a set of strings. The longest matching candidate wins, whatever order they are listed in, so `==` is read whole instead of stopping at `=`.
 
 ```typescript
 oneOf(['hello', 'hell', 'help'])('helpful'); // { ok: true, value: 'help', index: 4 }
+oneOf(['=', '=='])('=='); // { ok: true, value: '==', index: 2 }
 oneOf(['+=', '+'])('+=1'); // { ok: true, value: '+=', index: 2 }
 ```
 

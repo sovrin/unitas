@@ -53,9 +53,16 @@ describe('oneOf', () => {
         assertSuccess<'+=' | '+' | '='>(result, '+=', 2);
     });
 
-    it('should match the first candidate even when a later one is also a prefix', () => {
+    it('should match the longest candidate whatever order they are listed in', () => {
         const parser = oneOf(['+', '+='] as const);
         const result = parser('+=1');
+
+        assertSuccess<'+' | '+='>(result, '+=', 2);
+    });
+
+    it('should still fall back to a shorter candidate', () => {
+        const parser = oneOf(['+', '+='] as const);
+        const result = parser('+1');
 
         assertSuccess<'+' | '+='>(result, '+', 1);
     });

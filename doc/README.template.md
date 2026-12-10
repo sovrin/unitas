@@ -437,6 +437,7 @@ The rest, in full:
 | `position` → remaining length      | `position` → offset from the start                              |
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
+| `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
 New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 

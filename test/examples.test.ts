@@ -829,11 +829,13 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'x', index: 1 });
         });
 
-        it('oneOf: string before any of its prefixes.', () => {
+        it('oneOf: `==` is read whole instead of stopping at `=`.', () => {
             const result0 = oneOf(['hello', 'hell', 'help'])('helpful');
             expect(result0).toEqual({ ok: true, value: 'help', index: 4 });
-            const result1 = oneOf(['+=', '+'])('+=1');
-            expect(result1).toEqual({ ok: true, value: '+=', index: 2 });
+            const result1 = oneOf(['=', '=='])('==');
+            expect(result1).toEqual({ ok: true, value: '==', index: 2 });
+            const result2 = oneOf(['+=', '+'])('+=1');
+            expect(result2).toEqual({ ok: true, value: '+=', index: 2 });
         });
 
         it('regex: `/^a|^b/` the second `^` still means start of input, so write `/^(?:a|b)/`.', () => {
