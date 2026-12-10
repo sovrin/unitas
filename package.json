@@ -30,8 +30,13 @@
         "type": "git",
         "url": "https://github.com/sovrin/unitas.git"
     },
+    "bin": {
+        "unitas-mcp": "./mcp/server.mjs"
+    },
     "files": [
         "dist",
+        "mcp/catalog.json",
+        "mcp/server.mjs",
         "README.md"
     ],
     "type": "module",
@@ -83,7 +88,7 @@
         "test:extract": "tsx bin/extract-examples.mjs && oxfmt ./test/examples.test.ts",
         "test:coverage": "vitest run --coverage",
         "generate:index": "tsx bin/generate-index.mjs",
-        "generate:readme": "tsx bin/generate-readme.mjs && oxfmt ./README.md ./doc/api",
+        "generate:readme": "tsx bin/generate-readme.mjs && oxfmt ./README.md ./doc/api ./mcp/catalog.json",
         "lint": "oxlint && node bin/check-test-imports.mjs",
         "lint:fix": "oxlint --fix",
         "format": "oxfmt",

@@ -47,6 +47,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 - [Error reporting](#error-reporting)
 - [More examples](#more-examples)
 - [API index](#api-index)
+- [For AI agents](#for-ai-agents)
 - [Migrating from 0.2.x](#migrating-from-02x)
 
 ## Entry points
@@ -722,6 +723,16 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [utils-pop]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#pop
 [utils-shift]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#shift
 [utils-spread]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#spread
+
+## For AI agents
+
+The package ships an [MCP](https://modelcontextprotocol.io) server that helps a coding agent pick the right export instead of guessing. It has four tools: `find` (describe the problem in plain words and get ranked candidates), `describe` (one export's reference, alternatives and source, also accepts Parsec names like `sepBy` or `between`), `list` (browse by entry point) and `run` (try a parser on sample input).
+
+```bash
+claude mcp add unitas -- npx -y -p unitas unitas-mcp
+```
+
+Other clients take the same command in their MCP config: `npx -y -p unitas unitas-mcp`. `run` evaluates the code it is given in the server's own process, so only connect the server to agents you would already let run code on your machine.
 
 ## Migrating from 0.2.x
 

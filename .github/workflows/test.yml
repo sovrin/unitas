@@ -22,6 +22,10 @@ jobs:
             - name: Test exported types
               run: npm run test:types
 
+            # The MCP server's run tool imports the built package.
+            - name: Build
+              run: npm run build
+
             - name: Test coverage
               run: npm run test:coverage
 
