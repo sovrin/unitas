@@ -994,6 +994,38 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
+        it('groups: the whole match. Matching is the same as {@link regex}.', () => {
+            const result0 = groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02');
+            expect(result0).toEqual({
+                ok: true,
+                value: ['2026', '10', '02'],
+                index: 10,
+            });
+            const result1 = groups(/(\d+)([dw])?/)('3x');
+            expect(result1).toEqual({ ok: true, value: ['3', null], index: 1 });
+            const result2 = groups(/(\d+)/)('x');
+            expect(result2).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['/(\\d+)/'],
+            });
+        });
+
+        it('groups: pattern without named groups gives `{}`.', () => {
+            const result0 = namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d');
+            expect(result0).toEqual({
+                ok: true,
+                value: { count: '3', unit: 'd' },
+                index: 2,
+            });
+            const result1 = namedGroups(/(?<count>\d+)(?<unit>[dw])?/)('3');
+            expect(result1).toEqual({
+                ok: true,
+                value: { count: '3', unit: null },
+                index: 1,
+            });
+        });
+
         it('noneOf: Parse any character not in the set.', () => {
             const result0 = noneOf(['a', 'b', 'c'])('xyz');
             expect(result0).toEqual({ ok: true, value: 'x', index: 1 });

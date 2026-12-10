@@ -1,6 +1,7 @@
 export * from './caseless';
 export * from './char';
 export * from './charOf';
+export * from './groups';
 export * from './noneOf';
 export * from './oneOf';
 export * from './regex';

@@ -75,6 +75,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | any character in / not in a set                        | `charOf`, `stringOf`, `noneOf`                                                             |
 | a character passing a predicate                        | `satisfy`                                                                                  |
 | a regular expression                                   | `regex`                                                                                    |
+| a regular expression, keeping its capture groups       | `groups`, `namedGroups`                                                                    |
 | a fixed number of characters, or a run                 | `take`, `takeWhile`                                                                        |
 | a keyword not glued to more word characters            | `word`                                                                                     |
 | a word that must end at whitespace or the end of input | `term`                                                                                     |
@@ -448,7 +449,7 @@ The rest, in full:
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 | `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

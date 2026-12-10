@@ -12,7 +12,7 @@ import { char, string, regex } from 'unitas/terminals';
 
 ## Index
 
-13 exports: [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
+15 exports: [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
 
 ## Reference
 
@@ -39,6 +39,25 @@ Parse any character from a set.
 
 ```typescript
 charOf(['a', 'b', 'c'])('abc'); // { ok: true, value: 'a', index: 1 }
+```
+
+### `groups`
+
+Parse with a regular expression and return its capture groups instead of the whole match. Matching is the same as `regex`.
+
+```typescript
+groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02'); // { ok: true, value: ['2026', '10', '02'], index: 10 }
+groups(/(\d+)([dw])?/)('3x'); // { ok: true, value: ['3', null], index: 1 }
+groups(/(\d+)/)('x'); // { ok: false, index: 0, expected: ['/(\\d+)/'] }
+```
+
+### `namedGroups`
+
+Parse with a regular expression and return its named capture groups. A pattern without named groups gives `{}`.
+
+```typescript
+namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d'); // { ok: true, value: { count: '3', unit: 'd' }, index: 2 }
+namedGroups(/(?<count>\d+)(?<unit>[dw])?/)('3'); // { ok: true, value: { count: '3', unit: null }, index: 1 }
 ```
 
 ### `noneOf`
