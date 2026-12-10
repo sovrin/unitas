@@ -1,7 +1,7 @@
 import { type Parser } from '../core/parser';
 
 /**
- * Pipe parser functions together.
+ * Pipe parser functions together: apply several functions in a row, each to the result of the one before.
  *
  * @example
  * pipe(lexeme)(letters)('xyz   abc') // { ok: true, value: 'xyz', index: 6 }

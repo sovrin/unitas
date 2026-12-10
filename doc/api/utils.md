@@ -54,7 +54,7 @@ pick(2, 4)(['a', 'b', 'c', 'd', 'e']); // ['c', 'e']
 
 ### `pipe`
 
-Pipe parser functions together.
+Pipe parser functions together: apply several functions in a row, each to the result of the one before.
 
 ```typescript
 pipe(lexeme)(letters)('xyz   abc'); // { ok: true, value: 'xyz', index: 6 }

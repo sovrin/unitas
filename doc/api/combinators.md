@@ -12,7 +12,7 @@ import { map, choice, sequence } from 'unitas/combinators';
 
 ## Index
 
-64 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`surrounded`](#surrounded) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
+71 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`operators`](#operators) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalPermutation`](#optionalpermutation) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`permutation`](#permutation) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`refine`](#refine) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`spanned`](#spanned) · [`surrounded`](#surrounded) · [`term`](#term) · [`trace`](#trace) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
 
 ## Reference
 
@@ -94,7 +94,7 @@ concat(many(letter), '-')('abc123'); // { ok: true, value: 'a-b-c', index: 3 }
 
 ### `consume`
 
-Consume input but discard the result (return null).
+Consume input but discard the result (return null), to ignore a parsed value.
 
 ```typescript
 consume(string('hello'))('hello world'); // { ok: true, value: null, index: 5 }
@@ -143,7 +143,7 @@ flag(string('*'))('abc'); // { ok: true, value: false, index: 0 }
 
 ### `fold`
 
-Fold zero or more occurrences into a single value.
+Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.
 
 ```typescript
 fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -151,7 +151,7 @@ fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
 
 ### `fold1`
 
-Fold one or more occurrences into a single value.
+Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.
 
 ```typescript
 fold1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -241,7 +241,7 @@ many(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
 
 ### `many1`
 
-One or more occurrences.
+One or more occurrences: at least one must match.
 
 ```typescript
 many1(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -312,6 +312,17 @@ Extract the nth element from a parser result array.
 nth(sequence(char('a'), char('b'), char('c')), 1)('abc'); // { ok: true, value: 'b', index: 3 }
 ```
 
+### `operators`
+
+Build an expression parser from a precedence table, tightest-binding level first. Each level wraps the one before it: `prefix`/`postfix` with `prefix`/`postfix`, `left`/`right` with `chainLeft1`/`chainRight1`. For parentheses, make `term` a `choice` that refers back to the whole expression through `grammar` or `lazy`.
+
+```typescript
+const neg = map(char('-'), () => (n) => -n);
+const mul = map(char('*'), () => (l, r) => l * r);
+const add = map(char('+'), () => (l, r) => l + r);
+operators(digits, [{ prefix: neg }, { left: mul }, { left: add }])('-1+2*3'); // { ok: true, value: 5, index: 6 }
+```
+
 ### `optional`
 
 Make parser optional (return null on failure, without consuming input).
@@ -327,6 +338,18 @@ Consume input if the parser matches, discarding the result.
 
 ```typescript
 optionalConsume(string('hi'))('hi there'); // { ok: true, index: 2 }
+```
+
+### `optionalPermutation`
+
+Parse the given parsers in any order, each at most once, and never fail. Members that did not match are `null`. Pass the parsers as arguments for a tuple, or as one object for a result typed by key. The same as `permutation` with every member wrapped in `optional`: parsing stops at the first point where none of the remaining members consumes anything, a zero-width match does not use up a turn, and when two members could match the same text, the one listed first wins.
+
+```typescript
+optionalPermutation(char('a'), char('b'), char('c'))('cab'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
+optionalPermutation(char('a'), char('b'), char('c'))('ca!'); // { ok: true, value: ['a', null, 'c'], index: 2 }
+optionalPermutation(char('a'), char('b'))('aa'); // { ok: true, value: ['a', null], index: 1 }
+optionalPermutation(optional(char('a')), char('b'))('b'); // { ok: true, value: [null, 'b'], index: 1 }
+optionalPermutation({ a: char('a'), b: char('b') })('ba'); // { ok: true, value: { a: 'a', b: 'b' }, index: 2 }
 ```
 
 ### `optionalSeparatedBy`
@@ -370,6 +393,17 @@ Look ahead without consuming input.
 peek(string('hello'))('hello world'); // { ok: true, value: 'hello', index: 0 }
 ```
 
+### `permutation`
+
+Parse every parser exactly once, in any order — for attributes, flags or properties whose order the format leaves open. Pass the parsers as arguments for a tuple in the listed order, or as one object for a result typed by key. At each step the first listed member that consumes input takes its turn, so when two could match the same text, the earlier one wins. A member that matches without consuming anything does not use up its turn: once nothing else can be consumed, every member still left must match nothing, which is how an `optional` member ends up `null`. Fails if any member left cannot. When every member may be left out, use `optionalPermutation`.
+
+```typescript
+permutation(char('a'), char('b'), char('c'))('cab'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
+permutation(optional(char('a')), char('b'))('ba'); // { ok: true, value: ['a', 'b'], index: 2 }
+permutation(optional(char('a')), char('b'))('b'); // { ok: true, value: [null, 'b'], index: 1 }
+permutation({ a: char('a'), b: char('b') })('ba'); // { ok: true, value: { a: 'a', b: 'b' }, index: 2 }
+```
+
 ### `postfix`
 
 Apply zero or more postfix operators to an atom.
@@ -383,7 +417,7 @@ postfix(
 
 ### `prefix`
 
-Apply zero or more prefix operators to an atom.
+Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.
 
 ```typescript
 prefix(
@@ -410,10 +444,21 @@ quoted(string('hello'))('"hello"'); // { ok: true, value: 'hello', index: 7 }
 
 ### `recover`
 
-Use fallback value when parser fails.
+Use a fallback (default) value when the parser fails.
 
 ```typescript
 recover(string('hello'), 'default')('world'); // { ok: true, value: 'default', index: 0 }
+```
+
+### `refine`
+
+Map a parsed value through a function, failing where it returns `undefined`. The keyword lookup: read a word, look it up, fail if it names nothing. The failure is reported at the starting offset, as with `validate`. Only `undefined` means no value; `null` is a legitimate result.
+
+```typescript
+const numbers = { one: 1, two: 2 };
+refine(regex(/\w+/), (w) => numbers[w], 'number word')('two!'); // { ok: true, value: 2, index: 3 }
+refine(regex(/\w+/), (w) => numbers[w], 'number word')('six'); // { ok: false, index: 0, expected: ['number word'] }
+refine(digits, (n) => (n > 0 ? n : undefined))('0'); // { ok: false, index: 0, expected: ['valid value'] }
 ```
 
 ### `right`
@@ -475,7 +520,7 @@ sequence(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: ['a', 'b
 
 ### `skip`
 
-Skip a parser n times.
+Skip a parser n times, ignoring its values.
 
 ```typescript
 skip(char('a'), 2)('aabc'); // { ok: true, value: null, index: 2 }
@@ -497,6 +542,15 @@ Skip one or more occurrences (fails if no matches).
 skipMany1(char('a'))('aaabc'); // { ok: true, value: null, index: 3 }
 ```
 
+### `spanned`
+
+Keep where a value came from. Pass `start` to `locate`, `format` or `ParseError` to point at it in the source later — for errors found after parsing, such as an undeclared name.
+
+```typescript
+spanned(digits)('42'); // { ok: true, value: { value: 42, start: 0, end: 2 }, index: 2 }
+spanned(digits)('x = 42', 4); // { ok: true, value: { value: 42, start: 4, end: 6 }, index: 6 }
+```
+
 ### `surrounded`
 
 Parse content surrounded by delimiters.
@@ -504,6 +558,27 @@ Parse content surrounded by delimiters.
 ```typescript
 surrounded(char('['), string('hi'), char(']'))('[hi]'); // { ok: true, value: 'hi', index: 4 }
 surrounded(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: 'b', index: 3 }
+```
+
+### `term`
+
+A parser that must be followed by whitespace or the end of input. The whitespace is consumed and the parser value kept. Unlike `lexeme` and `token`, the whitespace is required, so `/todo` does not match inside `/todo/x`. Unlike `word`, it takes any parser and ends at whitespace, not at the next non-word character.
+
+```typescript
+term(regex(/\w+/))('todo call'); // { ok: true, value: 'todo', index: 5 }
+term(regex(/\w+/))('todo'); // { ok: true, value: 'todo', index: 4 }
+term(regex(/\w+/))('todo/x'); // { ok: false, index: 4, expected: ['whitespace', 'end of input'] }
+term(regex(/\S+/))('>fri send'); // { ok: true, value: '>fri', index: 5 }
+```
+
+### `trace`
+
+Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result. For finding out which branch of a grammar ran, and why it stopped where it did. Logs to `console.error` by default, so it never mixes into stdout.
+
+```typescript
+const lines = [];
+trace('num', digits, (line) => lines.push(line))('12'); // { ok: true, value: 12, index: 2 }
+lines; // ['num @0 "12" → ok 12 @2']
 ```
 
 ### `unless`
@@ -525,7 +600,7 @@ until(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], inde
 
 ### `validate`
 
-Validate parsed value with a predicate.
+Validate parsed value with a predicate, such as a range check, and fail if it does not hold.
 
 ```typescript
 validate(digit, (n) => n > 5)('7'); // { ok: true, value: 7, index: 1 }

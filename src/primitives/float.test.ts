@@ -25,19 +25,19 @@ describe('float', () => {
     it('should fail on integer input', () => {
         const result = float('123');
 
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['float']);
     });
 
     it('should fail on non-numeric input', () => {
         const result = float('abc');
 
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['float']);
     });
 
     it('should fail on decimal without leading digit', () => {
         const result = float('.5');
 
-        assertFailure<number>(result);
+        assertFailure<number>(result, 0, ['float']);
     });
 
     it('should stop at non-numeric character', () => {

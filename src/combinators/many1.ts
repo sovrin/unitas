@@ -3,7 +3,7 @@ import { type Success } from '../core/success';
 import { many } from './many';
 
 /**
- * One or more occurrences.
+ * One or more occurrences: at least one must match.
  *
  * @example
  * many1(char('a'))('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }

@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **134 composable exports** — grouped by what they do, indexed below
+- **145 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -47,6 +47,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 - [Error reporting](#error-reporting)
 - [More examples](#more-examples)
 - [API index](#api-index)
+- [For AI agents](#for-ai-agents)
 - [Migrating from 0.2.x](#migrating-from-02x)
 
 ## Entry points
@@ -67,19 +68,23 @@ The library is broad on purpose: each function does one small thing, so grammars
 
 ### Matching a single thing
 
-| I want to match…                            | Reach for                                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| an exact character or string                | `char`, `string`                                                                           |
-| one of several strings (longest wins)       | `oneOf`                                                                                    |
-| any character in / not in a set             | `charOf`, `stringOf`, `noneOf`                                                             |
-| a character passing a predicate             | `satisfy`                                                                                  |
-| a regular expression                        | `regex`                                                                                    |
-| a fixed number of characters, or a run      | `take`, `takeWhile`                                                                        |
-| a keyword not glued to more word characters | `word`                                                                                     |
-| a token, eating trailing whitespace         | `token`, `lexeme`                                                                          |
-| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `literal`, `line`, `rest`              |
-| a character class                           | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
-| whitespace or a line break                  | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
+| I want to match…                                          | Reach for                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| an exact character or string                              | `char`, `string`                                                                           |
+| an exact string, ignoring case                            | `caseless`                                                                                 |
+| one of several strings (longest wins)                     | `oneOf`                                                                                    |
+| a word from a list, or an unambiguous abbreviation of one | `abbreviation`                                                                             |
+| any character in / not in a set                           | `charOf`, `stringOf`, `noneOf`                                                             |
+| a character passing a predicate                           | `satisfy`                                                                                  |
+| a regular expression                                      | `regex`                                                                                    |
+| a regular expression, keeping its capture groups          | `groups`, `namedGroups`                                                                    |
+| a fixed number of characters, or a run                    | `take`, `takeWhile`                                                                        |
+| a keyword not glued to more word characters               | `word`                                                                                     |
+| a word that must end at whitespace or the end of input    | `term`                                                                                     |
+| a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
+| a value — no need to build it                             | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
+| a character class                                         | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
+| whitespace or a line break                                | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
 Most primitives come in a singular and a plural form: `letter` matches one, `letters` matches a run of them. The same holds for `digit`/`digits`, `alphaNum`/`alphaNums`, `hexDigit`/`hexDigits`, `octDigit`/`octDigits`, `lowercase`/`lowercases`, `uppercase`/`uppercases`, `space`/`spaces` and `whitespace`/`whitespaces`. Need to know how far into the input you are? `position`.
 
@@ -108,41 +113,47 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Sequencing and pulling values out
 
-| I want to…                                 | Reach for                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| run parsers in order and keep every result | `sequence`                                                               |
-| keep only one side of a pair               | `left`, `right`                                                          |
-| keep specific positions of a sequence      | `first`, `last`, `nth`, `pick`                                           |
-| drop the delimiters, keep the middle       | `inner`, `outer`                                                         |
-| glue string results together               | `concat`, `fuse`, `join`                                                 |
-| match content inside delimiters            | `surrounded`, `parenthesized`, `braced`, `bracketed`, `quoted`, `padded` |
+| I want to…                                  | Reach for                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| run parsers in order and keep every result  | `sequence`                                                               |
+| run parsers in any order, each exactly once | `permutation`                                                            |
+| run parsers in any order, each at most once | `optionalPermutation`                                                    |
+| keep only one side of a pair                | `left`, `right`                                                          |
+| keep specific positions of a sequence       | `first`, `last`, `nth`, `pick`                                           |
+| drop the delimiters, keep the middle        | `inner`, `outer`                                                         |
+| glue string results together                | `concat`, `fuse`, `join`                                                 |
+| match content inside delimiters             | `surrounded`, `parenthesized`, `braced`, `bracketed`, `quoted`, `padded` |
 
 ### Shaping the result
 
-| I want to…                                 | Reach for                                             |
-| ------------------------------------------ | ----------------------------------------------------- |
-| transform the parsed value                 | `map`, `pipe`                                         |
-| replace it with a constant                 | `value`, `pure`, `consume`                            |
-| build a typed AST node                     | `node`                                                |
-| reject a value after parsing it            | `validate`                                            |
-| choose the next parser from the last value | `bind`                                                |
-| tidy up arrays inside a `map`              | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
+| I want to…                                     | Reach for                                             |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| transform the parsed value                     | `map`, `pipe`                                         |
+| keep a value's source position (start and end) | `spanned`                                             |
+| replace it with a constant                     | `value`, `pure`, `consume`                            |
+| build a typed AST node                         | `node`                                                |
+| reject a value after parsing it                | `validate`                                            |
+| map a value, failing when it maps to nothing   | `refine`                                              |
+| choose the next parser from the last value     | `bind`                                                |
+| tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
 ### Grammars, recursion and errors
 
-| I want to…                                   | Reach for                                              |
-| -------------------------------------------- | ------------------------------------------------------ |
-| let rules reference each other by name       | `grammar`                                              |
-| refer to a parser defined further down       | `lazy`                                                 |
-| cache results and avoid exponential blowup   | `memoize`                                              |
-| attach a readable error message              | `label`                                                |
-| parse without throwing, with line and column | `parse`                                                |
-| turn an offset into a line and column        | `locate`                                               |
-| render a failure with a caret under it       | `format`, `ParseError`                                 |
-| record what a hand-written parser expected   | `context`, `record`, `union`                           |
-| parse infix operators with precedence        | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
-| parse prefix / postfix operators             | `prefix`, `postfix`                                    |
-| handle both outcomes of a `Result`           | `match`                                                |
+| I want to…                                        | Reach for                                              |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| let rules reference each other by name            | `grammar`                                              |
+| refer to a parser defined further down            | `lazy`                                                 |
+| cache results and avoid exponential blowup        | `memoize`                                              |
+| attach a readable error message                   | `label`                                                |
+| parse without throwing, with line and column      | `parse`                                                |
+| turn an offset into a line and column             | `locate`                                               |
+| render a failure with a caret under it            | `format`, `ParseError`                                 |
+| record what a hand-written parser expected        | `context`, `record`, `union`                           |
+| parse infix operators with precedence             | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
+| parse prefix / postfix operators                  | `prefix`, `postfix`                                    |
+| build a whole expression from a precedence table  | `operators`                                            |
+| see every attempt a parser makes, while debugging | `trace`                                                |
+| handle both outcomes of a `Result`                | `match`                                                |
 
 ## Core concepts
 
@@ -408,148 +419,159 @@ Types, constructors and the grammar runner. **17** exports — [full reference �
 
 ### Terminals — `unitas/terminals`
 
-Factories that match the input string directly. **12** exports — [full reference →][api-terminals]
+Factories that match the input string directly. **16** exports — [full reference →][api-terminals]
 
-|                                    |                                                                             |
-| ---------------------------------- | --------------------------------------------------------------------------- |
-| [`char`][terminals-char]           | Parse a specific character.                                                 |
-| [`charOf`][terminals-charof]       | Parse any character from a set.                                             |
-| [`noneOf`][terminals-noneof]       | Parse any character not in the set.                                         |
-| [`oneOf`][terminals-oneof]         | Parse one string from a set of strings.                                     |
-| [`regex`][terminals-regex]         | Parse with a regular expression.                                            |
-| [`satisfy`][terminals-satisfy]     | Parse a character satisfying a predicate.                                   |
-| [`string`][terminals-string]       | Parse a specific string.                                                    |
-| [`stringOf`][terminals-stringof]   | Parse first character that exists in string (like charOf but for a string). |
-| [`take`][terminals-take]           | Take n characters.                                                          |
-| [`takeWhile`][terminals-takewhile] | Takes characters while the predicate returns true.                          |
-| [`token`][terminals-token]         | Parses a string as a token, skipping trailing whitespace.                   |
-| [`word`][terminals-word]           | Parses a specific word and ensures it is not followed by word characters.   |
+|                                          |                                                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`abbreviation`][terminals-abbreviation] | Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. |
+| [`caseless`][terminals-caseless]         | Parse a specific string, ignoring case.                                                                                                                                                          |
+| [`char`][terminals-char]                 | Parse a specific character.                                                                                                                                                                      |
+| [`charOf`][terminals-charof]             | Parse any character from a set.                                                                                                                                                                  |
+| [`groups`][terminals-groups]             | Parse with a regular expression and return its capture groups instead of the whole match, such as a date split into year, month and day.                                                         |
+| [`namedGroups`][terminals-namedgroups]   | Parse with a regular expression and return its named capture groups.                                                                                                                             |
+| [`noneOf`][terminals-noneof]             | Parse any character not in the set, such as any character except a quote.                                                                                                                        |
+| [`oneOf`][terminals-oneof]               | Parse one string from a set of strings.                                                                                                                                                          |
+| [`regex`][terminals-regex]               | Parse with a regular expression.                                                                                                                                                                 |
+| [`satisfy`][terminals-satisfy]           | Parse a character satisfying a predicate.                                                                                                                                                        |
+| [`string`][terminals-string]             | Parse a specific string.                                                                                                                                                                         |
+| [`stringOf`][terminals-stringof]         | Parse first character that exists in string (like charOf but for a string).                                                                                                                      |
+| [`take`][terminals-take]                 | Take n characters.                                                                                                                                                                               |
+| [`takeWhile`][terminals-takewhile]       | Takes characters while the predicate returns true.                                                                                                                                               |
+| [`token`][terminals-token]               | Parses a string as a token, skipping trailing whitespace.                                                                                                                                        |
+| [`word`][terminals-word]                 | Parses a specific word and ensures it is not followed by word characters.                                                                                                                        |
 
 ### Primitives — `unitas/primitives`
 
 Ready-made parsers for the usual suspects. **33** exports — [full reference →][api-primitives]
 
-|                                         |                                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------ |
-| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                               |
-| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                               |
-| [`anyChar`][primitives-anychar]         | Parse any single character.                                                          |
-| [`bool`][primitives-bool]               | Parse a boolean literal.                                                             |
-| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                              |
-| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                           |
-| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                     |
-| [`eof`][primitives-eof]                 | Match the end of the input.                                                          |
-| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                             |
-| [`float`][primitives-float]             | Parse a floating point number.                                                       |
-| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                    |
-| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                            |
-| [`identifier`][primitives-identifier]   | Parse an identifier — starts with letter or underscore, no leading digit, no hyphen. |
-| [`integer`][primitives-integer]         | Parse a signed integer.                                                              |
-| [`letter`][primitives-letter]           | Parse a single letter.                                                               |
-| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                               |
-| [`line`][primitives-line]               | Parse until end of line.                                                             |
-| [`literal`][primitives-literal]         | Parse a word-like value including hyphens.                                           |
-| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                     |
-| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                     |
-| [`nl`][primitives-nl]                   | Parse a newline character.                                                           |
-| [`number`][primitives-number]           | Parse an integer or float.                                                           |
-| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                          |
-| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                          |
-| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                   |
-| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                     |
-| [`space`][primitives-space]             | Parse a single space character.                                                      |
-| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                |
-| [`tab`][primitives-tab]                 | Parse tab character.                                                                 |
-| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                    |
-| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                     |
-| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                |
-| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                           |
+|                                         |                                                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                                                                    |
+| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                                                                    |
+| [`anyChar`][primitives-anychar]         | Parse any single character.                                                                                               |
+| [`bool`][primitives-bool]               | Parse a boolean literal: `true` or `false`.                                                                               |
+| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                                                                   |
+| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                                                                |
+| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                                                          |
+| [`eof`][primitives-eof]                 | Match the end of input: succeeds only when nothing is left.                                                               |
+| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                                                                  |
+| [`float`][primitives-float]             | Parse a floating point number.                                                                                            |
+| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                                                         |
+| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                                                                 |
+| [`identifier`][primitives-identifier]   | Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen. |
+| [`integer`][primitives-integer]         | Parse a signed integer.                                                                                                   |
+| [`letter`][primitives-letter]           | Parse a single letter.                                                                                                    |
+| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                                                                    |
+| [`line`][primitives-line]               | Parse until end of line.                                                                                                  |
+| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                                                          |
+| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                                                          |
+| [`nl`][primitives-nl]                   | Parse a newline character.                                                                                                |
+| [`number`][primitives-number]           | Parse an integer or float.                                                                                                |
+| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                                                               |
+| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                                                               |
+| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                                                        |
+| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                                                          |
+| [`slug`][primitives-slug]               | Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`.       |
+| [`space`][primitives-space]             | Parse a single space character.                                                                                           |
+| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                                                     |
+| [`tab`][primitives-tab]                 | Parse tab character.                                                                                                      |
+| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                                                         |
+| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                                                          |
+| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                                                     |
+| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                                                                |
 
 ### Combinators — `unitas/combinators`
 
-Take parsers, return a new parser. **64** exports — [full reference →][api-combinators]
+Take parsers, return a new parser. **71** exports — [full reference →][api-combinators]
 
-|                                                          |                                                                                 |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [`bind`][combinators-bind]                               | Chain parsers where the second parser depends on the first result.              |
-| [`braced`][combinators-braced]                           | Parse content surrounded by braces.                                             |
-| [`bracketed`][combinators-bracketed]                     | Parse content surrounded by brackets.                                           |
-| [`chainLeft`][combinators-chainleft]                     | Chain left-associative operations: `1-2-3` is evaluated as `(1-2)-3`.           |
-| [`chainLeft1`][combinators-chainleft1]                   | Chain left-associative operations (fails on empty input).                       |
-| [`chainRight`][combinators-chainright]                   | Chain right-associative operations: `2^3^2` is evaluated as `2^(3^2)`.          |
-| [`chainRight1`][combinators-chainright1]                 | Chain right-associative operations (fails on empty input).                      |
-| [`choice`][combinators-choice]                           | Try each parser in order, return first success.                                 |
-| [`concat`][combinators-concat]                           | Join string array parser result into a single string.                           |
-| [`consume`][combinators-consume]                         | Consume input but discard the result (return null).                             |
-| [`endBy`][combinators-endby]                             | Zero or more items separated and ending with terminator.                        |
-| [`endBy1`][combinators-endby1]                           | One or more items separated and ending with terminator.                         |
-| [`exactly`][combinators-exactly]                         | Parse exactly n occurrences.                                                    |
-| [`first`][combinators-first]                             | Extract the first element from a parser result array.                           |
-| [`flag`][combinators-flag]                               | Return true if parser succeeds, false otherwise.                                |
-| [`fold`][combinators-fold]                               | Fold zero or more occurrences into a single value.                              |
-| [`fold1`][combinators-fold1]                             | Fold one or more occurrences into a single value.                               |
-| [`foldRight`][combinators-foldright]                     | Fold zero or more occurrences from the right into a single value.               |
-| [`foldRight1`][combinators-foldright1]                   | Fold one or more occurrences from the right into a single value.                |
-| [`fuse`][combinators-fuse]                               | Fuse multiple string parsers into a single one.                                 |
-| [`guard`][combinators-guard]                             | Conditionally apply parser based on a condition.                                |
-| [`inner`][combinators-inner]                             | Parse three parsers in sequence and keep only the middle result.                |
-| [`interleaved`][combinators-interleaved]                 | Parse items separated by separators, keeping both in the result.                |
-| [`last`][combinators-last]                               | Extract the last element from a parser result array.                            |
-| [`left`][combinators-left]                               | Keep only the left result from a sequence.                                      |
-| [`lexeme`][combinators-lexeme]                           | Parser that consumes trailing whitespace.                                       |
-| [`many`][combinators-many]                               | Zero or more occurrences (never fails).                                         |
-| [`many1`][combinators-many1]                             | One or more occurrences.                                                        |
-| [`manyAtLeast`][combinators-manyatleast]                 | Parse at least n occurrences.                                                   |
-| [`manyAtMost`][combinators-manyatmost]                   | Parse at most n occurrences (never fails).                                      |
-| [`manyBetween`][combinators-manybetween]                 | Parse between min and max occurrences.                                          |
-| [`manyTill`][combinators-manytill]                       | Parse zero or more until terminator matches.                                    |
-| [`map`][combinators-map]                                 | Transform a parsed value through one or more functions.                         |
-| [`node`][combinators-node]                               | Create a node from parser fields.                                               |
-| [`not`][combinators-not]                                 | Succeed if parser fails (without consuming input).                              |
-| [`nth`][combinators-nth]                                 | Extract the nth element from a parser result array.                             |
-| [`optional`][combinators-optional]                       | Make parser optional (return null on failure, without consuming input).         |
-| [`optionalConsume`][combinators-optionalconsume]         | Consume input if the parser matches, discarding the result.                     |
-| [`optionalSeparatedBy`][combinators-optionalseparatedby] | Parse items separated by a separator, allowing empty slots.                     |
-| [`outer`][combinators-outer]                             | Extract outer values from a sequence of 3 parsers (skip middle).                |
-| [`padded`][combinators-padded]                           | Parse content surrounded by optional whitespace.                                |
-| [`parenthesized`][combinators-parenthesized]             | Parse content surrounded by parentheses.                                        |
-| [`peek`][combinators-peek]                               | Look ahead without consuming input.                                             |
-| [`postfix`][combinators-postfix]                         | Apply zero or more postfix operators to an atom.                                |
-| [`prefix`][combinators-prefix]                           | Apply zero or more prefix operators to an atom.                                 |
-| [`pure`][combinators-pure]                               | Always succeed with a value without consuming input.                            |
-| [`quoted`][combinators-quoted]                           | Parse content surrounded by single or double quotes.                            |
-| [`recover`][combinators-recover]                         | Use fallback value when parser fails.                                           |
-| [`right`][combinators-right]                             | Keep only the right result from a sequence.                                     |
-| [`separatedBy`][combinators-separatedby]                 | Parse zero or more items separated by a separator.                              |
-| [`separatedBy1`][combinators-separatedby1]               | Parse one or more items separated by a separator.                               |
-| [`separatedEndBy`][combinators-separatedendby]           | Parse zero or more items separated by a separator, allowing a trailing one.     |
-| [`separatedEndBy1`][combinators-separatedendby1]         | Parse one or more items separated by a separator, allowing a trailing one.      |
-| [`separatedUntil`][combinators-separateduntil]           | Parse items separated by a separator, up to a terminator.                       |
-| [`sequence`][combinators-sequence]                       | Parse a sequence of parsers and return all results as an array.                 |
-| [`skip`][combinators-skip]                               | Skip a parser n times.                                                          |
-| [`skipMany`][combinators-skipmany]                       | Skip zero or more occurrences (never fails, returns null).                      |
-| [`skipMany1`][combinators-skipmany1]                     | Skip one or more occurrences (fails if no matches).                             |
-| [`surrounded`][combinators-surrounded]                   | Parse content surrounded by delimiters.                                         |
-| [`unless`][combinators-unless]                           | Parse unless condition is true (inverse of guard).                              |
-| [`until`][combinators-until]                             | Parse zero or more until terminator matches, leaving the terminator unconsumed. |
-| [`validate`][combinators-validate]                       | Validate parsed value with a predicate.                                         |
-| [`value`][combinators-value]                             | Replace parsed value with a constant.                                           |
-| [`when`][combinators-when]                               | Branch on a boolean parser result.                                              |
+|                                                          |                                                                                                                         |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`bind`][combinators-bind]                               | Chain parsers where the second parser depends on the first result.                                                      |
+| [`braced`][combinators-braced]                           | Parse content surrounded by braces.                                                                                     |
+| [`bracketed`][combinators-bracketed]                     | Parse content surrounded by brackets.                                                                                   |
+| [`chainLeft`][combinators-chainleft]                     | Chain left-associative operations: `1-2-3` is evaluated as `(1-2)-3`.                                                   |
+| [`chainLeft1`][combinators-chainleft1]                   | Chain left-associative operations (fails on empty input).                                                               |
+| [`chainRight`][combinators-chainright]                   | Chain right-associative operations: `2^3^2` is evaluated as `2^(3^2)`.                                                  |
+| [`chainRight1`][combinators-chainright1]                 | Chain right-associative operations (fails on empty input).                                                              |
+| [`choice`][combinators-choice]                           | Try each parser in order, return first success.                                                                         |
+| [`concat`][combinators-concat]                           | Join string array parser result into a single string.                                                                   |
+| [`consume`][combinators-consume]                         | Consume input but discard the result (return null), to ignore a parsed value.                                           |
+| [`endBy`][combinators-endby]                             | Zero or more items separated and ending with terminator.                                                                |
+| [`endBy1`][combinators-endby1]                           | One or more items separated and ending with terminator.                                                                 |
+| [`exactly`][combinators-exactly]                         | Parse exactly n occurrences.                                                                                            |
+| [`first`][combinators-first]                             | Extract the first element from a parser result array.                                                                   |
+| [`flag`][combinators-flag]                               | Return true if parser succeeds, false otherwise.                                                                        |
+| [`fold`][combinators-fold]                               | Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.                 |
+| [`fold1`][combinators-fold1]                             | Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.                  |
+| [`foldRight`][combinators-foldright]                     | Fold zero or more occurrences from the right into a single value.                                                       |
+| [`foldRight1`][combinators-foldright1]                   | Fold one or more occurrences from the right into a single value.                                                        |
+| [`fuse`][combinators-fuse]                               | Fuse multiple string parsers into a single one.                                                                         |
+| [`guard`][combinators-guard]                             | Conditionally apply parser based on a condition.                                                                        |
+| [`inner`][combinators-inner]                             | Parse three parsers in sequence and keep only the middle result.                                                        |
+| [`interleaved`][combinators-interleaved]                 | Parse items separated by separators, keeping both in the result.                                                        |
+| [`last`][combinators-last]                               | Extract the last element from a parser result array.                                                                    |
+| [`left`][combinators-left]                               | Keep only the left result from a sequence.                                                                              |
+| [`lexeme`][combinators-lexeme]                           | Parser that consumes trailing whitespace.                                                                               |
+| [`many`][combinators-many]                               | Zero or more occurrences (never fails).                                                                                 |
+| [`many1`][combinators-many1]                             | One or more occurrences: at least one must match.                                                                       |
+| [`manyAtLeast`][combinators-manyatleast]                 | Parse at least n occurrences.                                                                                           |
+| [`manyAtMost`][combinators-manyatmost]                   | Parse at most n occurrences (never fails).                                                                              |
+| [`manyBetween`][combinators-manybetween]                 | Parse between min and max occurrences.                                                                                  |
+| [`manyTill`][combinators-manytill]                       | Parse zero or more until terminator matches.                                                                            |
+| [`map`][combinators-map]                                 | Transform a parsed value through one or more functions.                                                                 |
+| [`node`][combinators-node]                               | Create a node from parser fields.                                                                                       |
+| [`not`][combinators-not]                                 | Succeed if parser fails (without consuming input).                                                                      |
+| [`nth`][combinators-nth]                                 | Extract the nth element from a parser result array.                                                                     |
+| [`operators`][combinators-operators]                     | Build an expression parser from a precedence table, tightest-binding level first.                                       |
+| [`optional`][combinators-optional]                       | Make parser optional (return null on failure, without consuming input).                                                 |
+| [`optionalConsume`][combinators-optionalconsume]         | Consume input if the parser matches, discarding the result.                                                             |
+| [`optionalPermutation`][combinators-optionalpermutation] | Parse the given parsers in any order, each at most once, and never fail.                                                |
+| [`optionalSeparatedBy`][combinators-optionalseparatedby] | Parse items separated by a separator, allowing empty slots.                                                             |
+| [`outer`][combinators-outer]                             | Extract outer values from a sequence of 3 parsers (skip middle).                                                        |
+| [`padded`][combinators-padded]                           | Parse content surrounded by optional whitespace.                                                                        |
+| [`parenthesized`][combinators-parenthesized]             | Parse content surrounded by parentheses.                                                                                |
+| [`peek`][combinators-peek]                               | Look ahead without consuming input.                                                                                     |
+| [`permutation`][combinators-permutation]                 | Parse every parser exactly once, in any order — for attributes, flags or properties whose order the format leaves open. |
+| [`postfix`][combinators-postfix]                         | Apply zero or more postfix operators to an atom.                                                                        |
+| [`prefix`][combinators-prefix]                           | Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.                                       |
+| [`pure`][combinators-pure]                               | Always succeed with a value without consuming input.                                                                    |
+| [`quoted`][combinators-quoted]                           | Parse content surrounded by single or double quotes.                                                                    |
+| [`recover`][combinators-recover]                         | Use a fallback (default) value when the parser fails.                                                                   |
+| [`refine`][combinators-refine]                           | Map a parsed value through a function, failing where it returns `undefined`.                                            |
+| [`right`][combinators-right]                             | Keep only the right result from a sequence.                                                                             |
+| [`separatedBy`][combinators-separatedby]                 | Parse zero or more items separated by a separator.                                                                      |
+| [`separatedBy1`][combinators-separatedby1]               | Parse one or more items separated by a separator.                                                                       |
+| [`separatedEndBy`][combinators-separatedendby]           | Parse zero or more items separated by a separator, allowing a trailing one.                                             |
+| [`separatedEndBy1`][combinators-separatedendby1]         | Parse one or more items separated by a separator, allowing a trailing one.                                              |
+| [`separatedUntil`][combinators-separateduntil]           | Parse items separated by a separator, up to a terminator.                                                               |
+| [`sequence`][combinators-sequence]                       | Parse a sequence of parsers and return all results as an array.                                                         |
+| [`skip`][combinators-skip]                               | Skip a parser n times, ignoring its values.                                                                             |
+| [`skipMany`][combinators-skipmany]                       | Skip zero or more occurrences (never fails, returns null).                                                              |
+| [`skipMany1`][combinators-skipmany1]                     | Skip one or more occurrences (fails if no matches).                                                                     |
+| [`spanned`][combinators-spanned]                         | Keep where a value came from.                                                                                           |
+| [`surrounded`][combinators-surrounded]                   | Parse content surrounded by delimiters.                                                                                 |
+| [`term`][combinators-term]                               | A parser that must be followed by whitespace or the end of input.                                                       |
+| [`trace`][combinators-trace]                             | Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result.     |
+| [`unless`][combinators-unless]                           | Parse unless condition is true (inverse of guard).                                                                      |
+| [`until`][combinators-until]                             | Parse zero or more until terminator matches, leaving the terminator unconsumed.                                         |
+| [`validate`][combinators-validate]                       | Validate parsed value with a predicate, such as a range check, and fail if it does not hold.                            |
+| [`value`][combinators-value]                             | Replace parsed value with a constant.                                                                                   |
+| [`when`][combinators-when]                               | Branch on a boolean parser result.                                                                                      |
 
 ### Utils — `unitas/utils`
 
 Plain helpers for `map` callbacks. **8** exports — [full reference →][api-utils]
 
-|                            |                                         |
-| -------------------------- | --------------------------------------- |
-| [`filter`][utils-filter]   | Exclude values from array.              |
-| [`flatten`][utils-flatten] | Flatten nested arrays.                  |
-| [`join`][utils-join]       | Join array elements into a string.      |
-| [`pick`][utils-pick]       | Pick elements from an array by index.   |
-| [`pipe`][utils-pipe]       | Pipe parser functions together.         |
-| [`pop`][utils-pop]         | Get the last element of an array.       |
-| [`shift`][utils-shift]     | Get the first element of an array.      |
-| [`spread`][utils-spread]   | Collect spread arguments into an array. |
+|                            |                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`filter`][utils-filter]   | Exclude values from array.                                                                              |
+| [`flatten`][utils-flatten] | Flatten nested arrays.                                                                                  |
+| [`join`][utils-join]       | Join array elements into a string.                                                                      |
+| [`pick`][utils-pick]       | Pick elements from an array by index.                                                                   |
+| [`pipe`][utils-pipe]       | Pipe parser functions together: apply several functions in a row, each to the result of the one before. |
+| [`pop`][utils-pop]         | Get the last element of an array.                                                                       |
+| [`shift`][utils-shift]     | Get the first element of an array.                                                                      |
+| [`spread`][utils-spread]   | Collect spread arguments into an array.                                                                 |
 
 [api-core]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md
 [core-context]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#context
@@ -570,8 +592,12 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [core-success]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#success
 [core-union]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#union
 [api-terminals]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md
+[terminals-abbreviation]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#abbreviation
+[terminals-caseless]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#caseless
 [terminals-char]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#char
 [terminals-charof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#charof
+[terminals-groups]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#groups
+[terminals-namedgroups]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#namedgroups
 [terminals-noneof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#noneof
 [terminals-oneof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#oneof
 [terminals-regex]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#regex
@@ -600,7 +626,6 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [primitives-letter]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#letter
 [primitives-letters]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#letters
 [primitives-line]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#line
-[primitives-literal]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#literal
 [primitives-lowercase]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#lowercase
 [primitives-lowercases]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#lowercases
 [primitives-nl]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#nl
@@ -609,6 +634,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [primitives-octdigits]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#octdigits
 [primitives-position]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#position
 [primitives-rest]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#rest
+[primitives-slug]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#slug
 [primitives-space]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#space
 [primitives-spaces]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#spaces
 [primitives-tab]: https://github.com/sovrin/unitas/blob/master/doc/api/primitives.md#tab
@@ -653,18 +679,22 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-node]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#node
 [combinators-not]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#not
 [combinators-nth]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#nth
+[combinators-operators]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#operators
 [combinators-optional]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optional
 [combinators-optionalconsume]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalconsume
+[combinators-optionalpermutation]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalpermutation
 [combinators-optionalseparatedby]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalseparatedby
 [combinators-outer]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#outer
 [combinators-padded]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#padded
 [combinators-parenthesized]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#parenthesized
 [combinators-peek]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#peek
+[combinators-permutation]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#permutation
 [combinators-postfix]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#postfix
 [combinators-prefix]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#prefix
 [combinators-pure]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#pure
 [combinators-quoted]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#quoted
 [combinators-recover]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#recover
+[combinators-refine]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#refine
 [combinators-right]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#right
 [combinators-separatedby]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#separatedby
 [combinators-separatedby1]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#separatedby1
@@ -675,7 +705,10 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-skip]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skip
 [combinators-skipmany]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skipmany
 [combinators-skipmany1]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skipmany1
+[combinators-spanned]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#spanned
 [combinators-surrounded]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#surrounded
+[combinators-term]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#term
+[combinators-trace]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#trace
 [combinators-unless]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#unless
 [combinators-until]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#until
 [combinators-validate]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#validate
@@ -690,6 +723,16 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [utils-pop]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#pop
 [utils-shift]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#shift
 [utils-spread]: https://github.com/sovrin/unitas/blob/master/doc/api/utils.md#spread
+
+## For AI agents
+
+The package ships an [MCP](https://modelcontextprotocol.io) server that helps a coding agent pick the right export instead of guessing. It has four tools: `find` (describe the problem in plain words and get ranked candidates), `describe` (one export's reference, alternatives and source, also accepts Parsec names like `sepBy` or `between`), `list` (browse by entry point) and `run` (try a parser on sample input).
+
+```bash
+claude mcp add unitas -- npx -y -p unitas unitas-mcp
+```
+
+Other clients take the same command in their MCP config: `npx -y -p unitas unitas-mcp`. `run` evaluates the code it is given in the server's own process, so only connect the server to agents you would already let run code on your machine.
 
 ## Migrating from 0.2.x
 
@@ -744,8 +787,10 @@ The rest, in full:
 | `position` → remaining length      | `position` → offset from the start                              |
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
+| `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
+| `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, `abbreviation`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

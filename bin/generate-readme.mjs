@@ -10,6 +10,7 @@ const apiDir = path.join(docDir, 'api');
 const readmeTemplatePath = path.join(docDir, 'README.template.md');
 const apiTemplatePath = path.join(docDir, 'api.template.md');
 const readmePath = path.join(rootDir, 'README.md');
+const catalogPath = path.join(rootDir, 'mcp', 'catalog.json');
 
 const COMMENT_REGEX = /\/\*\*([\s\S]*?)\*\//g;
 
@@ -336,6 +337,88 @@ function warnAboutCheatSheetGaps(template, docsByNamespace) {
     }
 }
 
+/**
+ * The body of a `## ` section of the README template, heading excluded.
+ */
+function templateSection(template, heading) {
+    const start = template.indexOf(heading);
+    if (start === -1) return '';
+    const end = template.indexOf('\n## ', start + 1);
+
+    return template
+        .slice(start + heading.length, end === -1 ? undefined : end)
+        .trim();
+}
+
+/**
+ * The cheat sheet's rows as data: the intent in the first column, the names it
+ * points at in the second, prefixed by the table it sits in.
+ */
+function cheatSheetIntents(template) {
+    const intents = [];
+    let group = '';
+
+    for (const line of templateSection(template, CHEAT_SHEET_HEADING).split(
+        '\n',
+    )) {
+        if (line.startsWith('### ')) group = line.slice(4).trim();
+        const cells = line.split('|').map((cell) => cell.trim());
+        if (cells.length < 4 || /^-+$/.test(cells[1])) continue;
+
+        const names = [...cells[2].matchAll(/`([A-Za-z]\w*)`/g)].map(
+            ([, name]) => name,
+        );
+        if (names.length > 0) {
+            intents.push({ group, intent: cells[1], names });
+        }
+    }
+
+    return intents;
+}
+
+/**
+ * Everything the MCP server in `mcp/` answers from, so it needs neither `src/`
+ * nor the template at runtime — neither is published to npm.
+ */
+function generateCatalog(docsByNamespace) {
+    const template = fs.readFileSync(readmeTemplatePath, 'utf-8');
+    const exports = MODULES.flatMap((module) =>
+        (docsByNamespace[module.key] || []).map(
+            ({ name, description, example, file }) => ({
+                name,
+                module: module.key,
+                entry: module.entry,
+                description,
+                example,
+                file,
+            }),
+        ),
+    );
+    const sources = Object.fromEntries(
+        [...new Set(exports.map(({ file }) => file))].map((file) => [
+            file,
+            fs.readFileSync(path.join(rootDir, file), 'utf-8'),
+        ]),
+    );
+    const catalog = {
+        modules: MODULES.map(({ key, title, entry, tagline, intro }) => ({
+            key,
+            title,
+            entry,
+            tagline,
+            intro,
+        })),
+        concepts: templateSection(template, '## Core concepts'),
+        intents: cheatSheetIntents(template),
+        exports,
+        sources,
+    };
+
+    fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
+    fs.writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 4)}\n`);
+    console.log(`Updated ${catalogPath} (${exports.length} exports)`);
+}
+
 const pkg = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'package.json'), 'utf-8'),
 );
@@ -352,7 +435,10 @@ for (const file of files) {
     if (!docsByNamespace[namespace]) {
         docsByNamespace[namespace] = [];
     }
-    docsByNamespace[namespace].push(...docs);
+    const relative = path.relative(rootDir, file);
+    docsByNamespace[namespace].push(
+        ...docs.map((doc) => ({ ...doc, file: relative })),
+    );
 }
 
 for (const items of Object.values(docsByNamespace)) {
@@ -372,3 +458,4 @@ for (const module of MODULES) {
 }
 
 generateReadme(baseUrl, docsByNamespace);
+generateCatalog(docsByNamespace);

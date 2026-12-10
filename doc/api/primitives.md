@@ -12,7 +12,7 @@ import { digit, letters, whitespace } from 'unitas/primitives';
 
 ## Index
 
-33 exports: [`alphaNum`](#alphanum) · [`alphaNums`](#alphanums) · [`anyChar`](#anychar) · [`bool`](#bool) · [`crlf`](#crlf) · [`digit`](#digit) · [`digits`](#digits) · [`eof`](#eof) · [`eol`](#eol) · [`float`](#float) · [`hexDigit`](#hexdigit) · [`hexDigits`](#hexdigits) · [`identifier`](#identifier) · [`integer`](#integer) · [`letter`](#letter) · [`letters`](#letters) · [`line`](#line) · [`literal`](#literal) · [`lowercase`](#lowercase) · [`lowercases`](#lowercases) · [`nl`](#nl) · [`number`](#number) · [`octDigit`](#octdigit) · [`octDigits`](#octdigits) · [`position`](#position) · [`rest`](#rest) · [`space`](#space) · [`spaces`](#spaces) · [`tab`](#tab) · [`uppercase`](#uppercase) · [`uppercases`](#uppercases) · [`whitespace`](#whitespace) · [`whitespaces`](#whitespaces)
+33 exports: [`alphaNum`](#alphanum) · [`alphaNums`](#alphanums) · [`anyChar`](#anychar) · [`bool`](#bool) · [`crlf`](#crlf) · [`digit`](#digit) · [`digits`](#digits) · [`eof`](#eof) · [`eol`](#eol) · [`float`](#float) · [`hexDigit`](#hexdigit) · [`hexDigits`](#hexdigits) · [`identifier`](#identifier) · [`integer`](#integer) · [`letter`](#letter) · [`letters`](#letters) · [`line`](#line) · [`lowercase`](#lowercase) · [`lowercases`](#lowercases) · [`nl`](#nl) · [`number`](#number) · [`octDigit`](#octdigit) · [`octDigits`](#octdigits) · [`position`](#position) · [`rest`](#rest) · [`slug`](#slug) · [`space`](#space) · [`spaces`](#spaces) · [`tab`](#tab) · [`uppercase`](#uppercase) · [`uppercases`](#uppercases) · [`whitespace`](#whitespace) · [`whitespaces`](#whitespaces)
 
 ## Reference
 
@@ -43,7 +43,7 @@ anyChar('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `bool`
 
-Parse a boolean literal.
+Parse a boolean literal: `true` or `false`.
 
 ```typescript
 bool('true'); // { ok: true, value: true, index: 4 }
@@ -77,7 +77,7 @@ digits('123'); // { ok: true, value: 123, index: 3 }
 
 ### `eof`
 
-Match the end of the input.
+Match the end of input: succeeds only when nothing is left.
 
 ```typescript
 eof(''); // { ok: true, value: null, index: 0 }
@@ -99,6 +99,7 @@ Parse a floating point number.
 float('1.23'); // { ok: true, value: 1.23, index: 4 }
 float('-2.5'); // { ok: true, value: -2.5, index: 4 }
 float('1.23abc'); // { ok: true, value: 1.23, index: 4 }
+float('12'); // { ok: false, index: 0, expected: ['float'] }
 ```
 
 ### `hexDigit`
@@ -119,10 +120,11 @@ hexDigits('deadbeef'); // { ok: true, value: 'deadbeef', index: 8 }
 
 ### `identifier`
 
-Parse an identifier — starts with letter or underscore, no leading digit, no hyphen.
+Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.
 
 ```typescript
 identifier('variable_name'); // { ok: true, value: 'variable_name', index: 13 }
+identifier('1st'); // { ok: false, index: 0, expected: ['identifier'] }
 ```
 
 ### `integer`
@@ -133,6 +135,7 @@ Parse a signed integer.
 integer('42'); // { ok: true, value: 42, index: 2 }
 integer('-7'); // { ok: true, value: -7, index: 2 }
 integer('123abc'); // { ok: true, value: 123, index: 3 }
+integer('x'); // { ok: false, index: 0, expected: ['integer'] }
 ```
 
 ### `letter`
@@ -157,15 +160,6 @@ Parse until end of line.
 
 ```typescript
 line('hello\nworld'); // { ok: true, value: 'hello', index: 5 }
-```
-
-### `literal`
-
-Parse a word-like value including hyphens.
-
-```typescript
-literal('foo-bar'); // { ok: true, value: 'foo-bar', index: 7 }
-literal('123abc'); // { ok: true, value: '123abc', index: 6 }
 ```
 
 ### `lowercase`
@@ -234,6 +228,16 @@ Consume and return everything left in the input.
 
 ```typescript
 rest('abc'); // { ok: true, value: 'abc', index: 3 }
+```
+
+### `slug`
+
+Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. A hyphen never starts, ends or doubles up, so `-5` is left for `number` and `foo-` stops before the hyphen. Unlike `identifier`, a slug may contain hyphens and start with a digit.
+
+```typescript
+slug('my-post-42'); // { ok: true, value: 'my-post-42', index: 10 }
+slug('foo- bar'); // { ok: true, value: 'foo', index: 3 }
+slug('-5'); // { ok: false, index: 0, expected: ['slug'] }
 ```
 
 ### `space`

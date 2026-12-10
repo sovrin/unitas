@@ -47,6 +47,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 - [Error reporting](#error-reporting)
 - [More examples](#more-examples)
 - [API index](#api-index)
+- [For AI agents](#for-ai-agents)
 - [Migrating from 0.2.x](#migrating-from-02x)
 
 ## Entry points
@@ -67,19 +68,23 @@ The library is broad on purpose: each function does one small thing, so grammars
 
 ### Matching a single thing
 
-| I want to match…                            | Reach for                                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| an exact character or string                | `char`, `string`                                                                           |
-| one of several strings (longest wins)       | `oneOf`                                                                                    |
-| any character in / not in a set             | `charOf`, `stringOf`, `noneOf`                                                             |
-| a character passing a predicate             | `satisfy`                                                                                  |
-| a regular expression                        | `regex`                                                                                    |
-| a fixed number of characters, or a run      | `take`, `takeWhile`                                                                        |
-| a keyword not glued to more word characters | `word`                                                                                     |
-| a token, eating trailing whitespace         | `token`, `lexeme`                                                                          |
-| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `literal`, `line`, `rest`              |
-| a character class                           | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
-| whitespace or a line break                  | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
+| I want to match…                                          | Reach for                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| an exact character or string                              | `char`, `string`                                                                           |
+| an exact string, ignoring case                            | `caseless`                                                                                 |
+| one of several strings (longest wins)                     | `oneOf`                                                                                    |
+| a word from a list, or an unambiguous abbreviation of one | `abbreviation`                                                                             |
+| any character in / not in a set                           | `charOf`, `stringOf`, `noneOf`                                                             |
+| a character passing a predicate                           | `satisfy`                                                                                  |
+| a regular expression                                      | `regex`                                                                                    |
+| a regular expression, keeping its capture groups          | `groups`, `namedGroups`                                                                    |
+| a fixed number of characters, or a run                    | `take`, `takeWhile`                                                                        |
+| a keyword not glued to more word characters               | `word`                                                                                     |
+| a word that must end at whitespace or the end of input    | `term`                                                                                     |
+| a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
+| a value — no need to build it                             | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
+| a character class                                         | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
+| whitespace or a line break                                | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
 Most primitives come in a singular and a plural form: `letter` matches one, `letters` matches a run of them. The same holds for `digit`/`digits`, `alphaNum`/`alphaNums`, `hexDigit`/`hexDigits`, `octDigit`/`octDigits`, `lowercase`/`lowercases`, `uppercase`/`uppercases`, `space`/`spaces` and `whitespace`/`whitespaces`. Need to know how far into the input you are? `position`.
 
@@ -108,41 +113,47 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Sequencing and pulling values out
 
-| I want to…                                 | Reach for                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| run parsers in order and keep every result | `sequence`                                                               |
-| keep only one side of a pair               | `left`, `right`                                                          |
-| keep specific positions of a sequence      | `first`, `last`, `nth`, `pick`                                           |
-| drop the delimiters, keep the middle       | `inner`, `outer`                                                         |
-| glue string results together               | `concat`, `fuse`, `join`                                                 |
-| match content inside delimiters            | `surrounded`, `parenthesized`, `braced`, `bracketed`, `quoted`, `padded` |
+| I want to…                                  | Reach for                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| run parsers in order and keep every result  | `sequence`                                                               |
+| run parsers in any order, each exactly once | `permutation`                                                            |
+| run parsers in any order, each at most once | `optionalPermutation`                                                    |
+| keep only one side of a pair                | `left`, `right`                                                          |
+| keep specific positions of a sequence       | `first`, `last`, `nth`, `pick`                                           |
+| drop the delimiters, keep the middle        | `inner`, `outer`                                                         |
+| glue string results together                | `concat`, `fuse`, `join`                                                 |
+| match content inside delimiters             | `surrounded`, `parenthesized`, `braced`, `bracketed`, `quoted`, `padded` |
 
 ### Shaping the result
 
-| I want to…                                 | Reach for                                             |
-| ------------------------------------------ | ----------------------------------------------------- |
-| transform the parsed value                 | `map`, `pipe`                                         |
-| replace it with a constant                 | `value`, `pure`, `consume`                            |
-| build a typed AST node                     | `node`                                                |
-| reject a value after parsing it            | `validate`                                            |
-| choose the next parser from the last value | `bind`                                                |
-| tidy up arrays inside a `map`              | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
+| I want to…                                     | Reach for                                             |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| transform the parsed value                     | `map`, `pipe`                                         |
+| keep a value's source position (start and end) | `spanned`                                             |
+| replace it with a constant                     | `value`, `pure`, `consume`                            |
+| build a typed AST node                         | `node`                                                |
+| reject a value after parsing it                | `validate`                                            |
+| map a value, failing when it maps to nothing   | `refine`                                              |
+| choose the next parser from the last value     | `bind`                                                |
+| tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
 ### Grammars, recursion and errors
 
-| I want to…                                   | Reach for                                              |
-| -------------------------------------------- | ------------------------------------------------------ |
-| let rules reference each other by name       | `grammar`                                              |
-| refer to a parser defined further down       | `lazy`                                                 |
-| cache results and avoid exponential blowup   | `memoize`                                              |
-| attach a readable error message              | `label`                                                |
-| parse without throwing, with line and column | `parse`                                                |
-| turn an offset into a line and column        | `locate`                                               |
-| render a failure with a caret under it       | `format`, `ParseError`                                 |
-| record what a hand-written parser expected   | `context`, `record`, `union`                           |
-| parse infix operators with precedence        | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
-| parse prefix / postfix operators             | `prefix`, `postfix`                                    |
-| handle both outcomes of a `Result`           | `match`                                                |
+| I want to…                                        | Reach for                                              |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| let rules reference each other by name            | `grammar`                                              |
+| refer to a parser defined further down            | `lazy`                                                 |
+| cache results and avoid exponential blowup        | `memoize`                                              |
+| attach a readable error message                   | `label`                                                |
+| parse without throwing, with line and column      | `parse`                                                |
+| turn an offset into a line and column             | `locate`                                               |
+| render a failure with a caret under it            | `format`, `ParseError`                                 |
+| record what a hand-written parser expected        | `context`, `record`, `union`                           |
+| parse infix operators with precedence             | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
+| parse prefix / postfix operators                  | `prefix`, `postfix`                                    |
+| build a whole expression from a precedence table  | `operators`                                            |
+| see every attempt a parser makes, while debugging | `trace`                                                |
+| handle both outcomes of a `Result`                | `match`                                                |
 
 ## Core concepts
 
@@ -384,6 +395,16 @@ One line per export. Every name links to its full description and runnable examp
 
 <$index>
 
+## For AI agents
+
+The package ships an [MCP](https://modelcontextprotocol.io) server that helps a coding agent pick the right export instead of guessing. It has four tools: `find` (describe the problem in plain words and get ranked candidates), `describe` (one export's reference, alternatives and source, also accepts Parsec names like `sepBy` or `between`), `list` (browse by entry point) and `run` (try a parser on sample input).
+
+```bash
+claude mcp add unitas -- npx -y -p unitas unitas-mcp
+```
+
+Other clients take the same command in their MCP config: `npx -y -p unitas unitas-mcp`. `run` evaluates the code it is given in the server's own process, so only connect the server to agents you would already let run code on your machine.
+
 ## Migrating from 0.2.x
 
 `0.3.0` changes how a parser reports where it got to. Parsers now take an offset into the input instead of receiving a sliced suffix, which is what makes line/column error reporting possible.
@@ -437,8 +458,10 @@ The rest, in full:
 | `position` → remaining length      | `position` → offset from the start                              |
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
+| `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
+| `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, `abbreviation`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

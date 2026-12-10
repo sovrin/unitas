@@ -51,13 +51,13 @@ describe('identifier', () => {
         {
             const result = identifier('123invalid');
 
-            assertFailure<string>(result);
+            assertFailure<string>(result, 0, ['identifier']);
         }
 
         {
             const result = identifier('');
 
-            assertFailure<string>(result);
+            assertFailure<string>(result, 0, ['identifier']);
         }
     });
 

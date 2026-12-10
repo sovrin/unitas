@@ -12,9 +12,30 @@ import { char, string, regex } from 'unitas/terminals';
 
 ## Index
 
-12 exports: [`char`](#char) · [`charOf`](#charof) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
+16 exports: [`abbreviation`](#abbreviation) · [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
 
 ## Reference
+
+### `abbreviation`
+
+Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. Common in command-style input. Reads the run of ASCII letters at the offset. An exact match wins, even when it also starts a longer word. Otherwise the run must be at least `minLength` long and start exactly one word. A failure names the words the run could have been, or the whole list. It does not check what follows the run; wrap it in `term` for that.
+
+```typescript
+abbreviation(['todo', 'til', 'done'])('do it'); // { ok: true, value: 'done', index: 2 }
+abbreviation(['todo', 'til', 'done'])('t it'); // { ok: false, index: 0, expected: ["'todo'", "'til'"] }
+abbreviation(['to', 'todo'])('to'); // { ok: true, value: 'to', index: 2 }
+abbreviation(['todo'], { ignoreCase: true })('TO'); // { ok: true, value: 'todo', index: 2 }
+abbreviation(['june', 'july'], { minLength: 3 })('ju'); // { ok: false, index: 0, expected: ["'june'", "'july'"] }
+```
+
+### `caseless`
+
+Parse a specific string, ignoring case. The value is the string as written in the grammar, not as it appeared in the input, so `SELECT`, `select` and `Select` all come back the same and keep their literal type.
+
+```typescript
+caseless('select')('SELECT *'); // { ok: true, value: 'select', index: 6 }
+caseless('select')('Select *'); // { ok: true, value: 'select', index: 6 }
+```
 
 ### `char`
 
@@ -32,9 +53,28 @@ Parse any character from a set.
 charOf(['a', 'b', 'c'])('abc'); // { ok: true, value: 'a', index: 1 }
 ```
 
+### `groups`
+
+Parse with a regular expression and return its capture groups instead of the whole match, such as a date split into year, month and day. Matching is the same as `regex`.
+
+```typescript
+groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02'); // { ok: true, value: ['2026', '10', '02'], index: 10 }
+groups(/(\d+)([dw])?/)('3x'); // { ok: true, value: ['3', null], index: 1 }
+groups(/(\d+)/)('x'); // { ok: false, index: 0, expected: ['/(\\d+)/'] }
+```
+
+### `namedGroups`
+
+Parse with a regular expression and return its named capture groups. A pattern without named groups gives `{}`.
+
+```typescript
+namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d'); // { ok: true, value: { count: '3', unit: 'd' }, index: 2 }
+namedGroups(/(?<count>\d+)(?<unit>[dw])?/)('3'); // { ok: true, value: { count: '3', unit: null }, index: 1 }
+```
+
 ### `noneOf`
 
-Parse any character not in the set.
+Parse any character not in the set, such as any character except a quote.
 
 ```typescript
 noneOf(['a', 'b', 'c'])('xyz'); // { ok: true, value: 'x', index: 1 }
@@ -42,10 +82,11 @@ noneOf(['a', 'b', 'c'])('xyz'); // { ok: true, value: 'x', index: 1 }
 
 ### `oneOf`
 
-Parse one string from a set of strings. Candidates are tried in order and the first match wins, so list a longer string before any of its prefixes.
+Parse one string from a set of strings. The longest matching candidate wins, whatever order they are listed in, so `==` is read whole instead of stopping at `=`.
 
 ```typescript
 oneOf(['hello', 'hell', 'help'])('helpful'); // { ok: true, value: 'help', index: 4 }
+oneOf(['=', '=='])('=='); // { ok: true, value: '==', index: 2 }
 oneOf(['+=', '+'])('+=1'); // { ok: true, value: '+=', index: 2 }
 ```
 
@@ -113,6 +154,6 @@ Parses a specific word and ensures it is not followed by word characters. Use th
 
 ```typescript
 word('let')('let x'); // { ok: true, value: 'let', index: 4 }
-word('let')('let1'); // { ok: false, index: 3, expected: ['/(?!\\w)/'] }
+word('let')('let1'); // { ok: false, index: 3, expected: ['end of word'] }
 word('if')('if (x)'); // { ok: true, value: 'if', index: 3 }
 ```
