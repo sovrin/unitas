@@ -154,11 +154,10 @@ const FOREIGN = [
     ['wrap', ['surrounded']],
     ['trim', ['padded']],
     ['desc', ['label']],
-    ['tie', ['join']],
+    ['tie', ['concat']],
     ['chain', ['bind']],
     ['result', ['value']],
     ['fallback', ['recover']],
-    ['sepByTrailing', ['separatedEndBy']],
     ['anyOfString', ['charOf']],
     ['letters', ['letters']],
 ];

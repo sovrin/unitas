@@ -37,8 +37,9 @@ const summary = (description) =>
 
 const importLine = ({ name, entry }) => `import { ${name} } from '${entry}';`;
 
-// Names agents bring from Parsec and friends; a wrong guess should still land on the right page.
+// Names agents bring from other parser libraries; a wrong guess should still land on the right page.
 const ALIASES = {
+    // Parsec and Megaparsec
     sepby: 'separatedBy',
     sepby1: 'separatedBy1',
     sependby: 'separatedEndBy',
@@ -53,9 +54,57 @@ const ALIASES = {
     lookahead: 'peek',
     notfollowedby: 'not',
     count: 'exactly',
+    "count'": 'manyBetween',
+    some: 'many1',
+    skipsome: 'skipMany1',
+    sometill: 'manyTill',
+    symbol: 'token',
+    "string'": 'caseless',
+    hidden: 'label',
+    dbg: 'trace',
+    getposition: 'position',
+    getoffset: 'position',
+    anysingle: 'anyChar',
+    takewhilep: 'takeWhile',
+    takewhile1p: 'takeWhile',
+    withrecovery: 'recover',
+    makeexprparser: 'operators',
+    buildexpressionparser: 'operators',
+    try: 'choice',
+    // Parsimmon
     alt: 'choice',
-    or: 'choice',
     seq: 'sequence',
+    seqobj: 'node',
+    regexp: 'regex',
+    optwhitespace: 'whitespaces',
+    index: 'position',
+    mark: 'spanned',
+    of: 'pure',
+    any: 'anyChar',
+    all: 'rest',
+    times: 'exactly',
+    atleast: 'manyAtLeast',
+    atmost: 'manyAtMost',
+    wrap: 'surrounded',
+    trim: 'padded',
+    desc: 'label',
+    tie: 'concat',
+    result: 'value',
+    fallback: 'recover',
+    fail: 'failure',
+    // arcsecond
+    sequenceof: 'sequence',
+    possibly: 'optional',
+    str: 'string',
+    anyofstring: 'charOf',
+    endofinput: 'eof',
+    optionalwhitespace: 'whitespaces',
+    recursiveparser: 'lazy',
+    takeleft: 'left',
+    takeright: 'right',
+    succeedwith: 'pure',
+    // general
+    or: 'choice',
     fmap: 'map',
     then: 'right',
     skipleft: 'right',
@@ -64,6 +113,15 @@ const ALIASES = {
     chain: 'bind',
     return: 'pure',
     succeed: 'pure',
+};
+
+// Foreign names whose unitas counterpart works differently, said up front.
+const NOTES = {
+    try: 'unitas needs no `try`: every alternative starts from the same offset, so backtracking is free.',
+    optwhitespace:
+        '`whitespaces` needs at least one; wrap it in `optional` for zero or more.',
+    optionalwhitespace:
+        '`whitespaces` needs at least one; wrap it in `optional` for zero or more.',
 };
 
 const byName = new Map(
@@ -162,7 +220,12 @@ const describe = ({ name }) => {
         `# ${item.name}`,
         ...(item.name.toLowerCase() === name.toLowerCase()
             ? []
-            : [`(unitas's name for "${name}")`]),
+            : [
+                  `(unitas's name for "${name}")`,
+                  ...(NOTES[name.toLowerCase()]
+                      ? [NOTES[name.toLowerCase()]]
+                      : []),
+              ]),
         importLine(item),
         '',
         item.description,
