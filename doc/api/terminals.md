@@ -12,9 +12,21 @@ import { char, string, regex } from 'unitas/terminals';
 
 ## Index
 
-15 exports: [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
+16 exports: [`abbreviation`](#abbreviation) · [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
 
 ## Reference
+
+### `abbreviation`
+
+Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. Common in command-style input. Reads the run of ASCII letters at the offset. An exact match wins, even when it also starts a longer word. Otherwise the run must be at least `minLength` long and start exactly one word. A failure names the words the run could have been, or the whole list. It does not check what follows the run; wrap it in `term` for that.
+
+```typescript
+abbreviation(['todo', 'til', 'done'])('do it'); // { ok: true, value: 'done', index: 2 }
+abbreviation(['todo', 'til', 'done'])('t it'); // { ok: false, index: 0, expected: ["'todo'", "'til'"] }
+abbreviation(['to', 'todo'])('to'); // { ok: true, value: 'to', index: 2 }
+abbreviation(['todo'], { ignoreCase: true })('TO'); // { ok: true, value: 'todo', index: 2 }
+abbreviation(['june', 'july'], { minLength: 3 })('ju'); // { ok: false, index: 0, expected: ["'june'", "'july'"] }
+```
 
 ### `caseless`
 

@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **144 composable exports** — grouped by what they do, indexed below
+- **145 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -67,22 +67,23 @@ The library is broad on purpose: each function does one small thing, so grammars
 
 ### Matching a single thing
 
-| I want to match…                                       | Reach for                                                                                  |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| an exact character or string                           | `char`, `string`                                                                           |
-| an exact string, ignoring case                         | `caseless`                                                                                 |
-| one of several strings (longest wins)                  | `oneOf`                                                                                    |
-| any character in / not in a set                        | `charOf`, `stringOf`, `noneOf`                                                             |
-| a character passing a predicate                        | `satisfy`                                                                                  |
-| a regular expression                                   | `regex`                                                                                    |
-| a regular expression, keeping its capture groups       | `groups`, `namedGroups`                                                                    |
-| a fixed number of characters, or a run                 | `take`, `takeWhile`                                                                        |
-| a keyword not glued to more word characters            | `word`                                                                                     |
-| a word that must end at whitespace or the end of input | `term`                                                                                     |
-| a token, eating trailing whitespace                    | `token`, `lexeme`                                                                          |
-| a value — no need to build it                          | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
-| a character class                                      | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
-| whitespace or a line break                             | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
+| I want to match…                                          | Reach for                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| an exact character or string                              | `char`, `string`                                                                           |
+| an exact string, ignoring case                            | `caseless`                                                                                 |
+| one of several strings (longest wins)                     | `oneOf`                                                                                    |
+| a word from a list, or an unambiguous abbreviation of one | `abbreviation`                                                                             |
+| any character in / not in a set                           | `charOf`, `stringOf`, `noneOf`                                                             |
+| a character passing a predicate                           | `satisfy`                                                                                  |
+| a regular expression                                      | `regex`                                                                                    |
+| a regular expression, keeping its capture groups          | `groups`, `namedGroups`                                                                    |
+| a fixed number of characters, or a run                    | `take`, `takeWhile`                                                                        |
+| a keyword not glued to more word characters               | `word`                                                                                     |
+| a word that must end at whitespace or the end of input    | `term`                                                                                     |
+| a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
+| a value — no need to build it                             | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
+| a character class                                         | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
+| whitespace or a line break                                | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
 Most primitives come in a singular and a plural form: `letter` matches one, `letters` matches a run of them. The same holds for `digit`/`digits`, `alphaNum`/`alphaNums`, `hexDigit`/`hexDigits`, `octDigit`/`octDigits`, `lowercase`/`lowercases`, `uppercase`/`uppercases`, `space`/`spaces` and `whitespace`/`whitespaces`. Need to know how far into the input you are? `position`.
 
@@ -417,25 +418,26 @@ Types, constructors and the grammar runner. **17** exports — [full reference �
 
 ### Terminals — `unitas/terminals`
 
-Factories that match the input string directly. **15** exports — [full reference →][api-terminals]
+Factories that match the input string directly. **16** exports — [full reference →][api-terminals]
 
-|                                        |                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`caseless`][terminals-caseless]       | Parse a specific string, ignoring case.                                                   |
-| [`char`][terminals-char]               | Parse a specific character.                                                               |
-| [`charOf`][terminals-charof]           | Parse any character from a set.                                                           |
-| [`groups`][terminals-groups]           | Parse with a regular expression and return its capture groups instead of the whole match. |
-| [`namedGroups`][terminals-namedgroups] | Parse with a regular expression and return its named capture groups.                      |
-| [`noneOf`][terminals-noneof]           | Parse any character not in the set.                                                       |
-| [`oneOf`][terminals-oneof]             | Parse one string from a set of strings.                                                   |
-| [`regex`][terminals-regex]             | Parse with a regular expression.                                                          |
-| [`satisfy`][terminals-satisfy]         | Parse a character satisfying a predicate.                                                 |
-| [`string`][terminals-string]           | Parse a specific string.                                                                  |
-| [`stringOf`][terminals-stringof]       | Parse first character that exists in string (like charOf but for a string).               |
-| [`take`][terminals-take]               | Take n characters.                                                                        |
-| [`takeWhile`][terminals-takewhile]     | Takes characters while the predicate returns true.                                        |
-| [`token`][terminals-token]             | Parses a string as a token, skipping trailing whitespace.                                 |
-| [`word`][terminals-word]               | Parses a specific word and ensures it is not followed by word characters.                 |
+|                                          |                                                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`abbreviation`][terminals-abbreviation] | Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. |
+| [`caseless`][terminals-caseless]         | Parse a specific string, ignoring case.                                                                                                                                                          |
+| [`char`][terminals-char]                 | Parse a specific character.                                                                                                                                                                      |
+| [`charOf`][terminals-charof]             | Parse any character from a set.                                                                                                                                                                  |
+| [`groups`][terminals-groups]             | Parse with a regular expression and return its capture groups instead of the whole match.                                                                                                        |
+| [`namedGroups`][terminals-namedgroups]   | Parse with a regular expression and return its named capture groups.                                                                                                                             |
+| [`noneOf`][terminals-noneof]             | Parse any character not in the set.                                                                                                                                                              |
+| [`oneOf`][terminals-oneof]               | Parse one string from a set of strings.                                                                                                                                                          |
+| [`regex`][terminals-regex]               | Parse with a regular expression.                                                                                                                                                                 |
+| [`satisfy`][terminals-satisfy]           | Parse a character satisfying a predicate.                                                                                                                                                        |
+| [`string`][terminals-string]             | Parse a specific string.                                                                                                                                                                         |
+| [`stringOf`][terminals-stringof]         | Parse first character that exists in string (like charOf but for a string).                                                                                                                      |
+| [`take`][terminals-take]                 | Take n characters.                                                                                                                                                                               |
+| [`takeWhile`][terminals-takewhile]       | Takes characters while the predicate returns true.                                                                                                                                               |
+| [`token`][terminals-token]               | Parses a string as a token, skipping trailing whitespace.                                                                                                                                        |
+| [`word`][terminals-word]                 | Parses a specific word and ensures it is not followed by word characters.                                                                                                                        |
 
 ### Primitives — `unitas/primitives`
 
@@ -589,6 +591,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [core-success]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#success
 [core-union]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#union
 [api-terminals]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md
+[terminals-abbreviation]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#abbreviation
 [terminals-caseless]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#caseless
 [terminals-char]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#char
 [terminals-charof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#charof
@@ -776,7 +779,7 @@ The rest, in full:
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 | `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, `abbreviation`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

@@ -1,3 +1,4 @@
+export * from './abbreviation';
 export * from './caseless';
 export * from './char';
 export * from './charOf';

@@ -977,6 +977,29 @@ describe('examples from source', () => {
     });
 
     describe('terminals', () => {
+        it('abbreviation: it in {@link term} for that.', () => {
+            const result0 = abbreviation(['todo', 'til', 'done'])('do it');
+            expect(result0).toEqual({ ok: true, value: 'done', index: 2 });
+            const result1 = abbreviation(['todo', 'til', 'done'])('t it');
+            expect(result1).toEqual({
+                ok: false,
+                index: 0,
+                expected: ["'todo'", "'til'"],
+            });
+            const result2 = abbreviation(['to', 'todo'])('to');
+            expect(result2).toEqual({ ok: true, value: 'to', index: 2 });
+            const result3 = abbreviation(['todo'], { ignoreCase: true })('TO');
+            expect(result3).toEqual({ ok: true, value: 'todo', index: 2 });
+            const result4 = abbreviation(['june', 'july'], { minLength: 3 })(
+                'ju',
+            );
+            expect(result4).toEqual({
+                ok: false,
+                index: 0,
+                expected: ["'june'", "'july'"],
+            });
+        });
+
         it('caseless: keep their literal type.', () => {
             const result0 = caseless('select')('SELECT *');
             expect(result0).toEqual({ ok: true, value: 'select', index: 6 });
