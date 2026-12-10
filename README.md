@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **140 composable exports** — grouped by what they do, indexed below
+- **141 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -129,6 +129,7 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 | replace it with a constant                     | `value`, `pure`, `consume`                            |
 | build a typed AST node                         | `node`                                                |
 | reject a value after parsing it                | `validate`                                            |
+| map a value, failing when it maps to nothing   | `refine`                                              |
 | choose the next parser from the last value     | `bind`                                                |
 | tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
@@ -474,7 +475,7 @@ Ready-made parsers for the usual suspects. **33** exports — [full reference �
 
 ### Combinators — `unitas/combinators`
 
-Take parsers, return a new parser. **69** exports — [full reference →][api-combinators]
+Take parsers, return a new parser. **70** exports — [full reference →][api-combinators]
 
 |                                                          |                                                                                                                         |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -529,6 +530,7 @@ Take parsers, return a new parser. **69** exports — [full reference →][api-c
 | [`pure`][combinators-pure]                               | Always succeed with a value without consuming input.                                                                    |
 | [`quoted`][combinators-quoted]                           | Parse content surrounded by single or double quotes.                                                                    |
 | [`recover`][combinators-recover]                         | Use fallback value when parser fails.                                                                                   |
+| [`refine`][combinators-refine]                           | Map a parsed value through a function, failing where it returns `undefined`.                                            |
 | [`right`][combinators-right]                             | Keep only the right result from a sequence.                                                                             |
 | [`separatedBy`][combinators-separatedby]                 | Parse zero or more items separated by a separator.                                                                      |
 | [`separatedBy1`][combinators-separatedby1]               | Parse one or more items separated by a separator.                                                                       |
@@ -681,6 +683,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-pure]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#pure
 [combinators-quoted]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#quoted
 [combinators-recover]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#recover
+[combinators-refine]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#refine
 [combinators-right]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#right
 [combinators-separatedby]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#separatedby
 [combinators-separatedby1]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#separatedby1
@@ -765,7 +768,7 @@ The rest, in full:
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 | `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

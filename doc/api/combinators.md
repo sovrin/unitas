@@ -12,7 +12,7 @@ import { map, choice, sequence } from 'unitas/combinators';
 
 ## Index
 
-69 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`operators`](#operators) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalPermutation`](#optionalpermutation) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`permutation`](#permutation) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`spanned`](#spanned) · [`surrounded`](#surrounded) · [`trace`](#trace) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
+70 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`operators`](#operators) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalPermutation`](#optionalpermutation) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`permutation`](#permutation) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`refine`](#refine) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`spanned`](#spanned) · [`surrounded`](#surrounded) · [`trace`](#trace) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
 
 ## Reference
 
@@ -448,6 +448,17 @@ Use fallback value when parser fails.
 
 ```typescript
 recover(string('hello'), 'default')('world'); // { ok: true, value: 'default', index: 0 }
+```
+
+### `refine`
+
+Map a parsed value through a function, failing where it returns `undefined`. The keyword lookup: read a word, look it up, fail if it names nothing. The failure is reported at the starting offset, as with `validate`. Only `undefined` means no value; `null` is a legitimate result.
+
+```typescript
+const numbers = { one: 1, two: 2 };
+refine(regex(/\w+/), (w) => numbers[w], 'number word')('two!'); // { ok: true, value: 2, index: 3 }
+refine(regex(/\w+/), (w) => numbers[w], 'number word')('six'); // { ok: false, index: 0, expected: ['number word'] }
+refine(digits, (n) => (n > 0 ? n : undefined))('0'); // { ok: false, index: 0, expected: ['valid value'] }
 ```
 
 ### `right`

@@ -129,6 +129,7 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 | replace it with a constant                     | `value`, `pure`, `consume`                            |
 | build a typed AST node                         | `node`                                                |
 | reject a value after parsing it                | `validate`                                            |
+| map a value, failing when it maps to nothing   | `refine`                                              |
 | choose the next parser from the last value     | `bind`                                                |
 | tidy up arrays inside a `map`                  | `pick`, `filter`, `flatten`, `shift`, `pop`, `spread` |
 
@@ -446,7 +447,7 @@ The rest, in full:
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 | `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

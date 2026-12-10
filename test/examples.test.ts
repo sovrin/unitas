@@ -416,6 +416,32 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'default', index: 0 });
         });
 
+        it('refine: Only `undefined` means no value; `null` is a legitimate result.', () => {
+            const numbers = { one: 1, two: 2 };
+            const result0 = refine(
+                regex(/\w+/),
+                (w) => numbers[w],
+                'number word',
+            )('two!');
+            expect(result0).toEqual({ ok: true, value: 2, index: 3 });
+            const result1 = refine(
+                regex(/\w+/),
+                (w) => numbers[w],
+                'number word',
+            )('six');
+            expect(result1).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['number word'],
+            });
+            const result2 = refine(digits, (n) => (n > 0 ? n : undefined))('0');
+            expect(result2).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['valid value'],
+            });
+        });
+
         it('right: Keep only the right result from a sequence.', () => {
             const result0 = right(
                 string('hello'),

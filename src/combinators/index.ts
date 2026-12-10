@@ -49,6 +49,7 @@ export * from './prefix';
 export * from './pure';
 export * from './quoted';
 export * from './recover';
+export * from './refine';
 export * from './right';
 export * from './separatedBy';
 export * from './separatedBy1';
