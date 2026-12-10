@@ -6,6 +6,7 @@ import {
     assertSuccess,
     createTestParser,
 } from '../../test/utils';
+import { failure } from '../core/failure';
 import { parse } from '../core/parse';
 import { create, type Parser } from '../core/parser';
 import { success } from '../core/success';
@@ -79,6 +80,21 @@ describe('permutation', () => {
             ok: false,
             index: 1,
             expected: ['b'],
+        });
+    });
+
+    it('should skip a member that fails after consuming, keeping its error', () => {
+        // Reads 'a', then wants 'b': on 'ax' it fails one character in.
+        const ab = create<string>((input, index = 0, ctx) =>
+            input[index] === 'a'
+                ? failure(ctx, index + 1, "'b'")
+                : failure(ctx, index, "'a'"),
+        );
+
+        assertFailure(permutation(ab, c)('ax'), 0, ['c']);
+        expect(parse(permutation(ab, c), 'ax')).toMatchObject({
+            index: 1,
+            expected: ["'b'"],
         });
     });
 

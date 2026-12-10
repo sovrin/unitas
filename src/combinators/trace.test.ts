@@ -6,7 +6,10 @@ import {
     assertSuccess,
     createTestParser,
 } from '../../test/utils';
+import { failure } from '../core/failure';
 import { parse } from '../core/parse';
+import { create } from '../core/parser';
+import { success } from '../core/success';
 import { trace } from './trace';
 
 describe('trace', () => {
@@ -48,6 +51,28 @@ describe('trace', () => {
         );
 
         expect(traced).toEqual(parse(digits, 'x'));
+    });
+
+    it('should log a value JSON cannot show, such as a function', () => {
+        const lines: string[] = [];
+        const add = create((_input, index = 0) =>
+            success((l: number, r: number) => l + r, index + 1),
+        );
+
+        trace('op', add, (line) => lines.push(line))('+');
+
+        expect(lines).toEqual(['op @0 "+" → ok (l, r) => l + r @1']);
+    });
+
+    it('should log a failure without expectations', () => {
+        const lines: string[] = [];
+        const bare = create((_input, index = 0) => failure(undefined, index));
+
+        trace('bare', bare, (line) => lines.push(line))('x');
+
+        expect(lines).toEqual([
+            'bare @0 "x" → failed @0, expected something else',
+        ]);
     });
 
     it('should log to console.error by default', () => {
