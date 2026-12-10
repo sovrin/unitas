@@ -34,6 +34,7 @@ export * from './map';
 export * from './node';
 export * from './not';
 export * from './nth';
+export * from './operators';
 export * from './optional';
 export * from './optionalConsume';
 export * from './optionalSeparatedBy';

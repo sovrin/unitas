@@ -273,6 +273,18 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'b', index: 3 });
         });
 
+        it('operators: `lazy`.', () => {
+            const neg = map(char('-'), () => (n) => -n);
+            const mul = map(char('*'), () => (l, r) => l * r);
+            const add = map(char('+'), () => (l, r) => l + r);
+            const result0 = operators(digits, [
+                { prefix: neg },
+                { left: mul },
+                { left: add },
+            ])('-1+2*3');
+            expect(result0).toEqual({ ok: true, value: 5, index: 6 });
+        });
+
         it('optional: Make parser optional (return null on failure, without consuming input).', () => {
             const result0 = optional(string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });

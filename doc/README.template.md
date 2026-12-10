@@ -130,19 +130,20 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Grammars, recursion and errors
 
-| I want to…                                   | Reach for                                              |
-| -------------------------------------------- | ------------------------------------------------------ |
-| let rules reference each other by name       | `grammar`                                              |
-| refer to a parser defined further down       | `lazy`                                                 |
-| cache results and avoid exponential blowup   | `memoize`                                              |
-| attach a readable error message              | `label`                                                |
-| parse without throwing, with line and column | `parse`                                                |
-| turn an offset into a line and column        | `locate`                                               |
-| render a failure with a caret under it       | `format`, `ParseError`                                 |
-| record what a hand-written parser expected   | `context`, `record`, `union`                           |
-| parse infix operators with precedence        | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
-| parse prefix / postfix operators             | `prefix`, `postfix`                                    |
-| handle both outcomes of a `Result`           | `match`                                                |
+| I want to…                                       | Reach for                                              |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| let rules reference each other by name           | `grammar`                                              |
+| refer to a parser defined further down           | `lazy`                                                 |
+| cache results and avoid exponential blowup       | `memoize`                                              |
+| attach a readable error message                  | `label`                                                |
+| parse without throwing, with line and column     | `parse`                                                |
+| turn an offset into a line and column            | `locate`                                               |
+| render a failure with a caret under it           | `format`, `ParseError`                                 |
+| record what a hand-written parser expected       | `context`, `record`, `union`                           |
+| parse infix operators with precedence            | `chainLeft`, `chainLeft1`, `chainRight`, `chainRight1` |
+| parse prefix / postfix operators                 | `prefix`, `postfix`                                    |
+| build a whole expression from a precedence table | `operators`                                            |
+| handle both outcomes of a `Result`               | `match`                                                |
 
 ## Core concepts
 
@@ -439,7 +440,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 
