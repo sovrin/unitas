@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **141 composable exports** — grouped by what they do, indexed below
+- **142 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -67,20 +67,21 @@ The library is broad on purpose: each function does one small thing, so grammars
 
 ### Matching a single thing
 
-| I want to match…                            | Reach for                                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| an exact character or string                | `char`, `string`                                                                           |
-| an exact string, ignoring case              | `caseless`                                                                                 |
-| one of several strings (longest wins)       | `oneOf`                                                                                    |
-| any character in / not in a set             | `charOf`, `stringOf`, `noneOf`                                                             |
-| a character passing a predicate             | `satisfy`                                                                                  |
-| a regular expression                        | `regex`                                                                                    |
-| a fixed number of characters, or a run      | `take`, `takeWhile`                                                                        |
-| a keyword not glued to more word characters | `word`                                                                                     |
-| a token, eating trailing whitespace         | `token`, `lexeme`                                                                          |
-| a value — no need to build it               | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
-| a character class                           | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
-| whitespace or a line break                  | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
+| I want to match…                                       | Reach for                                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| an exact character or string                           | `char`, `string`                                                                           |
+| an exact string, ignoring case                         | `caseless`                                                                                 |
+| one of several strings (longest wins)                  | `oneOf`                                                                                    |
+| any character in / not in a set                        | `charOf`, `stringOf`, `noneOf`                                                             |
+| a character passing a predicate                        | `satisfy`                                                                                  |
+| a regular expression                                   | `regex`                                                                                    |
+| a fixed number of characters, or a run                 | `take`, `takeWhile`                                                                        |
+| a keyword not glued to more word characters            | `word`                                                                                     |
+| a word that must end at whitespace or the end of input | `term`                                                                                     |
+| a token, eating trailing whitespace                    | `token`, `lexeme`                                                                          |
+| a value — no need to build it                          | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
+| a character class                                      | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
+| whitespace or a line break                             | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
 Most primitives come in a singular and a plural form: `letter` matches one, `letters` matches a run of them. The same holds for `digit`/`digits`, `alphaNum`/`alphaNums`, `hexDigit`/`hexDigits`, `octDigit`/`octDigits`, `lowercase`/`lowercases`, `uppercase`/`uppercases`, `space`/`spaces` and `whitespace`/`whitespaces`. Need to know how far into the input you are? `position`.
 
@@ -475,7 +476,7 @@ Ready-made parsers for the usual suspects. **33** exports — [full reference �
 
 ### Combinators — `unitas/combinators`
 
-Take parsers, return a new parser. **70** exports — [full reference →][api-combinators]
+Take parsers, return a new parser. **71** exports — [full reference →][api-combinators]
 
 |                                                          |                                                                                                                         |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -543,6 +544,7 @@ Take parsers, return a new parser. **70** exports — [full reference →][api-c
 | [`skipMany1`][combinators-skipmany1]                     | Skip one or more occurrences (fails if no matches).                                                                     |
 | [`spanned`][combinators-spanned]                         | Keep where a value came from.                                                                                           |
 | [`surrounded`][combinators-surrounded]                   | Parse content surrounded by delimiters.                                                                                 |
+| [`term`][combinators-term]                               | A parser that must be followed by whitespace or the end of input.                                                       |
 | [`trace`][combinators-trace]                             | Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result.     |
 | [`unless`][combinators-unless]                           | Parse unless condition is true (inverse of guard).                                                                      |
 | [`until`][combinators-until]                             | Parse zero or more until terminator matches, leaving the terminator unconsumed.                                         |
@@ -696,6 +698,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-skipmany1]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#skipmany1
 [combinators-spanned]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#spanned
 [combinators-surrounded]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#surrounded
+[combinators-term]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#term
 [combinators-trace]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#trace
 [combinators-unless]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#unless
 [combinators-until]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#until
@@ -768,7 +771,7 @@ The rest, in full:
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 | `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

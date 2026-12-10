@@ -531,6 +531,21 @@ describe('examples from source', () => {
             expect(result1).toEqual({ ok: true, value: 'b', index: 3 });
         });
 
+        it('term: parser and ends at whitespace, not at the next non-word character.', () => {
+            const result0 = term(regex(/\w+/))('todo call');
+            expect(result0).toEqual({ ok: true, value: 'todo', index: 5 });
+            const result1 = term(regex(/\w+/))('todo');
+            expect(result1).toEqual({ ok: true, value: 'todo', index: 4 });
+            const result2 = term(regex(/\w+/))('todo/x');
+            expect(result2).toEqual({
+                ok: false,
+                index: 4,
+                expected: ['whitespace', 'end of input'],
+            });
+            const result3 = term(regex(/\S+/))('>fri send');
+            expect(result3).toEqual({ ok: true, value: '>fri', index: 5 });
+        });
+
         it('trace: Logs to `console.error` by default, so it never mixes into stdout.', () => {
             const lines = [];
             const result0 = trace('num', digits, (line) => lines.push(line))(

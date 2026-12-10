@@ -62,6 +62,7 @@ export * from './skipMany';
 export * from './skipMany1';
 export * from './spanned';
 export * from './surrounded';
+export * from './term';
 export * from './trace';
 export * from './unless';
 export * from './until';
