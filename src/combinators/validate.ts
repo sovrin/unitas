@@ -4,7 +4,7 @@ import { failure } from '../core/failure';
 import { create } from '../core/parser';
 
 /**
- * Validate parsed value with a predicate.
+ * Validate parsed value with a predicate, such as a range check, and fail if it does not hold.
  *
  * @example
  * validate(digit, (n) => n > 5)('7') // { ok: true, value: 7, index: 1 }

@@ -5,7 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Skip a parser n times.
+ * Skip a parser n times, ignoring its values.
  *
  * @example
  * skip(char('a'), 2)('aabc') // { ok: true, value: null, index: 2 }

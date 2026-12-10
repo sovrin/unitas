@@ -3,7 +3,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse any character not in the set.
+ * Parse any character not in the set, such as any character except a quote.
  *
  * @example
  * noneOf(['a', 'b', 'c'])('xyz') // { ok: true, value: 'x', index: 1 }

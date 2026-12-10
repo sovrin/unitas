@@ -3,7 +3,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Match the end of the input.
+ * Match the end of input: succeeds only when nothing is left.
  *
  * @example
  * eof('') // { ok: true, value: null, index: 0 }

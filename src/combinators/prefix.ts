@@ -5,7 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Apply zero or more prefix operators to an atom.
+ * Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.
  *
  * @example
  * prefix(map(char('-'), () => (n) => -n), digits)('-3') // { ok: true, value: -3, index: 2 }

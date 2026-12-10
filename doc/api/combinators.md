@@ -94,7 +94,7 @@ concat(many(letter), '-')('abc123'); // { ok: true, value: 'a-b-c', index: 3 }
 
 ### `consume`
 
-Consume input but discard the result (return null).
+Consume input but discard the result (return null), to ignore a parsed value.
 
 ```typescript
 consume(string('hello'))('hello world'); // { ok: true, value: null, index: 5 }
@@ -143,7 +143,7 @@ flag(string('*'))('abc'); // { ok: true, value: false, index: 0 }
 
 ### `fold`
 
-Fold zero or more occurrences into a single value.
+Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.
 
 ```typescript
 fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -151,7 +151,7 @@ fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
 
 ### `fold1`
 
-Fold one or more occurrences into a single value.
+Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.
 
 ```typescript
 fold1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -241,7 +241,7 @@ many(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
 
 ### `many1`
 
-One or more occurrences.
+One or more occurrences: at least one must match.
 
 ```typescript
 many1(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -417,7 +417,7 @@ postfix(
 
 ### `prefix`
 
-Apply zero or more prefix operators to an atom.
+Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.
 
 ```typescript
 prefix(
@@ -444,7 +444,7 @@ quoted(string('hello'))('"hello"'); // { ok: true, value: 'hello', index: 7 }
 
 ### `recover`
 
-Use fallback value when parser fails.
+Use a fallback (default) value when the parser fails.
 
 ```typescript
 recover(string('hello'), 'default')('world'); // { ok: true, value: 'default', index: 0 }
@@ -520,7 +520,7 @@ sequence(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: ['a', 'b
 
 ### `skip`
 
-Skip a parser n times.
+Skip a parser n times, ignoring its values.
 
 ```typescript
 skip(char('a'), 2)('aabc'); // { ok: true, value: null, index: 2 }
@@ -600,7 +600,7 @@ until(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], inde
 
 ### `validate`
 
-Validate parsed value with a predicate.
+Validate parsed value with a predicate, such as a range check, and fail if it does not hold.
 
 ```typescript
 validate(digit, (n) => n > 5)('7'); // { ok: true, value: 7, index: 1 }

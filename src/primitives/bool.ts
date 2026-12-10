@@ -9,7 +9,7 @@ const parser = choice(
 );
 
 /**
- * Parse a boolean literal.
+ * Parse a boolean literal: `true` or `false`.
  *
  * @example
  * bool('true') // { ok: true, value: true, index: 4 }

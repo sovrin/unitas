@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Use fallback value when parser fails.
+ * Use a fallback (default) value when the parser fails.
  *
  * @example
  * recover(string('hello'), 'default')('world') // { ok: true, value: 'default', index: 0 }

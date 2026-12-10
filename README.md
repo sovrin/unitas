@@ -427,9 +427,9 @@ Factories that match the input string directly. **16** exports — [full referen
 | [`caseless`][terminals-caseless]         | Parse a specific string, ignoring case.                                                                                                                                                          |
 | [`char`][terminals-char]                 | Parse a specific character.                                                                                                                                                                      |
 | [`charOf`][terminals-charof]             | Parse any character from a set.                                                                                                                                                                  |
-| [`groups`][terminals-groups]             | Parse with a regular expression and return its capture groups instead of the whole match.                                                                                                        |
+| [`groups`][terminals-groups]             | Parse with a regular expression and return its capture groups instead of the whole match, such as a date split into year, month and day.                                                         |
 | [`namedGroups`][terminals-namedgroups]   | Parse with a regular expression and return its named capture groups.                                                                                                                             |
-| [`noneOf`][terminals-noneof]             | Parse any character not in the set.                                                                                                                                                              |
+| [`noneOf`][terminals-noneof]             | Parse any character not in the set, such as any character except a quote.                                                                                                                        |
 | [`oneOf`][terminals-oneof]               | Parse one string from a set of strings.                                                                                                                                                          |
 | [`regex`][terminals-regex]               | Parse with a regular expression.                                                                                                                                                                 |
 | [`satisfy`][terminals-satisfy]           | Parse a character satisfying a predicate.                                                                                                                                                        |
@@ -444,41 +444,41 @@ Factories that match the input string directly. **16** exports — [full referen
 
 Ready-made parsers for the usual suspects. **33** exports — [full reference →][api-primitives]
 
-|                                         |                                                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                                                              |
-| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                                                              |
-| [`anyChar`][primitives-anychar]         | Parse any single character.                                                                                         |
-| [`bool`][primitives-bool]               | Parse a boolean literal.                                                                                            |
-| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                                                             |
-| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                                                          |
-| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                                                    |
-| [`eof`][primitives-eof]                 | Match the end of the input.                                                                                         |
-| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                                                            |
-| [`float`][primitives-float]             | Parse a floating point number.                                                                                      |
-| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                                                   |
-| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                                                           |
-| [`identifier`][primitives-identifier]   | Parse an identifier — starts with letter or underscore, no leading digit, no hyphen.                                |
-| [`integer`][primitives-integer]         | Parse a signed integer.                                                                                             |
-| [`letter`][primitives-letter]           | Parse a single letter.                                                                                              |
-| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                                                              |
-| [`line`][primitives-line]               | Parse until end of line.                                                                                            |
-| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                                                    |
-| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                                                    |
-| [`nl`][primitives-nl]                   | Parse a newline character.                                                                                          |
-| [`number`][primitives-number]           | Parse an integer or float.                                                                                          |
-| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                                                         |
-| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                                                         |
-| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                                                  |
-| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                                                    |
-| [`slug`][primitives-slug]               | Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. |
-| [`space`][primitives-space]             | Parse a single space character.                                                                                     |
-| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                                               |
-| [`tab`][primitives-tab]                 | Parse tab character.                                                                                                |
-| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                                                   |
-| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                                                    |
-| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                                               |
-| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                                                          |
+|                                         |                                                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`alphaNum`][primitives-alphanum]       | Parse a single alphanumeric character.                                                                                    |
+| [`alphaNums`][primitives-alphanums]     | Parse one or more alphanumeric characters as a string.                                                                    |
+| [`anyChar`][primitives-anychar]         | Parse any single character.                                                                                               |
+| [`bool`][primitives-bool]               | Parse a boolean literal: `true` or `false`.                                                                               |
+| [`crlf`][primitives-crlf]               | Parse CRLF line ending.                                                                                                   |
+| [`digit`][primitives-digit]             | Parse a single digit and return as number.                                                                                |
+| [`digits`][primitives-digits]           | Parse one or more digits and return as a number.                                                                          |
+| [`eof`][primitives-eof]                 | Match the end of input: succeeds only when nothing is left.                                                               |
+| [`eol`][primitives-eol]                 | Parse end of line (\\n, \\r\\n, or EOF).                                                                                  |
+| [`float`][primitives-float]             | Parse a floating point number.                                                                                            |
+| [`hexDigit`][primitives-hexdigit]       | Parse a single hexadecimal digit.                                                                                         |
+| [`hexDigits`][primitives-hexdigits]     | Parse one or more hex digits as a string.                                                                                 |
+| [`identifier`][primitives-identifier]   | Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen. |
+| [`integer`][primitives-integer]         | Parse a signed integer.                                                                                                   |
+| [`letter`][primitives-letter]           | Parse a single letter.                                                                                                    |
+| [`letters`][primitives-letters]         | Parse one or more letters as a string.                                                                                    |
+| [`line`][primitives-line]               | Parse until end of line.                                                                                                  |
+| [`lowercase`][primitives-lowercase]     | Parse a single lowercase letter.                                                                                          |
+| [`lowercases`][primitives-lowercases]   | Parse one or more lowercase letters as a string.                                                                          |
+| [`nl`][primitives-nl]                   | Parse a newline character.                                                                                                |
+| [`number`][primitives-number]           | Parse an integer or float.                                                                                                |
+| [`octDigit`][primitives-octdigit]       | Parse a single octal digit.                                                                                               |
+| [`octDigits`][primitives-octdigits]     | Parse one or more octal digits as a string.                                                                               |
+| [`position`][primitives-position]       | Get the current offset into the input, without consuming anything.                                                        |
+| [`rest`][primitives-rest]               | Consume and return everything left in the input.                                                                          |
+| [`slug`][primitives-slug]               | Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`.       |
+| [`space`][primitives-space]             | Parse a single space character.                                                                                           |
+| [`spaces`][primitives-spaces]           | Parse one or more spaces as a string.                                                                                     |
+| [`tab`][primitives-tab]                 | Parse tab character.                                                                                                      |
+| [`uppercase`][primitives-uppercase]     | Parses a single uppercase letter.                                                                                         |
+| [`uppercases`][primitives-uppercases]   | Parse one or more uppercase letters as a string.                                                                          |
+| [`whitespace`][primitives-whitespace]   | Parses a single whitespace character.                                                                                     |
+| [`whitespaces`][primitives-whitespaces] | Parse one or more whitespaces as a string.                                                                                |
 
 ### Combinators — `unitas/combinators`
 
@@ -495,14 +495,14 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`chainRight1`][combinators-chainright1]                 | Chain right-associative operations (fails on empty input).                                                              |
 | [`choice`][combinators-choice]                           | Try each parser in order, return first success.                                                                         |
 | [`concat`][combinators-concat]                           | Join string array parser result into a single string.                                                                   |
-| [`consume`][combinators-consume]                         | Consume input but discard the result (return null).                                                                     |
+| [`consume`][combinators-consume]                         | Consume input but discard the result (return null), to ignore a parsed value.                                           |
 | [`endBy`][combinators-endby]                             | Zero or more items separated and ending with terminator.                                                                |
 | [`endBy1`][combinators-endby1]                           | One or more items separated and ending with terminator.                                                                 |
 | [`exactly`][combinators-exactly]                         | Parse exactly n occurrences.                                                                                            |
 | [`first`][combinators-first]                             | Extract the first element from a parser result array.                                                                   |
 | [`flag`][combinators-flag]                               | Return true if parser succeeds, false otherwise.                                                                        |
-| [`fold`][combinators-fold]                               | Fold zero or more occurrences into a single value.                                                                      |
-| [`fold1`][combinators-fold1]                             | Fold one or more occurrences into a single value.                                                                       |
+| [`fold`][combinators-fold]                               | Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.                 |
+| [`fold1`][combinators-fold1]                             | Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.                  |
 | [`foldRight`][combinators-foldright]                     | Fold zero or more occurrences from the right into a single value.                                                       |
 | [`foldRight1`][combinators-foldright1]                   | Fold one or more occurrences from the right into a single value.                                                        |
 | [`fuse`][combinators-fuse]                               | Fuse multiple string parsers into a single one.                                                                         |
@@ -513,7 +513,7 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`left`][combinators-left]                               | Keep only the left result from a sequence.                                                                              |
 | [`lexeme`][combinators-lexeme]                           | Parser that consumes trailing whitespace.                                                                               |
 | [`many`][combinators-many]                               | Zero or more occurrences (never fails).                                                                                 |
-| [`many1`][combinators-many1]                             | One or more occurrences.                                                                                                |
+| [`many1`][combinators-many1]                             | One or more occurrences: at least one must match.                                                                       |
 | [`manyAtLeast`][combinators-manyatleast]                 | Parse at least n occurrences.                                                                                           |
 | [`manyAtMost`][combinators-manyatmost]                   | Parse at most n occurrences (never fails).                                                                              |
 | [`manyBetween`][combinators-manybetween]                 | Parse between min and max occurrences.                                                                                  |
@@ -533,10 +533,10 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`peek`][combinators-peek]                               | Look ahead without consuming input.                                                                                     |
 | [`permutation`][combinators-permutation]                 | Parse every parser exactly once, in any order — for attributes, flags or properties whose order the format leaves open. |
 | [`postfix`][combinators-postfix]                         | Apply zero or more postfix operators to an atom.                                                                        |
-| [`prefix`][combinators-prefix]                           | Apply zero or more prefix operators to an atom.                                                                         |
+| [`prefix`][combinators-prefix]                           | Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.                                       |
 | [`pure`][combinators-pure]                               | Always succeed with a value without consuming input.                                                                    |
 | [`quoted`][combinators-quoted]                           | Parse content surrounded by single or double quotes.                                                                    |
-| [`recover`][combinators-recover]                         | Use fallback value when parser fails.                                                                                   |
+| [`recover`][combinators-recover]                         | Use a fallback (default) value when the parser fails.                                                                   |
 | [`refine`][combinators-refine]                           | Map a parsed value through a function, failing where it returns `undefined`.                                            |
 | [`right`][combinators-right]                             | Keep only the right result from a sequence.                                                                             |
 | [`separatedBy`][combinators-separatedby]                 | Parse zero or more items separated by a separator.                                                                      |
@@ -545,7 +545,7 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`separatedEndBy1`][combinators-separatedendby1]         | Parse one or more items separated by a separator, allowing a trailing one.                                              |
 | [`separatedUntil`][combinators-separateduntil]           | Parse items separated by a separator, up to a terminator.                                                               |
 | [`sequence`][combinators-sequence]                       | Parse a sequence of parsers and return all results as an array.                                                         |
-| [`skip`][combinators-skip]                               | Skip a parser n times.                                                                                                  |
+| [`skip`][combinators-skip]                               | Skip a parser n times, ignoring its values.                                                                             |
 | [`skipMany`][combinators-skipmany]                       | Skip zero or more occurrences (never fails, returns null).                                                              |
 | [`skipMany1`][combinators-skipmany1]                     | Skip one or more occurrences (fails if no matches).                                                                     |
 | [`spanned`][combinators-spanned]                         | Keep where a value came from.                                                                                           |
@@ -554,7 +554,7 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`trace`][combinators-trace]                             | Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result.     |
 | [`unless`][combinators-unless]                           | Parse unless condition is true (inverse of guard).                                                                      |
 | [`until`][combinators-until]                             | Parse zero or more until terminator matches, leaving the terminator unconsumed.                                         |
-| [`validate`][combinators-validate]                       | Validate parsed value with a predicate.                                                                                 |
+| [`validate`][combinators-validate]                       | Validate parsed value with a predicate, such as a range check, and fail if it does not hold.                            |
 | [`value`][combinators-value]                             | Replace parsed value with a constant.                                                                                   |
 | [`when`][combinators-when]                               | Branch on a boolean parser result.                                                                                      |
 
@@ -562,16 +562,16 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 
 Plain helpers for `map` callbacks. **8** exports — [full reference →][api-utils]
 
-|                            |                                         |
-| -------------------------- | --------------------------------------- |
-| [`filter`][utils-filter]   | Exclude values from array.              |
-| [`flatten`][utils-flatten] | Flatten nested arrays.                  |
-| [`join`][utils-join]       | Join array elements into a string.      |
-| [`pick`][utils-pick]       | Pick elements from an array by index.   |
-| [`pipe`][utils-pipe]       | Pipe parser functions together.         |
-| [`pop`][utils-pop]         | Get the last element of an array.       |
-| [`shift`][utils-shift]     | Get the first element of an array.      |
-| [`spread`][utils-spread]   | Collect spread arguments into an array. |
+|                            |                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`filter`][utils-filter]   | Exclude values from array.                                                                              |
+| [`flatten`][utils-flatten] | Flatten nested arrays.                                                                                  |
+| [`join`][utils-join]       | Join array elements into a string.                                                                      |
+| [`pick`][utils-pick]       | Pick elements from an array by index.                                                                   |
+| [`pipe`][utils-pipe]       | Pipe parser functions together: apply several functions in a row, each to the result of the one before. |
+| [`pop`][utils-pop]         | Get the last element of an array.                                                                       |
+| [`shift`][utils-shift]     | Get the first element of an array.                                                                      |
+| [`spread`][utils-spread]   | Collect spread arguments into an array.                                                                 |
 
 [api-core]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md
 [core-context]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#context

@@ -36,7 +36,8 @@ const capture = <T>(
 
 /**
  * Parse with a regular expression and return its capture groups instead of
- * the whole match. Matching is the same as {@link regex}.
+ * the whole match, such as a date split into year, month and day. Matching is
+ * the same as {@link regex}.
  *
  * @example
  * groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02') // { ok: true, value: ['2026', '10', '02'], index: 10 }

@@ -43,7 +43,7 @@ anyChar('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `bool`
 
-Parse a boolean literal.
+Parse a boolean literal: `true` or `false`.
 
 ```typescript
 bool('true'); // { ok: true, value: true, index: 4 }
@@ -77,7 +77,7 @@ digits('123'); // { ok: true, value: 123, index: 3 }
 
 ### `eof`
 
-Match the end of the input.
+Match the end of input: succeeds only when nothing is left.
 
 ```typescript
 eof(''); // { ok: true, value: null, index: 0 }
@@ -120,7 +120,7 @@ hexDigits('deadbeef'); // { ok: true, value: 'deadbeef', index: 8 }
 
 ### `identifier`
 
-Parse an identifier — starts with letter or underscore, no leading digit, no hyphen.
+Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.
 
 ```typescript
 identifier('variable_name'); // { ok: true, value: 'variable_name', index: 13 }
