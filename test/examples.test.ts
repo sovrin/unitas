@@ -836,6 +836,13 @@ describe('examples from source', () => {
     });
 
     describe('terminals', () => {
+        it('caseless: keep their literal type.', () => {
+            const result0 = caseless('select')('SELECT *');
+            expect(result0).toEqual({ ok: true, value: 'select', index: 6 });
+            const result1 = caseless('select')('Select *');
+            expect(result1).toEqual({ ok: true, value: 'select', index: 6 });
+        });
+
         it('char: Parse a specific character.', () => {
             const result0 = char('A')('ABC');
             expect(result0).toEqual({ ok: true, value: 'A', index: 1 });

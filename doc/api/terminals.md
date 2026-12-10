@@ -12,9 +12,18 @@ import { char, string, regex } from 'unitas/terminals';
 
 ## Index
 
-12 exports: [`char`](#char) · [`charOf`](#charof) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
+13 exports: [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
 
 ## Reference
+
+### `caseless`
+
+Parse a specific string, ignoring case. The value is the string as written in the grammar, not as it appeared in the input, so `SELECT`, `select` and `Select` all come back the same and keep their literal type.
+
+```typescript
+caseless('select')('SELECT *'); // { ok: true, value: 'select', index: 6 }
+caseless('select')('Select *'); // { ok: true, value: 'select', index: 6 }
+```
 
 ### `char`
 

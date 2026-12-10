@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **136 composable exports** — grouped by what they do, indexed below
+- **137 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -70,6 +70,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | I want to match…                            | Reach for                                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | an exact character or string                | `char`, `string`                                                                           |
+| an exact string, ignoring case              | `caseless`                                                                                 |
 | one of several strings (longest wins)       | `oneOf`                                                                                    |
 | any character in / not in a set             | `charOf`, `stringOf`, `noneOf`                                                             |
 | a character passing a predicate             | `satisfy`                                                                                  |
@@ -410,10 +411,11 @@ Types, constructors and the grammar runner. **17** exports — [full reference �
 
 ### Terminals — `unitas/terminals`
 
-Factories that match the input string directly. **12** exports — [full reference →][api-terminals]
+Factories that match the input string directly. **13** exports — [full reference →][api-terminals]
 
 |                                    |                                                                             |
 | ---------------------------------- | --------------------------------------------------------------------------- |
+| [`caseless`][terminals-caseless]   | Parse a specific string, ignoring case.                                     |
 | [`char`][terminals-char]           | Parse a specific character.                                                 |
 | [`charOf`][terminals-charof]       | Parse any character from a set.                                             |
 | [`noneOf`][terminals-noneof]       | Parse any character not in the set.                                         |
@@ -574,6 +576,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [core-success]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#success
 [core-union]: https://github.com/sovrin/unitas/blob/master/doc/api/core.md#union
 [api-terminals]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md
+[terminals-caseless]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#caseless
 [terminals-char]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#char
 [terminals-charof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#charof
 [terminals-noneof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#noneof
@@ -752,7 +755,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

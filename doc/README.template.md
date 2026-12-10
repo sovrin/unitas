@@ -70,6 +70,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | I want to match…                            | Reach for                                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | an exact character or string                | `char`, `string`                                                                           |
+| an exact string, ignoring case              | `caseless`                                                                                 |
 | one of several strings (longest wins)       | `oneOf`                                                                                    |
 | any character in / not in a set             | `charOf`, `stringOf`, `noneOf`                                                             |
 | a character passing a predicate             | `satisfy`                                                                                  |
@@ -441,7 +442,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

@@ -1,3 +1,4 @@
+export * from './caseless';
 export * from './char';
 export * from './charOf';
 export * from './noneOf';
