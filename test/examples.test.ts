@@ -985,7 +985,7 @@ describe('examples from source', () => {
             expect(result1).toEqual({
                 ok: false,
                 index: 3,
-                expected: ['/(?!\\w)/'],
+                expected: ['end of word'],
             });
             const result2 = word('if')('if (x)');
             expect(result2).toEqual({ ok: true, value: 'if', index: 3 });

@@ -123,6 +123,6 @@ Parses a specific word and ensures it is not followed by word characters. Use th
 
 ```typescript
 word('let')('let x'); // { ok: true, value: 'let', index: 4 }
-word('let')('let1'); // { ok: false, index: 3, expected: ['/(?!\\w)/'] }
+word('let')('let1'); // { ok: false, index: 3, expected: ['end of word'] }
 word('if')('if (x)'); // { ok: true, value: 'if', index: 3 }
 ```

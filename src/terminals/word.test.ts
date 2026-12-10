@@ -1,6 +1,7 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { assertFailure, assertSuccess } from '../../test/utils';
+import { parse } from '../core/parse';
 import { word } from './word';
 
 describe('word', () => {
@@ -47,5 +48,14 @@ describe('word', () => {
 
             assertSuccess<string>(result, 'word', 4);
         }
+    });
+
+    it('should name the missing word boundary in readable terms', () => {
+        assertFailure<string>(word('let')('let1'), 3, ['end of word']);
+        expect(parse(word('let'), 'let1')).toMatchObject({
+            message: expect.stringMatching(
+                /^1:4 expected end of word, found '1'/,
+            ),
+        });
     });
 });
