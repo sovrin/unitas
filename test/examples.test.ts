@@ -297,6 +297,44 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, index: 2 });
         });
 
+        it('optionalPermutation: members could match the same text, the one listed first wins.', () => {
+            const result0 = optionalPermutation(
+                char('a'),
+                char('b'),
+                char('c'),
+            )('cab');
+            expect(result0).toEqual({
+                ok: true,
+                value: ['a', 'b', 'c'],
+                index: 3,
+            });
+            const result1 = optionalPermutation(
+                char('a'),
+                char('b'),
+                char('c'),
+            )('ca!');
+            expect(result1).toEqual({
+                ok: true,
+                value: ['a', null, 'c'],
+                index: 2,
+            });
+            const result2 = optionalPermutation(char('a'), char('b'))('aa');
+            expect(result2).toEqual({ ok: true, value: ['a', null], index: 1 });
+            const result3 = optionalPermutation(
+                optional(char('a')),
+                char('b'),
+            )('b');
+            expect(result3).toEqual({ ok: true, value: [null, 'b'], index: 1 });
+            const result4 = optionalPermutation({ a: char('a'), b: char('b') })(
+                'ba',
+            );
+            expect(result4).toEqual({
+                ok: true,
+                value: { a: 'a', b: 'b' },
+                index: 2,
+            });
+        });
+
         it('optionalSeparatedBy: after the last separator is dropped.', () => {
             const result0 = optionalSeparatedBy(digits, char(','))('1,2');
             expect(result0).toEqual({ ok: true, value: [1, 2], index: 3 });

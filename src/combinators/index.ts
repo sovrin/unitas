@@ -37,6 +37,7 @@ export * from './nth';
 export * from './operators';
 export * from './optional';
 export * from './optionalConsume';
+export * from './optionalPermutation';
 export * from './optionalSeparatedBy';
 export * from './outer';
 export * from './padded';

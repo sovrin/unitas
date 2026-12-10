@@ -12,7 +12,7 @@ import { map, choice, sequence } from 'unitas/combinators';
 
 ## Index
 
-68 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`operators`](#operators) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`permutation`](#permutation) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`spanned`](#spanned) · [`surrounded`](#surrounded) · [`trace`](#trace) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
+69 exports: [`bind`](#bind) · [`braced`](#braced) · [`bracketed`](#bracketed) · [`chainLeft`](#chainleft) · [`chainLeft1`](#chainleft1) · [`chainRight`](#chainright) · [`chainRight1`](#chainright1) · [`choice`](#choice) · [`concat`](#concat) · [`consume`](#consume) · [`endBy`](#endby) · [`endBy1`](#endby1) · [`exactly`](#exactly) · [`first`](#first) · [`flag`](#flag) · [`fold`](#fold) · [`fold1`](#fold1) · [`foldRight`](#foldright) · [`foldRight1`](#foldright1) · [`fuse`](#fuse) · [`guard`](#guard) · [`inner`](#inner) · [`interleaved`](#interleaved) · [`last`](#last) · [`left`](#left) · [`lexeme`](#lexeme) · [`many`](#many) · [`many1`](#many1) · [`manyAtLeast`](#manyatleast) · [`manyAtMost`](#manyatmost) · [`manyBetween`](#manybetween) · [`manyTill`](#manytill) · [`map`](#map) · [`node`](#node) · [`not`](#not) · [`nth`](#nth) · [`operators`](#operators) · [`optional`](#optional) · [`optionalConsume`](#optionalconsume) · [`optionalPermutation`](#optionalpermutation) · [`optionalSeparatedBy`](#optionalseparatedby) · [`outer`](#outer) · [`padded`](#padded) · [`parenthesized`](#parenthesized) · [`peek`](#peek) · [`permutation`](#permutation) · [`postfix`](#postfix) · [`prefix`](#prefix) · [`pure`](#pure) · [`quoted`](#quoted) · [`recover`](#recover) · [`right`](#right) · [`separatedBy`](#separatedby) · [`separatedBy1`](#separatedby1) · [`separatedEndBy`](#separatedendby) · [`separatedEndBy1`](#separatedendby1) · [`separatedUntil`](#separateduntil) · [`sequence`](#sequence) · [`skip`](#skip) · [`skipMany`](#skipmany) · [`skipMany1`](#skipmany1) · [`spanned`](#spanned) · [`surrounded`](#surrounded) · [`trace`](#trace) · [`unless`](#unless) · [`until`](#until) · [`validate`](#validate) · [`value`](#value) · [`when`](#when)
 
 ## Reference
 
@@ -338,6 +338,18 @@ Consume input if the parser matches, discarding the result.
 
 ```typescript
 optionalConsume(string('hi'))('hi there'); // { ok: true, index: 2 }
+```
+
+### `optionalPermutation`
+
+Parse the given parsers in any order, each at most once, and never fail. Members that did not match are `null`. Pass the parsers as arguments for a tuple, or as one object for a result typed by key. The same as `permutation` with every member wrapped in `optional`: parsing stops at the first point where none of the remaining members consumes anything, a zero-width match does not use up a turn, and when two members could match the same text, the one listed first wins.
+
+```typescript
+optionalPermutation(char('a'), char('b'), char('c'))('cab'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
+optionalPermutation(char('a'), char('b'), char('c'))('ca!'); // { ok: true, value: ['a', null, 'c'], index: 2 }
+optionalPermutation(char('a'), char('b'))('aa'); // { ok: true, value: ['a', null], index: 1 }
+optionalPermutation(optional(char('a')), char('b'))('b'); // { ok: true, value: [null, 'b'], index: 1 }
+optionalPermutation({ a: char('a'), b: char('b') })('ba'); // { ok: true, value: { a: 'a', b: 'b' }, index: 2 }
 ```
 
 ### `optionalSeparatedBy`

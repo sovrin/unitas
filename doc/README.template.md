@@ -113,6 +113,7 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 | ------------------------------------------- | ------------------------------------------------------------------------ |
 | run parsers in order and keep every result  | `sequence`                                                               |
 | run parsers in any order, each exactly once | `permutation`                                                            |
+| run parsers in any order, each at most once | `optionalPermutation`                                                    |
 | keep only one side of a pair                | `left`, `right`                                                          |
 | keep specific positions of a sequence       | `first`, `last`, `nth`, `pick`                                           |
 | drop the delimiters, keep the middle        | `inner`, `outer`                                                         |
@@ -444,7 +445,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 

@@ -33,7 +33,7 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 - **Zero dependencies**, ESM-only, fully typed
 - **Tree-shakeable** — five entry points, import only what you touch
-- **139 composable exports** — grouped by what they do, indexed below
+- **140 composable exports** — grouped by what they do, indexed below
 - **Mutual recursion out of the box** via `grammar`, no forward declarations
 - **Errors that point at the problem** — line, column and what was expected
 
@@ -113,6 +113,7 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 | ------------------------------------------- | ------------------------------------------------------------------------ |
 | run parsers in order and keep every result  | `sequence`                                                               |
 | run parsers in any order, each exactly once | `permutation`                                                            |
+| run parsers in any order, each at most once | `optionalPermutation`                                                    |
 | keep only one side of a pair                | `left`, `right`                                                          |
 | keep specific positions of a sequence       | `first`, `last`, `nth`, `pick`                                           |
 | drop the delimiters, keep the middle        | `inner`, `outer`                                                         |
@@ -473,7 +474,7 @@ Ready-made parsers for the usual suspects. **33** exports — [full reference �
 
 ### Combinators — `unitas/combinators`
 
-Take parsers, return a new parser. **68** exports — [full reference →][api-combinators]
+Take parsers, return a new parser. **69** exports — [full reference →][api-combinators]
 
 |                                                          |                                                                                                                         |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -516,6 +517,7 @@ Take parsers, return a new parser. **68** exports — [full reference →][api-c
 | [`operators`][combinators-operators]                     | Build an expression parser from a precedence table, tightest-binding level first.                                       |
 | [`optional`][combinators-optional]                       | Make parser optional (return null on failure, without consuming input).                                                 |
 | [`optionalConsume`][combinators-optionalconsume]         | Consume input if the parser matches, discarding the result.                                                             |
+| [`optionalPermutation`][combinators-optionalpermutation] | Parse the given parsers in any order, each at most once, and never fail.                                                |
 | [`optionalSeparatedBy`][combinators-optionalseparatedby] | Parse items separated by a separator, allowing empty slots.                                                             |
 | [`outer`][combinators-outer]                             | Extract outer values from a sequence of 3 parsers (skip middle).                                                        |
 | [`padded`][combinators-padded]                           | Parse content surrounded by optional whitespace.                                                                        |
@@ -667,6 +669,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [combinators-operators]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#operators
 [combinators-optional]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optional
 [combinators-optionalconsume]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalconsume
+[combinators-optionalpermutation]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalpermutation
 [combinators-optionalseparatedby]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#optionalseparatedby
 [combinators-outer]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#outer
 [combinators-padded]: https://github.com/sovrin/unitas/blob/master/doc/api/combinators.md#padded
@@ -761,7 +764,7 @@ The rest, in full:
 | `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
 
-New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
+New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 
 ## Contributing
 
