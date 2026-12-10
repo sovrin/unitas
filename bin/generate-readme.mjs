@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path, { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const directoryName = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(directoryName, '..');
@@ -377,6 +378,67 @@ function cheatSheetIntents(template) {
 }
 
 /**
+ * Type signatures of the given exports, read with the TypeScript compiler:
+ * one line per overload, or the declared type for a parser value.
+ */
+const MAX_OVERLOADS = 2;
+
+function signatures(exports) {
+    const files = [...new Set(exports.map(({ file }) => file))].map((file) =>
+        path.join(rootDir, file),
+    );
+    const program = ts.createProgram(files, {
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        noEmit: true,
+        skipLibCheck: true,
+        strict: true,
+        target: ts.ScriptTarget.ESNext,
+    });
+    const checker = program.getTypeChecker();
+    const flags = ts.TypeFormatFlags.NoTruncation;
+
+    return Object.fromEntries(
+        exports.map(({ name, file }) => {
+            const source = program.getSourceFile(path.join(rootDir, file));
+            const symbol = checker
+                .getExportsOfModule(checker.getSymbolAtLocation(source))
+                .find((exported) => exported.name === name);
+            const type = checker.getTypeOfSymbolAtLocation(symbol, source);
+            const constructs = type.getConstructSignatures();
+            const overloads = type.aliasSymbol
+                ? []
+                : type.getCallSignatures().length > 0
+                  ? type
+                        .getCallSignatures()
+                        .map(
+                            (call) =>
+                                `${name}${checker.signatureToString(call, source, flags)}`,
+                        )
+                  : constructs.map(
+                        (construct) =>
+                            `new ${name}${checker.signatureToString(construct, source, flags)}`,
+                    );
+            const shown =
+                overloads.length === 0
+                    ? [checker.typeToString(type, source, flags)]
+                    : overloads.length > MAX_OVERLOADS + 1
+                      ? [
+                            ...overloads.slice(0, MAX_OVERLOADS),
+                            `// +${overloads.length - MAX_OVERLOADS} more overloads`,
+                        ]
+                      : overloads;
+            // Types the file doesn't import print as import("/abs/path").Name.
+            const signature = shown
+                .join('\n')
+                .replace(/import\("[^"]*"\)\./g, '');
+
+            return [`${file}:${name}`, signature];
+        }),
+    );
+}
+
+/**
  * Everything the MCP server in `mcp/` answers from, so it needs neither `src/`
  * nor the template at runtime — neither is published to npm.
  */
@@ -394,6 +456,10 @@ function generateCatalog(docsByNamespace) {
             }),
         ),
     );
+    const signatureOf = signatures(exports);
+    for (const item of exports) {
+        item.signature = signatureOf[`${item.file}:${item.name}`];
+    }
     const sources = Object.fromEntries(
         [...new Set(exports.map(({ file }) => file))].map((file) => [
             file,

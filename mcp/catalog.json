@@ -356,7 +356,8 @@
             "entry": "unitas",
             "description": "Creates a fresh context. `run` and `parse` make one per call.",
             "example": "context() // { furthest: -1, expected: [] }\n ",
-            "file": "src/core/context.ts"
+            "file": "src/core/context.ts",
+            "signature": "context(): Context"
         },
         {
             "name": "create",
@@ -364,7 +365,8 @@
             "entry": "unitas",
             "description": "Creates a parser from a parser function. A parser receives the full `input` and the `index` to start reading at, and returns the index where it stopped. The third argument is the parse context — pass it on to any parser you call, so expectations recorded inside your parser reach the final error message.",
             "example": "create((input, index = 0) => success('parsed', index + 6))('hello world') // { ok: true, value: 'parsed', index: 6 }\n ",
-            "file": "src/core/parser.ts"
+            "file": "src/core/parser.ts",
+            "signature": "create<T>(parserFn: Parser<T>): Parser<T>"
         },
         {
             "name": "failure",
@@ -372,7 +374,8 @@
             "entry": "unitas",
             "description": "Creates a failed result at an offset and notes it in the parse context. Expectations are phrased as nouns ('digit', \"'{'\"). Pass the context through from the parser so the message can name this position even if the branch is later backtracked over.",
             "example": "failure(undefined, 3, 'digit') // { ok: false, index: 3, expected: ['digit'] }\n ",
-            "file": "src/core/failure.ts"
+            "file": "src/core/failure.ts",
+            "signature": "failure(ctx: Context | undefined, index: number, ...expected: string[]): Failure"
         },
         {
             "name": "format",
@@ -380,7 +383,8 @@
             "entry": "unitas",
             "description": "Renders a parse failure as a source excerpt with a caret under the offset.",
             "example": "format('a=1,b=x', 6, ['digit']) // \"1:7 expected digit, found 'x'\\n  1 | a=1,b=x\\n    |       ^\"\n ",
-            "file": "src/core/format.ts"
+            "file": "src/core/format.ts",
+            "signature": "format(input: string, index: number, expected: readonly string[]): string"
         },
         {
             "name": "grammar",
@@ -388,7 +392,8 @@
             "entry": "unitas",
             "description": "Creates a recursive grammar where rules can reference each other. Each rule receives an object holding all rules of the grammar and looks them up only when it runs, so rules may refer to one another by name without forward declarations. Left-recursive rules are reported by name rather than overflowing the stack.",
             "example": "type Math = {\n  expr: number;\n  term: number;\n  value: number;\n};\nconst g = grammar<Math>({\n  expr: (p) => chainLeft1(p.term, map(char('+'), () => (l, r) => l + r)),\n  term: (p) => choice(p.value, map(sequence(char('('), p.expr, char(')')), ([, v]) => v)),\n  value: () => digits,\n});\nrun(g.expr, '1+2') // 3\nrun(g.expr, '1+2+3') // 6\nrun(g.expr, '(1+2)') // 3\n ",
-            "file": "src/core/grammar.ts"
+            "file": "src/core/grammar.ts",
+            "signature": "grammar<T extends Record<string, unknown>>(definitions: Grammar<T>): { [K in keyof T]: Parser<T[K]>; }"
         },
         {
             "name": "label",
@@ -396,7 +401,8 @@
             "entry": "unitas",
             "description": "Replaces the expectations of a parser with a single description. Only applies when the parser failed without consuming input: once it has consumed input, its own error further along is more useful than the label. The labelled parser runs against a separate context, so the expectations of the parsers inside it do not leak into the message.",
             "example": "label(char('x'), 'letter x')('') // { ok: false, index: 0, expected: ['letter x'] }\n ",
-            "file": "src/core/label.ts"
+            "file": "src/core/label.ts",
+            "signature": "label<T>(parser: Parser<T>, expected: string): Parser<T>"
         },
         {
             "name": "lazy",
@@ -404,7 +410,8 @@
             "entry": "unitas",
             "description": "Defers parser creation, useful for recursive grammars.",
             "example": "lazy(() => char('a'))('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/core/lazy.ts"
+            "file": "src/core/lazy.ts",
+            "signature": "lazy<T>(thunk: () => Parser<T>): Parser<T>"
         },
         {
             "name": "locate",
@@ -412,7 +419,8 @@
             "entry": "unitas",
             "description": "Converts a character offset into a 1-based line and column.",
             "example": "locate('a=1\\nb=x', 5) // { index: 5, line: 2, column: 2 }\n ",
-            "file": "src/core/locate.ts"
+            "file": "src/core/locate.ts",
+            "signature": "locate(input: string, index: number): Location"
         },
         {
             "name": "match",
@@ -420,7 +428,8 @@
             "entry": "unitas",
             "description": "Pattern matching on a Result to handle success and failure cases.",
             "example": "match(success('hello', 5), { success: (v) => v, failure: () => 'failed' }) // 'hello'\n ",
-            "file": "src/core/match.ts"
+            "file": "src/core/match.ts",
+            "signature": "match<T, U>(result: Result<T>, branches: { success: (value: T, index: number) => U; failure: (index: number, expected: readonly string[]) => U; }): U"
         },
         {
             "name": "memoize",
@@ -428,7 +437,8 @@
             "entry": "unitas",
             "description": "Memoizes a parser so each offset is parsed at most once (packrat caching). The cache is keyed by offset and cleared whenever the parser is called with a different input string. Each entry also stores what the parse expected, so a cache hit contributes the same expectations to the error message as a fresh parse would.",
             "example": "const memoDigits = memoize(digits);\nmemoDigits('123') // { ok: true, value: 123, index: 3 }\n ",
-            "file": "src/core/memoize.ts"
+            "file": "src/core/memoize.ts",
+            "signature": "memoize<T>(parser: Parser<T>): Parser<T>"
         },
         {
             "name": "parse",
@@ -436,7 +446,8 @@
             "entry": "unitas",
             "description": "Runs a parser over the whole input without throwing. The non-throwing counterpart of `run`: on failure it reports the offset, line, column, expectations and a formatted message.",
             "example": "parse(digits, '12x').ok // false\n ",
-            "file": "src/core/parse.ts"
+            "file": "src/core/parse.ts",
+            "signature": "parse<T>(parser: Parser<T>, input: string): ParseResult<T>"
         },
         {
             "name": "ParseError",
@@ -444,7 +455,8 @@
             "entry": "unitas",
             "description": "Error thrown by `run` when a parse fails, carrying the offset, the 1-based line/column and the set of expectations at that offset.",
             "example": "new ParseError('a=1,b=x', 6, ['digit']).line // 1\n ",
-            "file": "src/core/error.ts"
+            "file": "src/core/error.ts",
+            "signature": "new ParseError(input: string, index: number, expected: readonly string[]): ParseError"
         },
         {
             "name": "record",
@@ -452,7 +464,8 @@
             "entry": "unitas",
             "description": "Notes what was expected at an offset, keeping only the furthest one seen. Replaces `expected` rather than mutating it, so a parser may pass the same array every time without it being altered underneath.",
             "example": "const ctx = context();\nrecord(ctx, 3, ['digit']);\nctx // { furthest: 3, expected: ['digit'] }\n ",
-            "file": "src/core/context.ts"
+            "file": "src/core/context.ts",
+            "signature": "record(ctx: Context | undefined, index: number, expected: readonly string[]): void"
         },
         {
             "name": "reject",
@@ -460,7 +473,8 @@
             "entry": "unitas",
             "description": "Creates a failed result from an expectation list that is already allocated, avoiding a fresh array on every failure.",
             "example": "const expected = ['digit'];\nreject(undefined, 3, expected) // { ok: false, index: 3, expected: ['digit'] }\n ",
-            "file": "src/core/failure.ts"
+            "file": "src/core/failure.ts",
+            "signature": "reject(ctx: Context | undefined, index: number, expected: readonly string[]): Failure"
         },
         {
             "name": "run",
@@ -468,7 +482,8 @@
             "entry": "unitas",
             "description": "Runs a parser over the whole input and returns the value. Throws a `ParseError` — with line, column and the expectations at that point — if the parse fails or leaves input unconsumed.",
             "example": "run(string('hello'), 'hello') // 'hello'\n ",
-            "file": "src/core/run.ts"
+            "file": "src/core/run.ts",
+            "signature": "run<T>(parser: Parser<T>, input: string): T"
         },
         {
             "name": "success",
@@ -476,7 +491,8 @@
             "entry": "unitas",
             "description": "Creates a successful result with a value and the offset reached in the input.",
             "example": "success('hello', 5) // { ok: true, value: 'hello', index: 5 }\n ",
-            "file": "src/core/success.ts"
+            "file": "src/core/success.ts",
+            "signature": "success<T>(value: T, index: number): Success<T>"
         },
         {
             "name": "union",
@@ -484,7 +500,8 @@
             "entry": "unitas",
             "description": "Adds the entries of `b` to `a`, returning `a` itself when it already covers them. Callers rely on that identity to skip allocating.",
             "example": "union(['digit'], ['digit']) // ['digit']\n ",
-            "file": "src/core/context.ts"
+            "file": "src/core/context.ts",
+            "signature": "union(a: readonly string[], b: readonly string[]): readonly string[]"
         },
         {
             "name": "abbreviation",
@@ -492,7 +509,8 @@
             "entry": "unitas/terminals",
             "description": "Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. Common in command-style input. Reads the run of ASCII letters at the offset. An exact match wins, even when it also starts a longer word. Otherwise the run must be at least `minLength` long and start exactly one word. A failure names the words the run could have been, or the whole list. It does not check what follows the run; wrap it in `term` for that.",
             "example": "abbreviation(['todo', 'til', 'done'])('do it') // { ok: true, value: 'done', index: 2 }\nabbreviation(['todo', 'til', 'done'])('t it') // { ok: false, index: 0, expected: [\"'todo'\", \"'til'\"] }\nabbreviation(['to', 'todo'])('to') // { ok: true, value: 'to', index: 2 }\nabbreviation(['todo'], { ignoreCase: true })('TO') // { ok: true, value: 'todo', index: 2 }\nabbreviation(['june', 'july'], { minLength: 3 })('ju') // { ok: false, index: 0, expected: [\"'june'\", \"'july'\"] }\n ",
-            "file": "src/terminals/abbreviation.ts"
+            "file": "src/terminals/abbreviation.ts",
+            "signature": "abbreviation<W extends string>(words: readonly W[], { ignoreCase, minLength, }?: { ignoreCase?: boolean; minLength?: number; }): Parser<W>"
         },
         {
             "name": "caseless",
@@ -500,7 +518,8 @@
             "entry": "unitas/terminals",
             "description": "Parse a specific string, ignoring case. The value is the string as written in the grammar, not as it appeared in the input, so `SELECT`, `select` and `Select` all come back the same and keep their literal type.",
             "example": "caseless('select')('SELECT *') // { ok: true, value: 'select', index: 6 }\ncaseless('select')('Select *') // { ok: true, value: 'select', index: 6 }\n ",
-            "file": "src/terminals/caseless.ts"
+            "file": "src/terminals/caseless.ts",
+            "signature": "caseless<S extends string>(str: S): Parser<S>"
         },
         {
             "name": "char",
@@ -508,7 +527,8 @@
             "entry": "unitas/terminals",
             "description": "Parse a specific character.",
             "example": "char('A')('ABC') // { ok: true, value: 'A', index: 1 }\n ",
-            "file": "src/terminals/char.ts"
+            "file": "src/terminals/char.ts",
+            "signature": "char<S extends string>(expected: Char<S>): Parser<Char<S>>"
         },
         {
             "name": "charOf",
@@ -516,7 +536,8 @@
             "entry": "unitas/terminals",
             "description": "Parse any character from a set.",
             "example": "charOf(['a', 'b', 'c'])('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/terminals/charOf.ts"
+            "file": "src/terminals/charOf.ts",
+            "signature": "charOf<S extends string>(chars: readonly Char<S>[]): ReturnType<typeof char<Char<S>>>"
         },
         {
             "name": "groups",
@@ -524,7 +545,8 @@
             "entry": "unitas/terminals",
             "description": "Parse with a regular expression and return its capture groups instead of the whole match, such as a date split into year, month and day. Matching is the same as `regex`.",
             "example": "groups(/(\\d{4})-(\\d{2})-(\\d{2})/)('2026-10-02') // { ok: true, value: ['2026', '10', '02'], index: 10 }\ngroups(/(\\d+)([dw])?/)('3x') // { ok: true, value: ['3', null], index: 1 }\ngroups(/(\\d+)/)('x') // { ok: false, index: 0, expected: ['/(\\\\d+)/'] }\n ",
-            "file": "src/terminals/groups.ts"
+            "file": "src/terminals/groups.ts",
+            "signature": "groups(pattern: RegExp, expected?: string): Parser<(string | null)[]>"
         },
         {
             "name": "namedGroups",
@@ -532,7 +554,8 @@
             "entry": "unitas/terminals",
             "description": "Parse with a regular expression and return its named capture groups. A pattern without named groups gives `{}`.",
             "example": "namedGroups(/(?<count>\\d+)(?<unit>[dw])/)('3d') // { ok: true, value: { count: '3', unit: 'd' }, index: 2 }\nnamedGroups(/(?<count>\\d+)(?<unit>[dw])?/)('3') // { ok: true, value: { count: '3', unit: null }, index: 1 }\n ",
-            "file": "src/terminals/groups.ts"
+            "file": "src/terminals/groups.ts",
+            "signature": "namedGroups(pattern: RegExp, expected?: string): Parser<Record<string, string | null>>"
         },
         {
             "name": "noneOf",
@@ -540,7 +563,8 @@
             "entry": "unitas/terminals",
             "description": "Parse any character not in the set, such as any character except a quote.",
             "example": "noneOf(['a', 'b', 'c'])('xyz') // { ok: true, value: 'x', index: 1 }\n ",
-            "file": "src/terminals/noneOf.ts"
+            "file": "src/terminals/noneOf.ts",
+            "signature": "noneOf(chars: readonly string[]): Parser<string>"
         },
         {
             "name": "oneOf",
@@ -548,7 +572,8 @@
             "entry": "unitas/terminals",
             "description": "Parse one string from a set of strings. The longest matching candidate wins, whatever order they are listed in, so `==` is read whole instead of stopping at `=`.",
             "example": "oneOf(['hello', 'hell', 'help'])('helpful') // { ok: true, value: 'help', index: 4 }\noneOf(['=', '=='])('==') // { ok: true, value: '==', index: 2 }\noneOf(['+=', '+'])('+=1') // { ok: true, value: '+=', index: 2 }\n ",
-            "file": "src/terminals/oneOf.ts"
+            "file": "src/terminals/oneOf.ts",
+            "signature": "oneOf<S extends string>(strings: readonly [S, ...S[]]): Parser<S>"
         },
         {
             "name": "regex",
@@ -556,7 +581,8 @@
             "entry": "unitas/terminals",
             "description": "Parse with a regular expression. The pattern is matched with the sticky flag at the current offset, so it is anchored by construction and never scans ahead. A leading `^` is redundant and is stripped — unless the pattern is multiline, where it asserts a line start and still carries meaning. Only the leading `^` is stripped: in `/^a|^b/` the second `^` still means start of input, so write `/^(?:a|b)/`.",
             "example": "regex(/^\\w+/)('hello world') // { ok: true, value: 'hello', index: 5 }\n ",
-            "file": "src/terminals/regex.ts"
+            "file": "src/terminals/regex.ts",
+            "signature": "regex<T = string>(pattern: RegExp, expected?: string): Parser<T>"
         },
         {
             "name": "satisfy",
@@ -564,7 +590,8 @@
             "entry": "unitas/terminals",
             "description": "Parse a character satisfying a predicate.",
             "example": "satisfy((c) => c === 'a')('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/terminals/satisfy.ts"
+            "file": "src/terminals/satisfy.ts",
+            "signature": "satisfy<T extends string>(predicate: (c: Char<T>) => boolean, expected?: string): Parser<T>"
         },
         {
             "name": "string",
@@ -572,7 +599,8 @@
             "entry": "unitas/terminals",
             "description": "Parse a specific string.",
             "example": "string('hello')('hello world') // { ok: true, value: 'hello', index: 5 }\n ",
-            "file": "src/terminals/string.ts"
+            "file": "src/terminals/string.ts",
+            "signature": "string<S extends string>(str: S): Parser<S>"
         },
         {
             "name": "stringOf",
@@ -580,7 +608,8 @@
             "entry": "unitas/terminals",
             "description": "Parse first character that exists in string (like charOf but for a string).",
             "example": "stringOf('abc')('abcdef') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/terminals/stringOf.ts"
+            "file": "src/terminals/stringOf.ts",
+            "signature": "stringOf(chars: string): Parser<string>"
         },
         {
             "name": "take",
@@ -588,7 +617,8 @@
             "entry": "unitas/terminals",
             "description": "Take n characters.",
             "example": "take(3)('abcdef') // { ok: true, value: 'abc', index: 3 }\n ",
-            "file": "src/terminals/take.ts"
+            "file": "src/terminals/take.ts",
+            "signature": "take(count: number): Parser<string>"
         },
         {
             "name": "takeWhile",
@@ -596,7 +626,8 @@
             "entry": "unitas/terminals",
             "description": "Takes characters while the predicate returns true.",
             "example": "takeWhile((c) => c !== 'x')('abcx') // { ok: true, value: 'abc', index: 3 }\n ",
-            "file": "src/terminals/takeWhile.ts"
+            "file": "src/terminals/takeWhile.ts",
+            "signature": "takeWhile(predicate: (char: string) => boolean): Parser<string>"
         },
         {
             "name": "token",
@@ -604,7 +635,8 @@
             "entry": "unitas/terminals",
             "description": "Parses a string as a token, skipping trailing whitespace. Unlike word, it does not enforce word boundaries - useful for parsing strings that might be followed by any character.",
             "example": "token('let')('let x') // { ok: true, value: 'let', index: 4 }\ntoken('let')('let1') // { ok: true, value: 'let', index: 3 }\ntoken('let')('let  x') // { ok: true, value: 'let', index: 5 }\n ",
-            "file": "src/terminals/token.ts"
+            "file": "src/terminals/token.ts",
+            "signature": "token<T extends string>(input: T): Parser<T>"
         },
         {
             "name": "word",
@@ -612,7 +644,8 @@
             "entry": "unitas/terminals",
             "description": "Parses a specific word and ensures it is not followed by word characters. Use this when parsing keywords that should not be part of a longer identifier.",
             "example": "word('let')('let x') // { ok: true, value: 'let', index: 4 }\nword('let')('let1') // { ok: false, index: 3, expected: ['end of word'] }\nword('if')('if (x)') // { ok: true, value: 'if', index: 3 }\n ",
-            "file": "src/terminals/word.ts"
+            "file": "src/terminals/word.ts",
+            "signature": "word(targetWord: string): Parser<string>"
         },
         {
             "name": "alphaNum",
@@ -620,7 +653,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single alphanumeric character.",
             "example": "alphaNum('a1') // { ok: true, value: 'a', index: 1 }\nalphaNum('1a') // { ok: true, value: '1', index: 1 }\n ",
-            "file": "src/primitives/alphaNum.ts"
+            "file": "src/primitives/alphaNum.ts",
+            "signature": "alphaNum<S extends `${AlphaNum}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & AlphaNum>\nalphaNum(input: string, index?: number, ctx?: Context): Result<AlphaNum>"
         },
         {
             "name": "alphaNums",
@@ -628,7 +662,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more alphanumeric characters as a string.",
             "example": "alphaNums('placeholder') // { ok: true, value: 'placeholder', index: 11 }\n ",
-            "file": "src/primitives/alphaNums.ts"
+            "file": "src/primitives/alphaNums.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "anyChar",
@@ -636,7 +671,8 @@
             "entry": "unitas/primitives",
             "description": "Parse any single character.",
             "example": "anyChar('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/primitives/anyChar.ts"
+            "file": "src/primitives/anyChar.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "bool",
@@ -644,7 +680,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a boolean literal: `true` or `false`.",
             "example": "bool('true') // { ok: true, value: true, index: 4 }\nbool('false') // { ok: true, value: false, index: 5 }\nbool('trueABC') // { ok: true, value: true, index: 4 }\n ",
-            "file": "src/primitives/bool.ts"
+            "file": "src/primitives/bool.ts",
+            "signature": "Parser<boolean>"
         },
         {
             "name": "crlf",
@@ -652,7 +689,8 @@
             "entry": "unitas/primitives",
             "description": "Parse CRLF line ending.",
             "example": "crlf('\\r\\nabc') // { ok: true, value: '\\r\\n', index: 2 }\n ",
-            "file": "src/primitives/crlf.ts"
+            "file": "src/primitives/crlf.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "digit",
@@ -660,7 +698,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single digit and return as number.",
             "example": "digit('5abc') // { ok: true, value: 5, index: 1 }\n ",
-            "file": "src/primitives/digit.ts"
+            "file": "src/primitives/digit.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "digits",
@@ -668,7 +707,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more digits and return as a number.",
             "example": "digits('123') // { ok: true, value: 123, index: 3 }\n ",
-            "file": "src/primitives/digits.ts"
+            "file": "src/primitives/digits.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "eof",
@@ -676,7 +716,8 @@
             "entry": "unitas/primitives",
             "description": "Match the end of input: succeeds only when nothing is left.",
             "example": "eof('') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/primitives/eof.ts"
+            "file": "src/primitives/eof.ts",
+            "signature": "Parser<null>"
         },
         {
             "name": "eol",
@@ -684,7 +725,8 @@
             "entry": "unitas/primitives",
             "description": "Parse end of line (\\\\n, \\\\r\\\\n, or EOF).",
             "example": "eol('\\nabc') // { ok: true, value: '\\n', index: 1 }\n ",
-            "file": "src/primitives/eol.ts"
+            "file": "src/primitives/eol.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "float",
@@ -692,7 +734,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a floating point number.",
             "example": "float('1.23') // { ok: true, value: 1.23, index: 4 }\nfloat('-2.5') // { ok: true, value: -2.5, index: 4 }\nfloat('1.23abc') // { ok: true, value: 1.23, index: 4 }\nfloat('12') // { ok: false, index: 0, expected: ['float'] }\n ",
-            "file": "src/primitives/float.ts"
+            "file": "src/primitives/float.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "hexDigit",
@@ -700,7 +743,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single hexadecimal digit.",
             "example": "hexDigit('fF9') // { ok: true, value: 'f', index: 1 }\n ",
-            "file": "src/primitives/hexDigit.ts"
+            "file": "src/primitives/hexDigit.ts",
+            "signature": "hexDigit<S extends `${HexDigit}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & HexDigit>\nhexDigit(input: string, index?: number, ctx?: Context): Result<HexDigit>"
         },
         {
             "name": "hexDigits",
@@ -708,7 +752,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more hex digits as a string.",
             "example": "hexDigits('deadbeef') // { ok: true, value: 'deadbeef', index: 8 }\n ",
-            "file": "src/primitives/hexDigits.ts"
+            "file": "src/primitives/hexDigits.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "identifier",
@@ -716,7 +761,8 @@
             "entry": "unitas/primitives",
             "description": "Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.",
             "example": "identifier('variable_name') // { ok: true, value: 'variable_name', index: 13 }\nidentifier('1st') // { ok: false, index: 0, expected: ['identifier'] }\n ",
-            "file": "src/primitives/identifier.ts"
+            "file": "src/primitives/identifier.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "integer",
@@ -724,7 +770,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a signed integer.",
             "example": "integer('42') // { ok: true, value: 42, index: 2 }\ninteger('-7') // { ok: true, value: -7, index: 2 }\ninteger('123abc') // { ok: true, value: 123, index: 3 }\ninteger('x') // { ok: false, index: 0, expected: ['integer'] }\n ",
-            "file": "src/primitives/integer.ts"
+            "file": "src/primitives/integer.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "letter",
@@ -732,7 +779,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single letter.",
             "example": "letter('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/primitives/letter.ts"
+            "file": "src/primitives/letter.ts",
+            "signature": "letter<S extends `${Letter}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & Letter>\nletter(input: string, index?: number, ctx?: Context): Result<Letter>"
         },
         {
             "name": "letters",
@@ -740,7 +788,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more letters as a string.",
             "example": "letters('placeholder') // { ok: true, value: 'placeholder', index: 11 }\n ",
-            "file": "src/primitives/letters.ts"
+            "file": "src/primitives/letters.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "line",
@@ -748,7 +797,8 @@
             "entry": "unitas/primitives",
             "description": "Parse until end of line.",
             "example": "line('hello\\nworld') // { ok: true, value: 'hello', index: 5 }\n ",
-            "file": "src/primitives/line.ts"
+            "file": "src/primitives/line.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "lowercase",
@@ -756,7 +806,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single lowercase letter.",
             "example": "lowercase('abc') // { ok: true, value: 'a', index: 1 }\n ",
-            "file": "src/primitives/lowercase.ts"
+            "file": "src/primitives/lowercase.ts",
+            "signature": "lowercase<S extends `${LowercaseLetter}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & LowercaseLetter>\nlowercase(input: string, index?: number, ctx?: Context): Result<LowercaseLetter>"
         },
         {
             "name": "lowercases",
@@ -764,7 +815,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more lowercase letters as a string.",
             "example": "lowercases('placeholder') // { ok: true, value: 'placeholder', index: 11 }\n ",
-            "file": "src/primitives/lowercases.ts"
+            "file": "src/primitives/lowercases.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "nl",
@@ -772,7 +824,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a newline character.",
             "example": "nl('\\ntext') // { ok: true, value: '\\n', index: 1 }\n ",
-            "file": "src/primitives/nl.ts"
+            "file": "src/primitives/nl.ts",
+            "signature": "Parser<\"\\n\">"
         },
         {
             "name": "number",
@@ -780,7 +833,8 @@
             "entry": "unitas/primitives",
             "description": "Parse an integer or float.",
             "example": "number('42') // { ok: true, value: 42, index: 2 }\nnumber('3.14') // { ok: true, value: 3.14, index: 4 }\nnumber('-7') // { ok: true, value: -7, index: 2 }\nnumber('-2.5') // { ok: true, value: -2.5, index: 4 }\n ",
-            "file": "src/primitives/number.ts"
+            "file": "src/primitives/number.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "octDigit",
@@ -788,7 +842,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single octal digit.",
             "example": "octDigit('7abc') // { ok: true, value: '7', index: 1 }\n ",
-            "file": "src/primitives/octDigit.ts"
+            "file": "src/primitives/octDigit.ts",
+            "signature": "octDigit<S extends `${OctDigit}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & OctDigit>\noctDigit(input: string, index?: number, ctx?: Context): Result<OctDigit>"
         },
         {
             "name": "octDigits",
@@ -796,7 +851,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more octal digits as a string.",
             "example": "octDigits('755rest') // { ok: true, value: '755', index: 3 }\n ",
-            "file": "src/primitives/octDigits.ts"
+            "file": "src/primitives/octDigits.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "position",
@@ -804,7 +860,8 @@
             "entry": "unitas/primitives",
             "description": "Get the current offset into the input, without consuming anything. Counts forward from the start of the input, so it can be paired with `locate` to attach line/column information to a parsed node.",
             "example": "position('abc') // { ok: true, value: 0, index: 0 }\nright(string('ab'), position)('abc') // { ok: true, value: 2, index: 2 }\n ",
-            "file": "src/primitives/position.ts"
+            "file": "src/primitives/position.ts",
+            "signature": "Parser<number>"
         },
         {
             "name": "rest",
@@ -812,7 +869,8 @@
             "entry": "unitas/primitives",
             "description": "Consume and return everything left in the input.",
             "example": "rest('abc') // { ok: true, value: 'abc', index: 3 }\n ",
-            "file": "src/primitives/rest.ts"
+            "file": "src/primitives/rest.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "slug",
@@ -820,7 +878,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. A hyphen never starts, ends or doubles up, so `-5` is left for `number` and `foo-` stops before the hyphen. Unlike `identifier`, a slug may contain hyphens and start with a digit.",
             "example": "slug('my-post-42') // { ok: true, value: 'my-post-42', index: 10 }\nslug('foo- bar') // { ok: true, value: 'foo', index: 3 }\nslug('-5') // { ok: false, index: 0, expected: ['slug'] }\n ",
-            "file": "src/primitives/slug.ts"
+            "file": "src/primitives/slug.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "space",
@@ -828,7 +887,8 @@
             "entry": "unitas/primitives",
             "description": "Parse a single space character.",
             "example": "space(' abc') // { ok: true, value: ' ', index: 1 }\n ",
-            "file": "src/primitives/space.ts"
+            "file": "src/primitives/space.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "spaces",
@@ -836,7 +896,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more spaces as a string.",
             "example": "spaces('   abc') // { ok: true, value: '   ', index: 3 }\n ",
-            "file": "src/primitives/spaces.ts"
+            "file": "src/primitives/spaces.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "tab",
@@ -844,7 +905,8 @@
             "entry": "unitas/primitives",
             "description": "Parse tab character.",
             "example": "tab('\\ttext') // { ok: true, value: '\\t', index: 1 }\n ",
-            "file": "src/primitives/tab.ts"
+            "file": "src/primitives/tab.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "uppercase",
@@ -852,7 +914,8 @@
             "entry": "unitas/primitives",
             "description": "Parses a single uppercase letter.",
             "example": "uppercase('ABC') // { ok: true, value: 'A', index: 1 }\n ",
-            "file": "src/primitives/uppercase.ts"
+            "file": "src/primitives/uppercase.ts",
+            "signature": "uppercase<S extends `${UppercaseLetter}${string}`>(input: S, index?: number, ctx?: Context): Result<Head<S> & UppercaseLetter>\nuppercase(input: string, index?: number, ctx?: Context): Result<UppercaseLetter>"
         },
         {
             "name": "uppercases",
@@ -860,7 +923,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more uppercase letters as a string.",
             "example": "uppercases('ABCdef') // { ok: true, value: 'ABC', index: 3 }\n ",
-            "file": "src/primitives/uppercases.ts"
+            "file": "src/primitives/uppercases.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "whitespace",
@@ -868,7 +932,8 @@
             "entry": "unitas/primitives",
             "description": "Parses a single whitespace character.",
             "example": "whitespace(' abc') // { ok: true, value: ' ', index: 1 }\n ",
-            "file": "src/primitives/whitespace.ts"
+            "file": "src/primitives/whitespace.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "whitespaces",
@@ -876,7 +941,8 @@
             "entry": "unitas/primitives",
             "description": "Parse one or more whitespaces as a string.",
             "example": "whitespaces(' \\t\\nabc') // { ok: true, value: ' \\t\\n', index: 3 }\n ",
-            "file": "src/primitives/whitespaces.ts"
+            "file": "src/primitives/whitespaces.ts",
+            "signature": "Parser<string>"
         },
         {
             "name": "bind",
@@ -884,7 +950,8 @@
             "entry": "unitas/combinators",
             "description": "Chain parsers where the second parser depends on the first result.",
             "example": "bind(digits, (n) => take(n))('3abc') // { ok: true, value: 'abc', index: 4 }\n ",
-            "file": "src/combinators/bind.ts"
+            "file": "src/combinators/bind.ts",
+            "signature": "bind<A, B>(parser: Parser<A>, f: (a: A) => Parser<B>): Parser<B>"
         },
         {
             "name": "braced",
@@ -892,7 +959,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by braces.",
             "example": "braced(string('hi'))('{hi}') // { ok: true, value: 'hi', index: 4 }\n ",
-            "file": "src/combinators/braced.ts"
+            "file": "src/combinators/braced.ts",
+            "signature": "braced<T>(content: Parser<T>): Parser<T>"
         },
         {
             "name": "bracketed",
@@ -900,7 +968,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by brackets.",
             "example": "bracketed(string('hi'))('[hi]') // { ok: true, value: 'hi', index: 4 }\n ",
-            "file": "src/combinators/bracketed.ts"
+            "file": "src/combinators/bracketed.ts",
+            "signature": "bracketed<T>(content: Parser<T>): Parser<T>"
         },
         {
             "name": "chainLeft",
@@ -908,7 +977,8 @@
             "entry": "unitas/combinators",
             "description": "Chain left-associative operations: `1-2-3` is evaluated as `(1-2)-3`. Zero or more terms: succeeds with `null` when there is no term at all.",
             "example": "chainLeft(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }\nchainLeft(digits, operation)('') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/combinators/chainLeft.ts"
+            "file": "src/combinators/chainLeft.ts",
+            "signature": "chainLeft<T>(parser: Parser<T>, operator: Parser<(a: T, b: T) => T>): Parser<T | null>"
         },
         {
             "name": "chainLeft1",
@@ -916,7 +986,8 @@
             "entry": "unitas/combinators",
             "description": "Chain left-associative operations (fails on empty input).",
             "example": "chainLeft1(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }\nchainLeft1(digits, operation)('8/2*3') // { ok: true, value: 12, index: 5 }\n ",
-            "file": "src/combinators/chainLeft1.ts"
+            "file": "src/combinators/chainLeft1.ts",
+            "signature": "chainLeft1<T>(term: Parser<T>, operator: Parser<(left: T, right: T) => T>): Parser<T>"
         },
         {
             "name": "chainRight",
@@ -924,7 +995,8 @@
             "entry": "unitas/combinators",
             "description": "Chain right-associative operations: `2^3^2` is evaluated as `2^(3^2)`. Zero or more terms: succeeds with `null` when there is no term at all.",
             "example": "chainRight(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }\nchainRight(digits, operation)('') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/combinators/chainRight.ts"
+            "file": "src/combinators/chainRight.ts",
+            "signature": "chainRight<T>(parser: Parser<T>, operator: Parser<(a: T, b: T) => T>): Parser<T | null>"
         },
         {
             "name": "chainRight1",
@@ -932,7 +1004,8 @@
             "entry": "unitas/combinators",
             "description": "Chain right-associative operations (fails on empty input).",
             "example": "chainRight1(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }\n ",
-            "file": "src/combinators/chainRight1.ts"
+            "file": "src/combinators/chainRight1.ts",
+            "signature": "chainRight1<T>(term: Parser<T>, operator: Parser<(left: T, right: T) => T>): Parser<T>"
         },
         {
             "name": "choice",
@@ -940,7 +1013,8 @@
             "entry": "unitas/combinators",
             "description": "Try each parser in order, return first success. If all alternatives fail, the failure lists what each one expected at the starting offset. Failures further into the input are already recorded in the parse context.",
             "example": "choice(string('hello'), string('world'))('hello') // { ok: true, value: 'hello', index: 5 }\n ",
-            "file": "src/combinators/choice.ts"
+            "file": "src/combinators/choice.ts",
+            "signature": "choice<const P extends readonly Parser<any>[]>(...parsers: P): Parser<ParserOutput<P[number]>>"
         },
         {
             "name": "concat",
@@ -948,7 +1022,8 @@
             "entry": "unitas/combinators",
             "description": "Join string array parser result into a single string.",
             "example": "concat(many(letter))('abc123') // { ok: true, value: 'abc', index: 3 }\nconcat(many(letter), '-')('abc123') // { ok: true, value: 'a-b-c', index: 3 }\n ",
-            "file": "src/combinators/concat.ts"
+            "file": "src/combinators/concat.ts",
+            "signature": "concat(parser: Parser<string[]>, separator?: string): Parser<string>"
         },
         {
             "name": "consume",
@@ -956,7 +1031,8 @@
             "entry": "unitas/combinators",
             "description": "Consume input but discard the result (return null), to ignore a parsed value.",
             "example": "consume(string('hello'))('hello world') // { ok: true, value: null, index: 5 }\n ",
-            "file": "src/combinators/consume.ts"
+            "file": "src/combinators/consume.ts",
+            "signature": "consume<T>(parser: Parser<T>): Parser<null>"
         },
         {
             "name": "endBy",
@@ -964,7 +1040,8 @@
             "entry": "unitas/combinators",
             "description": "Zero or more items separated and ending with terminator.",
             "example": "endBy(string('item'), char(';'))('item;item;item;') // { ok: true, value: ['item', 'item', 'item'], index: 15 }\n ",
-            "file": "src/combinators/endBy.ts"
+            "file": "src/combinators/endBy.ts",
+            "signature": "endBy<T>(parser: Parser<T>, terminator: Parser): Parser<T[]>"
         },
         {
             "name": "endBy1",
@@ -972,7 +1049,8 @@
             "entry": "unitas/combinators",
             "description": "One or more items separated and ending with terminator.",
             "example": "endBy1(string('item'), char(';'))('item;item;item;') // { ok: true, value: ['item', 'item', 'item'], index: 15 }\n ",
-            "file": "src/combinators/endBy1.ts"
+            "file": "src/combinators/endBy1.ts",
+            "signature": "endBy1<T>(parser: Parser<T>, terminator: Parser): Parser<T[]>"
         },
         {
             "name": "exactly",
@@ -980,7 +1058,8 @@
             "entry": "unitas/combinators",
             "description": "Parse exactly n occurrences.",
             "example": "exactly(char('a'), 3)('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }\n ",
-            "file": "src/combinators/exactly.ts"
+            "file": "src/combinators/exactly.ts",
+            "signature": "exactly<T>(parser: Parser<T>, n: number): Parser<T[]>"
         },
         {
             "name": "first",
@@ -988,7 +1067,8 @@
             "entry": "unitas/combinators",
             "description": "Extract the first element from a parser result array.",
             "example": "first(sequence(char('a'), digit))('a1bc') // { ok: true, value: 'a', index: 2 }\n ",
-            "file": "src/combinators/first.ts"
+            "file": "src/combinators/first.ts",
+            "signature": "first<T extends readonly unknown[]>(parser: Parser<T>): Parser<First<T>>"
         },
         {
             "name": "flag",
@@ -996,7 +1076,8 @@
             "entry": "unitas/combinators",
             "description": "Return true if parser succeeds, false otherwise. Always succeeds without consuming input on failure.",
             "example": "flag(string('*'))('*abc') // { ok: true, value: true, index: 1 }\nflag(string('*'))('abc') // { ok: true, value: false, index: 0 }\n ",
-            "file": "src/combinators/flag.ts"
+            "file": "src/combinators/flag.ts",
+            "signature": "flag<T>(parser: Parser<T>): Parser<boolean>"
         },
         {
             "name": "fold",
@@ -1004,7 +1085,8 @@
             "entry": "unitas/combinators",
             "description": "Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.",
             "example": "fold(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }\n ",
-            "file": "src/combinators/fold.ts"
+            "file": "src/combinators/fold.ts",
+            "signature": "fold<T, U>(parser: Parser<T>, initial: U, folder: (acc: U, item: T) => U): Parser<U>"
         },
         {
             "name": "fold1",
@@ -1012,7 +1094,8 @@
             "entry": "unitas/combinators",
             "description": "Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.",
             "example": "fold1(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }\n ",
-            "file": "src/combinators/fold1.ts"
+            "file": "src/combinators/fold1.ts",
+            "signature": "fold1<T, U>(parser: Parser<T>, initial: U, folder: (acc: U, item: T) => U): Parser<U>"
         },
         {
             "name": "foldRight",
@@ -1020,7 +1103,8 @@
             "entry": "unitas/combinators",
             "description": "Fold zero or more occurrences from the right into a single value.",
             "example": "foldRight(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }\n ",
-            "file": "src/combinators/foldRight.ts"
+            "file": "src/combinators/foldRight.ts",
+            "signature": "foldRight<T, U>(parser: Parser<T>, initial: U, folder: (acc: U, item: T) => U): Parser<U>"
         },
         {
             "name": "foldRight1",
@@ -1028,7 +1112,8 @@
             "entry": "unitas/combinators",
             "description": "Fold one or more occurrences from the right into a single value.",
             "example": "foldRight1(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }\n ",
-            "file": "src/combinators/foldRight1.ts"
+            "file": "src/combinators/foldRight1.ts",
+            "signature": "foldRight1<T, U>(parser: Parser<T>, initial: U, folder: (acc: U, item: T) => U): Parser<U>"
         },
         {
             "name": "fuse",
@@ -1036,7 +1121,8 @@
             "entry": "unitas/combinators",
             "description": "Fuse multiple string parsers into a single one. The fused parser concatenates all string results.",
             "example": "fuse(char('a'), char('b'), char('c'))('abc') // { ok: true, value: 'abc', index: 3 }\nfuse(string('hello'), char(' '), string('world'))('hello world') // { ok: true, value: 'hello world', index: 11 }\n ",
-            "file": "src/combinators/fuse.ts"
+            "file": "src/combinators/fuse.ts",
+            "signature": "fuse<T extends Parser<string>[]>(...parsers: T): Parser<string>"
         },
         {
             "name": "guard",
@@ -1044,7 +1130,8 @@
             "entry": "unitas/combinators",
             "description": "Conditionally apply parser based on a condition.",
             "example": "guard(true, string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }\nguard(false, string('hello'))('hello') // { ok: false, index: 0, expected: [] }\n ",
-            "file": "src/combinators/guard.ts"
+            "file": "src/combinators/guard.ts",
+            "signature": "guard<T>(condition: boolean, parser: Parser<T>): Parser<T | null>"
         },
         {
             "name": "inner",
@@ -1052,7 +1139,8 @@
             "entry": "unitas/combinators",
             "description": "Parse three parsers in sequence and keep only the middle result.",
             "example": "inner(char('('), string('hi'), char(')'))('(hi)') // { ok: true, value: 'hi', index: 4 }\n ",
-            "file": "src/combinators/inner.ts"
+            "file": "src/combinators/inner.ts",
+            "signature": "inner<A, B, C>(parserA: Parser<A>, parserB: Parser<B>, parserC: Parser<C>): Parser<B>"
         },
         {
             "name": "interleaved",
@@ -1060,7 +1148,8 @@
             "entry": "unitas/combinators",
             "description": "Parse items separated by separators, keeping both in the result.",
             "example": "interleaved(digits, char('+'))('1+2') // { ok: true, value: [1, '+', 2], index: 3 }\n ",
-            "file": "src/combinators/interleaved.ts"
+            "file": "src/combinators/interleaved.ts",
+            "signature": "interleaved<T, S>(item: Parser<T>, separator: Parser<S>): Parser<(T | S)[]>"
         },
         {
             "name": "last",
@@ -1068,7 +1157,8 @@
             "entry": "unitas/combinators",
             "description": "Extract the last element from a parser result array.",
             "example": "last(sequence(char('a'), char('b')))('ab') // { ok: true, value: 'b', index: 2 }\n ",
-            "file": "src/combinators/last.ts"
+            "file": "src/combinators/last.ts",
+            "signature": "last<T extends readonly unknown[]>(parser: Parser<T>): Parser<Last<T>>"
         },
         {
             "name": "left",
@@ -1076,7 +1166,8 @@
             "entry": "unitas/combinators",
             "description": "Keep only the left result from a sequence.",
             "example": "left(string('hello'), string('world'))('helloworld') // { ok: true, value: 'hello', index: 10 }\n ",
-            "file": "src/combinators/left.ts"
+            "file": "src/combinators/left.ts",
+            "signature": "left<A, B>(parserA: Parser<A>, parserB: Parser<B>): Parser<A>"
         },
         {
             "name": "lexeme",
@@ -1084,7 +1175,8 @@
             "entry": "unitas/combinators",
             "description": "Parser that consumes trailing whitespace.",
             "example": "lexeme(string('hello'))('hello   world') // { ok: true, value: 'hello', index: 8 }\n ",
-            "file": "src/combinators/lexeme.ts"
+            "file": "src/combinators/lexeme.ts",
+            "signature": "lexeme<T>(parser: Parser<T>): Parser<T>"
         },
         {
             "name": "many",
@@ -1092,7 +1184,8 @@
             "entry": "unitas/combinators",
             "description": "Zero or more occurrences (never fails). The failure that ends the repetition is still recorded in the parse context, so if parsing fails later, the error message can list what would have continued the repetition.",
             "example": "many(char('a'))('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }\n ",
-            "file": "src/combinators/many.ts"
+            "file": "src/combinators/many.ts",
+            "signature": "many<T>(parser: Parser<T>): Parser<T[]>"
         },
         {
             "name": "many1",
@@ -1100,7 +1193,8 @@
             "entry": "unitas/combinators",
             "description": "One or more occurrences: at least one must match.",
             "example": "many1(char('a'))('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }\n ",
-            "file": "src/combinators/many1.ts"
+            "file": "src/combinators/many1.ts",
+            "signature": "many1<T>(parser: Parser<T>): Parser<T[]>"
         },
         {
             "name": "manyAtLeast",
@@ -1108,7 +1202,8 @@
             "entry": "unitas/combinators",
             "description": "Parse at least n occurrences.",
             "example": "manyAtLeast(char('a'), 2)('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }\n ",
-            "file": "src/combinators/manyAtLeast.ts"
+            "file": "src/combinators/manyAtLeast.ts",
+            "signature": "manyAtLeast<T>(parser: Parser<T>, n: number): Parser<T[]>"
         },
         {
             "name": "manyAtMost",
@@ -1116,7 +1211,8 @@
             "entry": "unitas/combinators",
             "description": "Parse at most n occurrences (never fails).",
             "example": "manyAtMost(char('a'), 2)('aaa') // { ok: true, value: ['a', 'a'], index: 2 }\n ",
-            "file": "src/combinators/manyAtMost.ts"
+            "file": "src/combinators/manyAtMost.ts",
+            "signature": "manyAtMost<T>(parser: Parser<T>, n: number): Parser<T[]>"
         },
         {
             "name": "manyBetween",
@@ -1124,7 +1220,8 @@
             "entry": "unitas/combinators",
             "description": "Parse between min and max occurrences.",
             "example": "manyBetween(char('a'), 1, 2)('aaa') // { ok: true, value: ['a', 'a'], index: 2 }\n ",
-            "file": "src/combinators/manyBetween.ts"
+            "file": "src/combinators/manyBetween.ts",
+            "signature": "manyBetween<T>(parser: Parser<T>, min: number, max: number): Parser<T[]>"
         },
         {
             "name": "manyTill",
@@ -1132,7 +1229,8 @@
             "entry": "unitas/combinators",
             "description": "Parse zero or more until terminator matches.",
             "example": "manyTill(char('a'), char('b'))('aaab') // { ok: true, value: ['a', 'a', 'a'], index: 4 }\n ",
-            "file": "src/combinators/manyTill.ts"
+            "file": "src/combinators/manyTill.ts",
+            "signature": "manyTill<T, U>(parser: Parser<T>, terminator: Parser<U>): Parser<T[]>"
         },
         {
             "name": "map",
@@ -1140,7 +1238,8 @@
             "entry": "unitas/combinators",
             "description": "Transform a parsed value through one or more functions.",
             "example": "map(digits, (n) => n * 2)('21') // { ok: true, value: 42, index: 2 }\n ",
-            "file": "src/combinators/map.ts"
+            "file": "src/combinators/map.ts",
+            "signature": "map<A, B>(parser: Parser<A>, transform: (value: A) => B): Parser<B>\nmap<A, B, C>(parser: Parser<A>, transform1: (value: A) => B, transform2: (value: B) => C): Parser<C>\n// +7 more overloads"
         },
         {
             "name": "node",
@@ -1148,7 +1247,8 @@
             "entry": "unitas/combinators",
             "description": "Create a node from parser fields.",
             "example": "node('binop', { left: digits, op: char('+'), right: digits })('1+2') // { ok: true, value: { type: 'binop', left: 1, op: '+', right: 2 }, index: 3 }\nnode('number', { value: digits })('123') // { ok: true, value: { type: 'number', value: 123 }, index: 3 }\n ",
-            "file": "src/combinators/node.ts"
+            "file": "src/combinators/node.ts",
+            "signature": "node<U extends Record<string, unknown>, T extends string = string>(type: T, fields: FieldParsers<U>): Parser<Node<T, U>>"
         },
         {
             "name": "not",
@@ -1156,7 +1256,8 @@
             "entry": "unitas/combinators",
             "description": "Succeed if parser fails (without consuming input). The inner parser runs against an isolated context: its failure is the expected outcome here, so reporting it would produce a misleading expectation in the final message.",
             "example": "not(string('hello'))('world') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/combinators/not.ts"
+            "file": "src/combinators/not.ts",
+            "signature": "not<T>(parser: Parser<T>): Parser<null>"
         },
         {
             "name": "nth",
@@ -1164,7 +1265,8 @@
             "entry": "unitas/combinators",
             "description": "Extract the nth element from a parser result array.",
             "example": "nth(sequence(char('a'), char('b'), char('c')), 1)('abc') // { ok: true, value: 'b', index: 3 }\n ",
-            "file": "src/combinators/nth.ts"
+            "file": "src/combinators/nth.ts",
+            "signature": "nth<T extends readonly unknown[], N extends number>(parser: Parser<T>, index: N): Parser<Nth<T, N>>"
         },
         {
             "name": "operators",
@@ -1172,7 +1274,8 @@
             "entry": "unitas/combinators",
             "description": "Build an expression parser from a precedence table, tightest-binding level first. Each level wraps the one before it: `prefix`/`postfix` with `prefix`/`postfix`, `left`/`right` with `chainLeft1`/`chainRight1`. For parentheses, make `term` a `choice` that refers back to the whole expression through `grammar` or `lazy`.",
             "example": "const neg = map(char('-'), () => (n) => -n);\nconst mul = map(char('*'), () => (l, r) => l * r);\nconst add = map(char('+'), () => (l, r) => l + r);\noperators(digits, [{ prefix: neg }, { left: mul }, { left: add }])('-1+2*3') // { ok: true, value: 5, index: 6 }\n ",
-            "file": "src/combinators/operators.ts"
+            "file": "src/combinators/operators.ts",
+            "signature": "operators<T>(term: Parser<T>, table: readonly OperatorLevel<T>[]): Parser<T>"
         },
         {
             "name": "optional",
@@ -1180,7 +1283,8 @@
             "entry": "unitas/combinators",
             "description": "Make parser optional (return null on failure, without consuming input).",
             "example": "optional(string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }\noptional(string('hello'))('world') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/combinators/optional.ts"
+            "file": "src/combinators/optional.ts",
+            "signature": "optional<T>(parser: Parser<T>): Parser<T | null>"
         },
         {
             "name": "optionalConsume",
@@ -1188,7 +1292,8 @@
             "entry": "unitas/combinators",
             "description": "Consume input if the parser matches, discarding the result.",
             "example": "optionalConsume(string('hi'))('hi there') // { ok: true, index: 2 }\n ",
-            "file": "src/combinators/optionalConsume.ts"
+            "file": "src/combinators/optionalConsume.ts",
+            "signature": "optionalConsume<T>(parser: Parser<T>): Parser<void>"
         },
         {
             "name": "optionalPermutation",
@@ -1196,7 +1301,8 @@
             "entry": "unitas/combinators",
             "description": "Parse the given parsers in any order, each at most once, and never fail. Members that did not match are `null`. Pass the parsers as arguments for a tuple, or as one object for a result typed by key. The same as `permutation` with every member wrapped in `optional`: parsing stops at the first point where none of the remaining members consumes anything, a zero-width match does not use up a turn, and when two members could match the same text, the one listed first wins.",
             "example": "optionalPermutation(char('a'), char('b'), char('c'))('cab') // { ok: true, value: ['a', 'b', 'c'], index: 3 }\noptionalPermutation(char('a'), char('b'), char('c'))('ca!') // { ok: true, value: ['a', null, 'c'], index: 2 }\noptionalPermutation(char('a'), char('b'))('aa') // { ok: true, value: ['a', null], index: 1 }\noptionalPermutation(optional(char('a')), char('b'))('b') // { ok: true, value: [null, 'b'], index: 1 }\noptionalPermutation({ a: char('a'), b: char('b') })('ba') // { ok: true, value: { a: 'a', b: 'b' }, index: 2 }\n ",
-            "file": "src/combinators/optionalPermutation.ts"
+            "file": "src/combinators/optionalPermutation.ts",
+            "signature": "optionalPermutation<T extends readonly unknown[]>(...parsers: { [K in keyof T]: Parser<T[K]>; }): Parser<{ [K in keyof T]: T[K] | null; }>\noptionalPermutation<T extends Record<string, unknown>>(parsers: { [K in keyof T]: Parser<T[K]>; }): Parser<{ [K in keyof T]: T[K] | null; }>"
         },
         {
             "name": "optionalSeparatedBy",
@@ -1204,7 +1310,8 @@
             "entry": "unitas/combinators",
             "description": "Parse items separated by a separator, allowing empty slots. A missing item before or between separators becomes `null`; an empty slot after the last separator is dropped.",
             "example": "optionalSeparatedBy(digits, char(','))('1,2') // { ok: true, value: [1, 2], index: 3 }\noptionalSeparatedBy(digits, char(','))('1,,2') // { ok: true, value: [1, null, 2], index: 4 }\n ",
-            "file": "src/combinators/optionalSeparatedBy.ts"
+            "file": "src/combinators/optionalSeparatedBy.ts",
+            "signature": "optionalSeparatedBy<T>(parser: Parser<T>, separator: Parser): Parser<(T | null)[]>"
         },
         {
             "name": "outer",
@@ -1212,7 +1319,8 @@
             "entry": "unitas/combinators",
             "description": "Extract outer values from a sequence of 3 parsers (skip middle).",
             "example": "outer(char('('), string('hi'), char(')'))('(hi)') // { ok: true, value: ['(', ')'], index: 4 }\n ",
-            "file": "src/combinators/outer.ts"
+            "file": "src/combinators/outer.ts",
+            "signature": "outer<A, B, C>(parserA: Parser<A>, parserB: Parser<B>, parserC: Parser<C>): Parser<[A, C]>"
         },
         {
             "name": "padded",
@@ -1220,7 +1328,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by optional whitespace.",
             "example": "padded(string('hi'))('  hi  ') // { ok: true, value: 'hi', index: 6 }\n ",
-            "file": "src/combinators/padded.ts"
+            "file": "src/combinators/padded.ts",
+            "signature": "padded<T>(content: Parser<T>): Parser<T>"
         },
         {
             "name": "parenthesized",
@@ -1228,7 +1337,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by parentheses.",
             "example": "parenthesized(string('hi'))('(hi)') // { ok: true, value: 'hi', index: 4 }\n ",
-            "file": "src/combinators/parenthesized.ts"
+            "file": "src/combinators/parenthesized.ts",
+            "signature": "parenthesized<T>(content: Parser<T>): Parser<T>"
         },
         {
             "name": "peek",
@@ -1236,7 +1346,8 @@
             "entry": "unitas/combinators",
             "description": "Look ahead without consuming input.",
             "example": "peek(string('hello'))('hello world') // { ok: true, value: 'hello', index: 0 }\n ",
-            "file": "src/combinators/peek.ts"
+            "file": "src/combinators/peek.ts",
+            "signature": "peek<T>(parser: Parser<T>): Parser<T>"
         },
         {
             "name": "permutation",
@@ -1244,7 +1355,8 @@
             "entry": "unitas/combinators",
             "description": "Parse every parser exactly once, in any order — for attributes, flags or properties whose order the format leaves open. Pass the parsers as arguments for a tuple in the listed order, or as one object for a result typed by key. At each step the first listed member that consumes input takes its turn, so when two could match the same text, the earlier one wins. A member that matches without consuming anything does not use up its turn: once nothing else can be consumed, every member still left must match nothing, which is how an `optional` member ends up `null`. Fails if any member left cannot. When every member may be left out, use `optionalPermutation`.",
             "example": "permutation(char('a'), char('b'), char('c'))('cab') // { ok: true, value: ['a', 'b', 'c'], index: 3 }\npermutation(optional(char('a')), char('b'))('ba') // { ok: true, value: ['a', 'b'], index: 2 }\npermutation(optional(char('a')), char('b'))('b') // { ok: true, value: [null, 'b'], index: 1 }\npermutation({ a: char('a'), b: char('b') })('ba') // { ok: true, value: { a: 'a', b: 'b' }, index: 2 }\n ",
-            "file": "src/combinators/permutation.ts"
+            "file": "src/combinators/permutation.ts",
+            "signature": "permutation<T extends readonly unknown[]>(...parsers: { [K in keyof T]: Parser<T[K]>; }): Parser<T>\npermutation<T extends Record<string, unknown>>(parsers: { [K in keyof T]: Parser<T[K]>; }): Parser<T>"
         },
         {
             "name": "postfix",
@@ -1252,7 +1364,8 @@
             "entry": "unitas/combinators",
             "description": "Apply zero or more postfix operators to an atom.",
             "example": "postfix(digits, map(char('!'), () => (n) => n * 2))('3!') // { ok: true, value: 6, index: 2 }\n ",
-            "file": "src/combinators/postfix.ts"
+            "file": "src/combinators/postfix.ts",
+            "signature": "postfix<T>(atom: Parser<T>, operator: Parser<(value: T) => T>): Parser<T>"
         },
         {
             "name": "prefix",
@@ -1260,7 +1373,8 @@
             "entry": "unitas/combinators",
             "description": "Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.",
             "example": "prefix(map(char('-'), () => (n) => -n), digits)('-3') // { ok: true, value: -3, index: 2 }\n ",
-            "file": "src/combinators/prefix.ts"
+            "file": "src/combinators/prefix.ts",
+            "signature": "prefix<T>(operator: Parser<(value: T) => T>, atom: Parser<T>): Parser<T>"
         },
         {
             "name": "pure",
@@ -1268,7 +1382,8 @@
             "entry": "unitas/combinators",
             "description": "Always succeed with a value without consuming input.",
             "example": "pure(42)('abc') // { ok: true, value: 42, index: 0 }\n ",
-            "file": "src/combinators/pure.ts"
+            "file": "src/combinators/pure.ts",
+            "signature": "pure<T>(value: T): Parser<T>"
         },
         {
             "name": "quoted",
@@ -1276,7 +1391,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by single or double quotes.",
             "example": "quoted(string('hello'))('\"hello\"') // { ok: true, value: 'hello', index: 7 }\n ",
-            "file": "src/combinators/quoted.ts"
+            "file": "src/combinators/quoted.ts",
+            "signature": "quoted<T>(content: Parser<T>): Parser<T>"
         },
         {
             "name": "recover",
@@ -1284,7 +1400,8 @@
             "entry": "unitas/combinators",
             "description": "Use a fallback (default) value when the parser fails.",
             "example": "recover(string('hello'), 'default')('world') // { ok: true, value: 'default', index: 0 }\n ",
-            "file": "src/combinators/recover.ts"
+            "file": "src/combinators/recover.ts",
+            "signature": "recover<T>(parser: Parser<T>, fallback: T): Parser<T>"
         },
         {
             "name": "refine",
@@ -1292,7 +1409,8 @@
             "entry": "unitas/combinators",
             "description": "Map a parsed value through a function, failing where it returns `undefined`. The keyword lookup: read a word, look it up, fail if it names nothing. The failure is reported at the starting offset, as with `validate`. Only `undefined` means no value; `null` is a legitimate result.",
             "example": "const numbers = { one: 1, two: 2 };\nrefine(regex(/\\w+/), (w) => numbers[w], 'number word')('two!') // { ok: true, value: 2, index: 3 }\nrefine(regex(/\\w+/), (w) => numbers[w], 'number word')('six') // { ok: false, index: 0, expected: ['number word'] }\nrefine(digits, (n) => (n > 0 ? n : undefined))('0') // { ok: false, index: 0, expected: ['valid value'] }\n ",
-            "file": "src/combinators/refine.ts"
+            "file": "src/combinators/refine.ts",
+            "signature": "refine<A, B>(parser: Parser<A>, transform: (value: A) => B | undefined, expected?: string): Parser<B>"
         },
         {
             "name": "right",
@@ -1300,7 +1418,8 @@
             "entry": "unitas/combinators",
             "description": "Keep only the right result from a sequence.",
             "example": "right(string('hello'), string('world'))('helloworld') // { ok: true, value: 'world', index: 10 }\n ",
-            "file": "src/combinators/right.ts"
+            "file": "src/combinators/right.ts",
+            "signature": "right<A, B>(parserA: Parser<A>, parserB: Parser<B>): Parser<B>"
         },
         {
             "name": "separatedBy",
@@ -1308,7 +1427,8 @@
             "entry": "unitas/combinators",
             "description": "Parse zero or more items separated by a separator. A trailing separator is not consumed: if the separator matches but the item after it does not, the list ends before the separator.",
             "example": "separatedBy(digits, char(','))('1,2,3') // { ok: true, value: [1, 2, 3], index: 5 }\n ",
-            "file": "src/combinators/separatedBy.ts"
+            "file": "src/combinators/separatedBy.ts",
+            "signature": "separatedBy<T>(parser: Parser<T>, separator: Parser): Parser<T[]>"
         },
         {
             "name": "separatedBy1",
@@ -1316,7 +1436,8 @@
             "entry": "unitas/combinators",
             "description": "Parse one or more items separated by a separator.",
             "example": "separatedBy1(digits, char(','))('1,2,3') // { ok: true, value: [1, 2, 3], index: 5 }\n ",
-            "file": "src/combinators/separatedBy1.ts"
+            "file": "src/combinators/separatedBy1.ts",
+            "signature": "separatedBy1<T>(parser: Parser<T>, separator: Parser): Parser<T[]>"
         },
         {
             "name": "separatedEndBy",
@@ -1324,7 +1445,8 @@
             "entry": "unitas/combinators",
             "description": "Parse zero or more items separated by a separator, allowing a trailing one.",
             "example": "separatedEndBy(digits, char(','))('1,2,3,') // { ok: true, value: [1, 2, 3], index: 6 }\nseparatedEndBy(digits, char(','))(',') // { ok: true, value: [], index: 0 }\n ",
-            "file": "src/combinators/separatedEndBy.ts"
+            "file": "src/combinators/separatedEndBy.ts",
+            "signature": "separatedEndBy<T>(parser: Parser<T>, separator: Parser): Parser<T[]>"
         },
         {
             "name": "separatedEndBy1",
@@ -1332,7 +1454,8 @@
             "entry": "unitas/combinators",
             "description": "Parse one or more items separated by a separator, allowing a trailing one.",
             "example": "separatedEndBy1(digits, char(','))('1,2,3,') // { ok: true, value: [1, 2, 3], index: 6 }\n ",
-            "file": "src/combinators/separatedEndBy1.ts"
+            "file": "src/combinators/separatedEndBy1.ts",
+            "signature": "separatedEndBy1<T>(parser: Parser<T>, separator: Parser): Parser<T[]>"
         },
         {
             "name": "separatedUntil",
@@ -1340,7 +1463,8 @@
             "entry": "unitas/combinators",
             "description": "Parse items separated by a separator, up to a terminator.",
             "example": "separatedUntil(digits, char(','), char(';'))('1,2,3;') // { ok: true, value: [1, 2, 3], index: 6 }\n ",
-            "file": "src/combinators/separatedUntil.ts"
+            "file": "src/combinators/separatedUntil.ts",
+            "signature": "separatedUntil<T>(parser: Parser<T>, separator: Parser, terminator: Parser): Parser<T[]>"
         },
         {
             "name": "sequence",
@@ -1348,7 +1472,8 @@
             "entry": "unitas/combinators",
             "description": "Parse a sequence of parsers and return all results as an array.",
             "example": "sequence(char('a'), char('b'), char('c'))('abc') // { ok: true, value: ['a', 'b', 'c'], index: 3 }\n ",
-            "file": "src/combinators/sequence.ts"
+            "file": "src/combinators/sequence.ts",
+            "signature": "sequence<T extends readonly unknown[]>(...parsers: { [K in keyof T]: Parser<T[K]>; }): Parser<T>"
         },
         {
             "name": "skip",
@@ -1356,7 +1481,8 @@
             "entry": "unitas/combinators",
             "description": "Skip a parser n times, ignoring its values.",
             "example": "skip(char('a'), 2)('aabc') // { ok: true, value: null, index: 2 }\n ",
-            "file": "src/combinators/skip.ts"
+            "file": "src/combinators/skip.ts",
+            "signature": "skip<T>(parser: Parser<T>, count: number): Parser<null>"
         },
         {
             "name": "skipMany",
@@ -1364,7 +1490,8 @@
             "entry": "unitas/combinators",
             "description": "Skip zero or more occurrences (never fails, returns null).",
             "example": "skipMany(char('a'))('aaabc') // { ok: true, value: null, index: 3 }\n ",
-            "file": "src/combinators/skipMany.ts"
+            "file": "src/combinators/skipMany.ts",
+            "signature": "skipMany<T>(parser: Parser<T>): Parser<null>"
         },
         {
             "name": "skipMany1",
@@ -1372,7 +1499,8 @@
             "entry": "unitas/combinators",
             "description": "Skip one or more occurrences (fails if no matches).",
             "example": "skipMany1(char('a'))('aaabc') // { ok: true, value: null, index: 3 }\n ",
-            "file": "src/combinators/skipMany1.ts"
+            "file": "src/combinators/skipMany1.ts",
+            "signature": "skipMany1<T>(parser: Parser<T>): Parser<null>"
         },
         {
             "name": "spanned",
@@ -1380,7 +1508,8 @@
             "entry": "unitas/combinators",
             "description": "Keep where a value came from. Pass `start` to `locate`, `format` or `ParseError` to point at it in the source later — for errors found after parsing, such as an undeclared name.",
             "example": "spanned(digits)('42') // { ok: true, value: { value: 42, start: 0, end: 2 }, index: 2 }\nspanned(digits)('x = 42', 4) // { ok: true, value: { value: 42, start: 4, end: 6 }, index: 6 }\n ",
-            "file": "src/combinators/spanned.ts"
+            "file": "src/combinators/spanned.ts",
+            "signature": "spanned<T>(parser: Parser<T>): Parser<Spanned<T>>"
         },
         {
             "name": "surrounded",
@@ -1388,7 +1517,8 @@
             "entry": "unitas/combinators",
             "description": "Parse content surrounded by delimiters.",
             "example": "surrounded(char('['), string('hi'), char(']'))('[hi]') // { ok: true, value: 'hi', index: 4 }\nsurrounded(char('a'), char('b'), char('c'))('abc') // { ok: true, value: 'b', index: 3 }\n ",
-            "file": "src/combinators/surrounded.ts"
+            "file": "src/combinators/surrounded.ts",
+            "signature": "surrounded<T>(first: Parser, content: Parser<T>, second?: Parser): Parser<T>"
         },
         {
             "name": "term",
@@ -1396,7 +1526,8 @@
             "entry": "unitas/combinators",
             "description": "A parser that must be followed by whitespace or the end of input. The whitespace is consumed and the parser value kept. Unlike `lexeme` and `token`, the whitespace is required, so `/todo` does not match inside `/todo/x`. Unlike `word`, it takes any parser and ends at whitespace, not at the next non-word character.",
             "example": "term(regex(/\\w+/))('todo call') // { ok: true, value: 'todo', index: 5 }\nterm(regex(/\\w+/))('todo') // { ok: true, value: 'todo', index: 4 }\nterm(regex(/\\w+/))('todo/x') // { ok: false, index: 4, expected: ['whitespace', 'end of input'] }\nterm(regex(/\\S+/))('>fri send') // { ok: true, value: '>fri', index: 5 }\n ",
-            "file": "src/combinators/term.ts"
+            "file": "src/combinators/term.ts",
+            "signature": "term<T>(parser: Parser<T>): Parser<T>"
         },
         {
             "name": "trace",
@@ -1404,7 +1535,8 @@
             "entry": "unitas/combinators",
             "description": "Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result. For finding out which branch of a grammar ran, and why it stopped where it did. Logs to `console.error` by default, so it never mixes into stdout.",
             "example": "const lines = [];\ntrace('num', digits, (line) => lines.push(line))('12') // { ok: true, value: 12, index: 2 }\nlines // ['num @0 \"12\" → ok 12 @2']\n ",
-            "file": "src/combinators/trace.ts"
+            "file": "src/combinators/trace.ts",
+            "signature": "trace<T>(name: string, parser: Parser<T>, log?: (line: string) => void): Parser<T>"
         },
         {
             "name": "unless",
@@ -1412,7 +1544,8 @@
             "entry": "unitas/combinators",
             "description": "Parse unless condition is true (inverse of guard).",
             "example": "unless(false, string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }\nunless(true, string('hello'))('hello') // { ok: true, value: null, index: 0 }\n ",
-            "file": "src/combinators/unless.ts"
+            "file": "src/combinators/unless.ts",
+            "signature": "unless<T>(condition: boolean, parser: Parser<T>): Parser<T | null>"
         },
         {
             "name": "until",
@@ -1420,7 +1553,8 @@
             "entry": "unitas/combinators",
             "description": "Parse zero or more until terminator matches, leaving the terminator unconsumed.",
             "example": "until(char('a'), char('b'))('aaab') // { ok: true, value: ['a', 'a', 'a'], index: 3 }\n ",
-            "file": "src/combinators/until.ts"
+            "file": "src/combinators/until.ts",
+            "signature": "until<T, U>(parser: Parser<T>, terminator: Parser<U>): Parser<T[]>"
         },
         {
             "name": "validate",
@@ -1428,7 +1562,8 @@
             "entry": "unitas/combinators",
             "description": "Validate parsed value with a predicate, such as a range check, and fail if it does not hold.",
             "example": "validate(digit, (n) => n > 5)('7') // { ok: true, value: 7, index: 1 }\nvalidate(digit, (n) => n > 5)('3') // { ok: false, index: 0, expected: ['valid value'] }\n ",
-            "file": "src/combinators/validate.ts"
+            "file": "src/combinators/validate.ts",
+            "signature": "validate<T>(parser: Parser<T>, predicate: (value: T) => boolean, expected?: string): Parser<T>"
         },
         {
             "name": "value",
@@ -1436,7 +1571,8 @@
             "entry": "unitas/combinators",
             "description": "Replace parsed value with a constant.",
             "example": "value(string('true'), true)('true') // { ok: true, value: true, index: 4 }\nvalue(string('null'), null)('null') // { ok: true, value: null, index: 4 }\n ",
-            "file": "src/combinators/value.ts"
+            "file": "src/combinators/value.ts",
+            "signature": "value<T, U>(parser: Parser<T>, constant: U): Parser<U>"
         },
         {
             "name": "when",
@@ -1444,7 +1580,8 @@
             "entry": "unitas/combinators",
             "description": "Branch on a boolean parser result.",
             "example": "when(flag(char('*')), pure('many'), pure('one'))('*rest') // { ok: true, value: 'many', index: 1 }\nwhen(flag(char('*')), pure('many'), pure('one'))('abc') // { ok: true, value: 'one', index: 0 }\n ",
-            "file": "src/combinators/when.ts"
+            "file": "src/combinators/when.ts",
+            "signature": "when<T>(condition: Parser<boolean>, thenParser: Parser<T>, elseParser: Parser<T>): Parser<T>"
         },
         {
             "name": "filter",
@@ -1452,7 +1589,8 @@
             "entry": "unitas/utils",
             "description": "Exclude values from array.",
             "example": "filter([1, 2, 3])([1, 2, 3, 4, 5]) // [4, 5]\nfilter([1, 2], true)([1, false, 3]) // [3]\n ",
-            "file": "src/utils/filter.ts"
+            "file": "src/utils/filter.ts",
+            "signature": "filter<T extends readonly (Parser<unknown> | unknown)[]>(values: T, strict?: boolean): <H extends readonly unknown[]>(haystack: H) => ExcludeValues<H, T>[]"
         },
         {
             "name": "flatten",
@@ -1460,7 +1598,8 @@
             "entry": "unitas/utils",
             "description": "Flatten nested arrays.",
             "example": "flatten()([1, [2, [3]]]) // [1, 2, [3]]\nflatten(2)([1, [2, [3]]]) // [1, 2, 3]\n ",
-            "file": "src/utils/flatten.ts"
+            "file": "src/utils/flatten.ts",
+            "signature": "flatten(depth?: number): <T extends ReadonlyArray<unknown>>(haystack: T) => FlattenArray<T>"
         },
         {
             "name": "join",
@@ -1468,7 +1607,8 @@
             "entry": "unitas/utils",
             "description": "Join array elements into a string.",
             "example": "join()([1, 2, 3]) // '123'\njoin('-')([1, 2, 3]) // '1-2-3'\n ",
-            "file": "src/utils/join.ts"
+            "file": "src/utils/join.ts",
+            "signature": "join(separator?: string): <T extends ReadonlyArray<unknown>>(haystack: T) => string"
         },
         {
             "name": "pick",
@@ -1476,7 +1616,8 @@
             "entry": "unitas/utils",
             "description": "Pick elements from an array by index.",
             "example": "pick(0, 2)(['a', 'b', 'c']) // ['a', 'c']\npick(2, 4)(['a', 'b', 'c', 'd', 'e']) // ['c', 'e']\n ",
-            "file": "src/utils/pick.ts"
+            "file": "src/utils/pick.ts",
+            "signature": "pick<Indices extends number[]>(...indices: Indices): <T extends ReadonlyArray<unknown>>(haystack: T) => { readonly [K in keyof Indices]: T[Indices[K] & keyof T]; }"
         },
         {
             "name": "pipe",
@@ -1484,7 +1625,8 @@
             "entry": "unitas/utils",
             "description": "Pipe parser functions together: apply several functions in a row, each to the result of the one before.",
             "example": "pipe(lexeme)(letters)('xyz   abc') // { ok: true, value: 'xyz', index: 6 }\n ",
-            "file": "src/utils/pipe.ts"
+            "file": "src/utils/pipe.ts",
+            "signature": "pipe<A, B>(fn1: Pipe<A, B>): Pipe<A, B>\npipe<A, B, C>(fn1: Pipe<A, B>, fn2: Pipe<B, C>): Pipe<A, C>\n// +8 more overloads"
         },
         {
             "name": "pop",
@@ -1492,7 +1634,8 @@
             "entry": "unitas/utils",
             "description": "Get the last element of an array.",
             "example": "pop()([1, 2, 3]) // 3\n ",
-            "file": "src/utils/pop.ts"
+            "file": "src/utils/pop.ts",
+            "signature": "pop(): <T extends ReadonlyArray<unknown>>(haystack: T) => LastElement<T>"
         },
         {
             "name": "shift",
@@ -1500,7 +1643,8 @@
             "entry": "unitas/utils",
             "description": "Get the first element of an array.",
             "example": "shift()([1, 2, 3]) // 1\n ",
-            "file": "src/utils/shift.ts"
+            "file": "src/utils/shift.ts",
+            "signature": "shift(): <T extends ReadonlyArray<unknown>>(haystack: T) => T[0]"
         },
         {
             "name": "spread",
@@ -1508,7 +1652,8 @@
             "entry": "unitas/utils",
             "description": "Collect spread arguments into an array.",
             "example": "spread()(1, 2, 3) // [1, 2, 3]\n ",
-            "file": "src/utils/spread.ts"
+            "file": "src/utils/spread.ts",
+            "signature": "spread(): <T>(...haystack: ReadonlyArray<T>) => ReadonlyArray<T>"
         }
     ],
     "sources": {

@@ -57,6 +57,23 @@ describe('mcp server', () => {
         );
     });
 
+    it('shows the type signature', () => {
+        expect(
+            call('describe', { name: 'separatedBy' }).content[0].text,
+        ).toContain(
+            'separatedBy<T>(parser: Parser<T>, separator: Parser): Parser<T[]>',
+        );
+    });
+
+    it('gives every export a signature without local paths', () => {
+        const signatures = catalog.exports.map(
+            ({ signature }: any) => signature,
+        );
+
+        expect(signatures.every(Boolean)).toBe(true);
+        expect(signatures.join('\n')).not.toContain('import(');
+    });
+
     it('only points at exports that exist', () => {
         const known = new Set(catalog.exports.map(({ name }: any) => name));
         const unknown = catalog.intents
