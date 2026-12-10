@@ -75,7 +75,8 @@ const intentsOf = (name) =>
 
 const index = catalog.exports.map((item) => ({
     item,
-    name: stems(item.name),
+    // `manyBetween` should match "between": split camelCase into words.
+    name: stems(item.name.replace(/([a-z])([A-Z0-9])/g, '$1 $2')),
     intents: stems(
         intentsOf(item.name)
             .map(({ group, intent }) => `${group} ${intent}`)
