@@ -152,7 +152,7 @@ describe('examples from source', () => {
         output += `    describe('${namespace}', () => {
 `;
         for (const tc of testCases) {
-            output += `        it('${tc.name}: ${tc.description}', () => {
+            output += `        it(${JSON.stringify(`${tc.name}: ${tc.description}`)}, () => {
 ${tc.assertionLines}
         });
 

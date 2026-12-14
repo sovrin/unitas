@@ -792,7 +792,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('eol: Parse end of line (\\n, \\r\\n, or EOF).', () => {
+        it('eol: Parse end of line (\\\\n, \\\\r\\\\n, or EOF).', () => {
             const result0 = eol('\nabc');
             expect(result0).toEqual({ ok: true, value: '\n', index: 1 });
         });
