@@ -1,0 +1,214 @@
+<!doctype html>
+<!-- Source of public/og.png. Render from site/ with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --window-size=1200,630 --screenshot=public/og.png scripts/og-card.html -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <style>
+            @font-face {
+                font-family: 'Outfit';
+                font-weight: 100 900;
+                src: url('../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2');
+            }
+            @font-face {
+                font-family: 'Geist';
+                font-weight: 100 900;
+                src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+            }
+            @font-face {
+                font-family: 'Geist Mono';
+                font-weight: 100 900;
+                src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+            }
+
+            :root {
+                --bg: #0c0c0e;
+                --surface: #17171a;
+                --text: #ececee;
+                --line: #2a2a2f;
+                --accent: #2dd4bf;
+                --error: #fda4af;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                margin: 0;
+                width: 1200px;
+                height: 630px;
+                overflow: hidden;
+            }
+
+            body {
+                position: relative;
+                padding: 64px 72px;
+                display: flex;
+                flex-direction: column;
+                color: var(--text);
+                font-family: 'Geist', sans-serif;
+                -webkit-font-smoothing: antialiased;
+                /* The home hero's teal field in the dark theme, held still. */
+                background:
+                    radial-gradient(
+                        55% 80% at 92% 10%,
+                        #0f766e8c,
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        70% 70% at 70% 110%,
+                        #115e59b3,
+                        transparent 70%
+                    ),
+                    radial-gradient(
+                        50% 60% at 0% 100%,
+                        #134e4a66,
+                        transparent 70%
+                    ),
+                    var(--bg);
+            }
+
+            /* Film grain, as on the site. */
+            body::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
+                pointer-events: none;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-family: 'Outfit', sans-serif;
+                font-size: 30px;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+            }
+
+            .brand svg {
+                width: 36px;
+                height: 36px;
+            }
+
+            h1 {
+                margin: 56px 0 0;
+                font-family: 'Outfit', sans-serif;
+                font-size: 66px;
+                font-weight: 600;
+                line-height: 1.05;
+                letter-spacing: -0.04em;
+            }
+
+            .pill {
+                display: inline-block;
+                padding: 0.05em 0.4em 0.1em;
+                border: 1px solid
+                    color-mix(in srgb, var(--accent) 35%, var(--line));
+                border-radius: 999px;
+                background: color-mix(
+                    in srgb,
+                    var(--accent) 9%,
+                    var(--surface)
+                );
+                color: var(--accent);
+                font-family: 'Geist Mono', monospace;
+                font-size: 0.72em;
+                font-weight: 500;
+                letter-spacing: -0.03em;
+                vertical-align: 0.08em;
+            }
+
+            .foot {
+                margin-top: auto;
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 40px;
+            }
+
+            .lede {
+                margin: 0;
+                max-width: 24ch;
+                text-wrap: balance;
+                font-size: 28px;
+                line-height: 1.35;
+                letter-spacing: -0.01em;
+            }
+
+            /* A parser built from the headline, and the error it gives. */
+            .code {
+                padding: 20px 26px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: color-mix(in srgb, var(--bg) 62%, transparent);
+                box-shadow:
+                    inset 0 1px 0 color-mix(in srgb, white 9%, transparent),
+                    0 1px 2px color-mix(in srgb, black 35%, transparent),
+                    0 12px 32px -12px color-mix(in srgb, black 45%, transparent),
+                    0 32px 72px -32px color-mix(in srgb, black 50%, transparent);
+                font-family: 'Geist Mono', monospace;
+                font-size: 21px;
+                line-height: 1.6;
+                margin: 0;
+            }
+
+            .code .kw,
+            .code .cm {
+                color: #a1a1aa;
+            }
+
+            .code .fn {
+                color: var(--accent);
+            }
+
+            .code .str {
+                color: #86efac;
+            }
+
+            .code .err {
+                color: var(--error);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="brand">
+            <svg viewBox="1.1 0.81 26 26" aria-hidden="true">
+                <g fill="none" stroke="#2dd4bf" stroke-linecap="round">
+                    <path
+                        stroke-width="3.4"
+                        d="M13.5 4.2A3.6 3.6 0 0 0 9.5 7.8V17a6.5 6.5 0 0 0 5.7 6.45"
+                    />
+                    <path stroke-width="3" d="M5.5 12h7.5" />
+                    <path
+                        stroke-width="3.4"
+                        stroke-opacity="0.55"
+                        d="M22.5 5V17a6.5 6.5 0 0 1-5.7 6.45"
+                    />
+                </g>
+            </svg>
+            unitas
+        </div>
+
+        <h1>
+            Compose <span class="pill">char(',')</span> and
+            <span class="pill">many(digit)</span><br />into typed grammars.
+        </h1>
+
+        <div class="foot">
+            <p class="lede">A parser combinator library for TypeScript.</p>
+            <pre
+                class="code"
+            ><span class="kw">const</span> list = <span class="fn">separatedBy</span>(digits, <span class="fn">char</span>(<span class="str">','</span>));
+<span class="fn">run</span>(list, <span class="str">'1,2,3'</span>); <span class="cm">// [1, 2, 3]</span>
+<span class="fn">run</span>(list, <span class="str">'1,2,x'</span>);
+<span class="err">// ParseError: 1:5 expected digit, found 'x'</span>
+<span class="cm">//   1 |</span> 1,2,x
+<span class="cm">//     |</span>     <span class="err">^</span></pre>
+        </div>
+    </body>
+</html>

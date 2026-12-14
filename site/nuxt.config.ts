@@ -9,6 +9,11 @@ const { version } = JSON.parse(
     ),
 ) as { version: string };
 
+const SITE_URL = 'https://unitas.sovrin.de';
+
+const DESCRIPTION =
+    'A parser combinator library for TypeScript. Build grammars from small typed parsers and get errors with a line and column.';
+
 const THEME_SCRIPT = `(() => {
     const system = matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
@@ -53,11 +58,21 @@ export default defineNuxtConfig({
             // Runs before the first paint, so a saved or system dark theme never flashes light.
             script: [{ innerHTML: THEME_SCRIPT, tagPriority: 'critical' }],
             meta: [
+                { name: 'description', content: DESCRIPTION },
+                { property: 'og:type', content: 'website' },
+                { property: 'og:site_name', content: 'unitas' },
+                { property: 'og:title', content: 'unitas' },
+                { property: 'og:description', content: DESCRIPTION },
+                // Made from scripts/og-card.html.
+                { property: 'og:image', content: `${SITE_URL}/og.png` },
+                { property: 'og:image:width', content: '1200' },
+                { property: 'og:image:height', content: '630' },
                 {
-                    name: 'description',
+                    property: 'og:image:alt',
                     content:
-                        'A parser combinator library for TypeScript. Build grammars from small typed parsers and get errors with a line and column.',
+                        "Compose char(',') and many(digit) into typed grammars. A parser combinator library for TypeScript.",
                 },
+                { name: 'twitter:card', content: 'summary_large_image' },
             ],
         },
     },
