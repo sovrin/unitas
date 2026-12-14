@@ -7,14 +7,14 @@ export type Example = {
 
 /** The hero's demo: small enough to read at a glance. */
 export const config: Example = {
-    title: 'Settings on one line',
-    code: `const pair = map(
-    sequence(lexeme(identifier), token('='), lexeme(slug)),
-    ([key, , value]) => [key, value],
-);
+    title: 'Commit message',
+    code: `const kind = oneOf(['feat', 'fix', 'docs', 'refactor']);
+const scope = optional(parenthesized(regex(/[\\w-]+/)));
+const breaking = flag(char('!'));
+const subject = right(token(':'), rest);
 
-map(separatedBy(pair, token(';')), Object.fromEntries)`,
-    input: 'mode = strict; level = 3; name = my-site',
+node('commit', { kind, scope, breaking, subject })`,
+    input: 'fix(combinators)!: unless fails when its condition is true',
 };
 
 export const calculator: Example = {
@@ -204,23 +204,13 @@ map(
         input: '[2026-12-11 09:14:02] ERROR connection refused: db:5432',
     },
     {
-        title: 'Commit message',
-        description:
-            'Type, scope, breaking-change mark and subject of a Conventional Commit.',
-        code: `const kind = regex(/[a-z]+/);
-const scope = optional(parenthesized(regex(/[\\w-]+/)));
-const breaking = flag(char('!'));
-const subject = right(token(':'), rest);
+        title: 'Markdown link',
+        description: 'Link text and target, split at the brackets.',
+        code: `const text = bracketed(takeWhile((c) => c !== ']'));
+const url = parenthesized(takeWhile((c) => c !== ')'));
 
-const commit = sequence(kind, scope, breaking, subject);
-
-map(commit, ([type, scope, breaking, subject]) => ({
-    type,
-    scope,
-    breaking,
-    subject,
-}))`,
-        input: 'feat(parser)!: pick the longest match in oneOf',
+node('link', { text, url })`,
+        input: '[API reference](doc/api/combinators.md)',
     },
     {
         title: 'Shell command',

@@ -14,28 +14,44 @@
 npm install unitas
 ```
 
+A parser for Conventional Commit messages:
+
 ```typescript
-import { grammar, run } from 'unitas';
-import { choice, inner, separatedBy } from 'unitas/combinators';
-import { char, regex } from 'unitas/terminals';
-import { letters } from 'unitas/primitives';
+import { run } from 'unitas';
+import { flag, node, optional, parenthesized, right } from 'unitas/combinators';
+import { char, oneOf, regex, token } from 'unitas/terminals';
+import { rest } from 'unitas/primitives';
 
-const csv = grammar({
-    row: (p) => separatedBy(p.value, char(',')),
-    value: (p) => choice(p.quoted, p.unquoted),
-    quoted: () => inner(char('"'), regex(/^[^"]*/), char('"')),
-    unquoted: () => letters,
-});
+const kind = oneOf(['feat', 'fix', 'docs', 'refactor']);
+const scope = optional(parenthesized(regex(/[\w-]+/)));
+const breaking = flag(char('!'));
+const subject = right(token(':'), rest);
 
-run(csv.row, 'a,b,c'); // ['a', 'b', 'c']
-run(csv.row, '"a,b",c'); // ['a,b', 'c']
+const commit = node('commit', { kind, scope, breaking, subject });
+
+run(commit, 'fix(combinators)!: unless fails when its condition is true');
+// {
+//     type: 'commit',
+//     kind: 'fix',
+//     scope: 'combinators',
+//     breaking: true,
+//     subject: 'unless fails when its condition is true',
+// }
+```
+
+The result type is inferred, no annotations needed: `kind` is `'feat' | 'fix' | 'docs' | 'refactor'`, `scope` is `string | null`, `breaking` is a `boolean`. Errors give the line, the column and what was expected there:
+
+```typescript
+run(commit, 'feat(site) theme toggle');
+// ParseError: 1:11 expected '!' or ':', found ' '
+//   1 | feat(site) theme toggle
+//     |           ^
 ```
 
 - No dependencies, ESM only, typed throughout.
 - Five entry points, so a bundler only pulls in what you import.
 - <$total> exports, grouped by what they do and [indexed below](#api-index).
 - `grammar` lets rules refer to each other, and to themselves, without forward declarations.
-- Errors give the line, the column and what was expected there.
 
 > **Note:** This library is in active development. The API may change before v1.0.0.
 
