@@ -37,6 +37,7 @@
         "dist",
         "mcp/catalog.json",
         "mcp/server.mjs",
+        "mcp/tools.mjs",
         "README.md"
     ],
     "type": "module",

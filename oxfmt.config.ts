@@ -16,5 +16,6 @@ export default defineConfig({
             'unknown',
         ],
     },
-    ignorePatterns: [],
+    // The docs site is its own package with its own lint and format setup.
+    ignorePatterns: ['site/**'],
 });

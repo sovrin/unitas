@@ -168,7 +168,7 @@
         },
         {
             "group": "Repeating",
-            "intent": "reduce the repetitions as I go",
+            "intent": "reduce the repetitions as I go: a sum, a count, a running total",
             "names": ["fold", "fold1", "foldRight", "foldRight1"]
         },
         {

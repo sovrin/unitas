@@ -1,0 +1,43 @@
+{
+    "name": "unitas-site",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "nuxt dev",
+        "dev:vici": "vici nuxt dev",
+        "build": "nuxt build",
+        "generate": "nuxt generate",
+        "preview": "nuxt preview",
+        "postinstall": "nuxt prepare",
+        "lint": "oxlint",
+        "format": "oxfmt",
+        "format:check": "oxfmt --check",
+        "embed": "node scripts/embed-catalog.mjs",
+        "types": "node scripts/example-types.mts",
+        "prebuild": "npm run types",
+        "pregenerate": "npm run types"
+    },
+    "dependencies": {
+        "@codemirror/autocomplete": "^6.20.4",
+        "@codemirror/lang-javascript": "^6.2.5",
+        "@codemirror/language": "^6.13.1",
+        "@codemirror/state": "^6.7.6",
+        "@codemirror/view": "^6.44.3",
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@fontsource-variable/outfit": "^5.3.1",
+        "@huggingface/transformers": "^4.3.2",
+        "@lezer/highlight": "^1.2.5",
+        "@lezer/javascript": "^1.5.8",
+        "codemirror": "^6.0.2",
+        "nuxt": "^4.7.1",
+        "unitas": "file:..",
+        "vue": "^3.5.47",
+        "vue-router": "^5.7.0"
+    },
+    "devDependencies": {
+        "oxfmt": "^0.82.0",
+        "oxlint": "^1.97.0",
+        "typescript": "^5.9.3"
+    }
+}
