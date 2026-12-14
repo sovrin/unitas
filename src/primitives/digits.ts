@@ -1,9 +1,10 @@
-import { many1 } from '../combinators/many1';
+import { map } from '../combinators/map';
 import { create } from '../core/parser';
-import { success } from '../core/success';
-import { digit } from './digit';
+import { regex } from '../terminals/regex';
 
-const parser = many1(digit);
+const parser = map(regex(/[0-9]+/, 'digit'), (match: string) =>
+    parseInt(match, 10),
+);
 
 /**
  * Parse one or more digits and return them as a number.
@@ -11,13 +12,4 @@ const parser = many1(digit);
  * @example
  * digits('123') // { ok: true, value: 123, index: 3 }
  */
-export const digits = create<number>((input, index = 0, ctx) => {
-    const result = parser(input, index, ctx);
-    if (!result.ok) {
-        return result;
-    }
-
-    const value = result.value.reduce((acc, d) => acc * 10 + d, 0);
-
-    return success(value, result.index);
-});
+export const digits = create<number>(parser);
