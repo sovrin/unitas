@@ -41,6 +41,10 @@ ESM-only TypeScript parser combinator library. Five entry points, built together
 | `unitas/combinators` | `src/combinators/`           | Higher-order parsers that compose other parsers (`map`, `choice`, `sequence`, `many`, …)        |
 | `unitas/utils`       | `src/utils/`                 | Array/function helpers used in map callbacks (`pick`, `join`, `pipe`, …)                        |
 
+### The docs site (`site/`)
+
+`site/` is the Nuxt documentation site, a separate package with its own `package.json`, lockfile, `node_modules`, lint and format config. It depends on the library through `"unitas": "file:.."`, so build the library (`npm run build`) before running it. Never add site dependencies or scripts to the root `package.json`, and keep library tooling (vitest, oxlint, oxfmt, tsconfig) out of `site/`.
+
 ### Core types (`src/core/`)
 
 ```typescript
