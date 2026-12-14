@@ -11,7 +11,9 @@ import { success } from '../core/success';
  * oneOf(['=', '=='])('==') // { ok: true, value: '==', index: 2 }
  * oneOf(['+=', '+'])('+=1') // { ok: true, value: '+=', index: 2 }
  */
-export const oneOf = <S extends string>(strings: readonly [S, ...S[]]) => {
+export const oneOf = <const S extends string>(
+    strings: readonly [S, ...S[]],
+) => {
     const described = strings.map((s) => `'${s}'`);
 
     // A shorter candidate tried first would shadow every longer one it prefixes.

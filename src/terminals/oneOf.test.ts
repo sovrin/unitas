@@ -1,6 +1,10 @@
-import { describe, it } from 'vitest';
+import { describe, expectTypeOf, it } from 'vitest';
+
+import type { Parser } from '../core/parser';
 
 import { assertFailure, assertSuccess } from '../../test/utils';
+import { label } from '../core/label';
+import { memoize } from '../core/memoize';
 import { oneOf } from './oneOf';
 
 describe('oneOf', () => {
@@ -72,5 +76,17 @@ describe('oneOf', () => {
         const result = parser('foo');
 
         assertFailure<'foobar'>(result);
+    });
+
+    // An inline array once widened to string inside a generic like lexeme.
+    it('should keep the literal union when passed inline to a generic', () => {
+        type Level = Parser<'INFO' | 'WARN' | 'ERROR'>;
+
+        expectTypeOf(
+            label(oneOf(['INFO', 'WARN', 'ERROR']), 'level'),
+        ).toEqualTypeOf<Level>();
+        expectTypeOf(
+            memoize(oneOf(['INFO', 'WARN', 'ERROR'])),
+        ).toEqualTypeOf<Level>();
     });
 });
