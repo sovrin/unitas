@@ -12,20 +12,20 @@ describe('unless', () => {
         const parser = unless(false, createTestParser('A'));
         const result = parser('AAA');
 
-        assertSuccess<'A' | null>(result, 'A', 1);
+        assertSuccess<'A'>(result, 'A', 1);
     });
 
-    it('should return null and consume no input when condition is true', () => {
+    it('should fail without consuming input when condition is true', () => {
         const parser = unless(true, createTestParser('A'));
         const result = parser('AAA');
 
-        assertSuccess<'A' | null>(result, null, 0);
+        assertFailure<'A'>(result, 0);
     });
 
     it('should fail when condition is false but parser fails', () => {
         const parser = unless(false, createTestParser('A'));
         const result = parser('BBB');
 
-        assertFailure<'A' | null>(result);
+        assertFailure<'A'>(result);
     });
 });
