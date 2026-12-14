@@ -12,7 +12,8 @@ type ExcludeValues<
     : never;
 
 /**
- * Exclude values from array.
+ * Remove the given values from an array. With `strict`, also remove falsy
+ * values.
  *
  * @example
  * filter([1, 2, 3])([1, 2, 3, 4, 5]) // [4, 5]

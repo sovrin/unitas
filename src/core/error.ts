@@ -2,8 +2,8 @@ import { format } from './format';
 import { locate } from './locate';
 
 /**
- * Error thrown by {@link run} when a parse fails, carrying the offset, the
- * 1-based line/column and the set of expectations at that offset.
+ * The error `run` throws, with the offset, 1-based line and column, and what
+ * was expected.
  *
  * @example
  * new ParseError('a=1,b=x', 6, ['digit']).line // 1

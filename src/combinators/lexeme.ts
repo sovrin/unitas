@@ -6,7 +6,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Parser that consumes trailing whitespace.
+ * Run a parser and skip the whitespace after it.
  *
  * @example
  * lexeme(string('hello'))('hello   world') // { ok: true, value: 'hello', index: 8 }

@@ -3,15 +3,10 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse a word from a list, or an unambiguous start of one, and return the
- * word as spelled in the list: with `todo`, `til` and `done` listed, `do` is
- * `done`, while `t` could be either and fails. Common in command-style input.
- *
- * Reads the run of ASCII letters at the offset. An exact match wins, even when
- * it also starts a longer word. Otherwise the run must be at least `minLength`
- * long and start exactly one word. A failure names the words the run could
- * have been, or the whole list. It does not check what follows the run; wrap
- * it in {@link term} for that.
+ * Parse a word from a list, or an unambiguous start of one, and return the full
+ * word. An exact match wins; `minLength` sets the shortest start allowed and
+ * `ignoreCase` ignores case. It does not check what follows the word: wrap it
+ * in `term` for that.
  *
  * @example
  * abbreviation(['todo', 'til', 'done'])('do it') // { ok: true, value: 'done', index: 2 }

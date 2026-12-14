@@ -5,8 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Fuse multiple string parsers into a single one.
- * The fused parser concatenates all string results.
+ * Parse string parsers in sequence and join their results into one string.
  *
  * @example
  * fuse(char('a'), char('b'), char('c'))('abc') // { ok: true, value: 'abc', index: 3 }

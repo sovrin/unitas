@@ -3,7 +3,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse first character that exists in string (like charOf but for a string).
+ * Parse any one character from a string of characters, like `charOf` with a
+ * string.
  *
  * @example
  * stringOf('abc')('abcdef') // { ok: true, value: 'a', index: 1 }

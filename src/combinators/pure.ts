@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Always succeed with a value without consuming input.
+ * Succeed with `value` without consuming input.
  *
  * @example
  * pure(42)('abc') // { ok: true, value: 42, index: 0 }

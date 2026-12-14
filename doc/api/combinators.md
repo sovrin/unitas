@@ -18,7 +18,7 @@ import { map, choice, sequence } from 'unitas/combinators';
 
 ### `bind`
 
-Chain parsers where the second parser depends on the first result.
+Parse, then run a parser that depends on the result, such as a length-prefixed field.
 
 ```typescript
 bind(digits, (n) => take(n))('3abc'); // { ok: true, value: 'abc', index: 4 }
@@ -26,7 +26,7 @@ bind(digits, (n) => take(n))('3abc'); // { ok: true, value: 'abc', index: 4 }
 
 ### `braced`
 
-Parse content surrounded by braces.
+Parse content between `{` and `}`.
 
 ```typescript
 braced(string('hi'))('{hi}'); // { ok: true, value: 'hi', index: 4 }
@@ -34,7 +34,7 @@ braced(string('hi'))('{hi}'); // { ok: true, value: 'hi', index: 4 }
 
 ### `bracketed`
 
-Parse content surrounded by brackets.
+Parse content between `[` and `]`.
 
 ```typescript
 bracketed(string('hi'))('[hi]'); // { ok: true, value: 'hi', index: 4 }
@@ -42,7 +42,7 @@ bracketed(string('hi'))('[hi]'); // { ok: true, value: 'hi', index: 4 }
 
 ### `chainLeft`
 
-Chain left-associative operations: `1-2-3` is evaluated as `(1-2)-3`. Zero or more terms: succeeds with `null` when there is no term at all.
+Parse zero or more terms joined by left-associative operators, so `1-2-3` is `(1-2)-3`. Succeeds with `null` when there is no term.
 
 ```typescript
 chainLeft(digits, operation)('1+2+3'); // { ok: true, value: 6, index: 5 }
@@ -51,7 +51,7 @@ chainLeft(digits, operation)(''); // { ok: true, value: null, index: 0 }
 
 ### `chainLeft1`
 
-Chain left-associative operations (fails on empty input).
+Parse one or more terms joined by left-associative operators, so `1-2-3` is `(1-2)-3`.
 
 ```typescript
 chainLeft1(digits, operation)('1+2+3'); // { ok: true, value: 6, index: 5 }
@@ -60,7 +60,7 @@ chainLeft1(digits, operation)('8/2*3'); // { ok: true, value: 12, index: 5 }
 
 ### `chainRight`
 
-Chain right-associative operations: `2^3^2` is evaluated as `2^(3^2)`. Zero or more terms: succeeds with `null` when there is no term at all.
+Parse zero or more terms joined by right-associative operators, so `2^3^2` is `2^(3^2)`. Succeeds with `null` when there is no term.
 
 ```typescript
 chainRight(digits, operation)('1+2+3'); // { ok: true, value: 6, index: 5 }
@@ -69,7 +69,7 @@ chainRight(digits, operation)(''); // { ok: true, value: null, index: 0 }
 
 ### `chainRight1`
 
-Chain right-associative operations (fails on empty input).
+Parse one or more terms joined by right-associative operators, so `2^3^2` is `2^(3^2)`.
 
 ```typescript
 chainRight1(digits, operation)('1+2+3'); // { ok: true, value: 6, index: 5 }
@@ -77,7 +77,7 @@ chainRight1(digits, operation)('1+2+3'); // { ok: true, value: 6, index: 5 }
 
 ### `choice`
 
-Try each parser in order, return first success. If all alternatives fail, the failure lists what each one expected at the starting offset. Failures further into the input are already recorded in the parse context.
+Try each parser in order and return the first success. If all fail, the error lists what each one expected.
 
 ```typescript
 choice(string('hello'), string('world'))('hello'); // { ok: true, value: 'hello', index: 5 }
@@ -85,7 +85,7 @@ choice(string('hello'), string('world'))('hello'); // { ok: true, value: 'hello'
 
 ### `concat`
 
-Join string array parser result into a single string.
+Join a parser's list of strings into one string, with an optional separator.
 
 ```typescript
 concat(many(letter))('abc123'); // { ok: true, value: 'abc', index: 3 }
@@ -94,7 +94,7 @@ concat(many(letter), '-')('abc123'); // { ok: true, value: 'a-b-c', index: 3 }
 
 ### `consume`
 
-Consume input but discard the result (return null), to ignore a parsed value.
+Parse and ignore the parsed value, returning `null`.
 
 ```typescript
 consume(string('hello'))('hello world'); // { ok: true, value: null, index: 5 }
@@ -102,7 +102,7 @@ consume(string('hello'))('hello world'); // { ok: true, value: null, index: 5 }
 
 ### `endBy`
 
-Zero or more items separated and ending with terminator.
+Parse zero or more items, each followed by a terminator.
 
 ```typescript
 endBy(string('item'), char(';'))('item;item;item;'); // { ok: true, value: ['item', 'item', 'item'], index: 15 }
@@ -110,7 +110,7 @@ endBy(string('item'), char(';'))('item;item;item;'); // { ok: true, value: ['ite
 
 ### `endBy1`
 
-One or more items separated and ending with terminator.
+Parse one or more items, each followed by a terminator.
 
 ```typescript
 endBy1(string('item'), char(';'))('item;item;item;'); // { ok: true, value: ['item', 'item', 'item'], index: 15 }
@@ -118,7 +118,7 @@ endBy1(string('item'), char(';'))('item;item;item;'); // { ok: true, value: ['it
 
 ### `exactly`
 
-Parse exactly n occurrences.
+Parse exactly `n` occurrences of a parser.
 
 ```typescript
 exactly(char('a'), 3)('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -126,7 +126,7 @@ exactly(char('a'), 3)('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
 
 ### `first`
 
-Extract the first element from a parser result array.
+Keep the first element of a parser's array result.
 
 ```typescript
 first(sequence(char('a'), digit))('a1bc'); // { ok: true, value: 'a', index: 2 }
@@ -134,7 +134,7 @@ first(sequence(char('a'), digit))('a1bc'); // { ok: true, value: 'a', index: 2 }
 
 ### `flag`
 
-Return true if parser succeeds, false otherwise. Always succeeds without consuming input on failure.
+Try a parser and return whether it matched, as `true` or `false`. Never fails, and consumes nothing when it does not match.
 
 ```typescript
 flag(string('*'))('*abc'); // { ok: true, value: true, index: 1 }
@@ -143,7 +143,7 @@ flag(string('*'))('abc'); // { ok: true, value: false, index: 0 }
 
 ### `fold`
 
-Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.
+Fold zero or more occurrences into one value as they are parsed, such as a sum.
 
 ```typescript
 fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -151,7 +151,7 @@ fold(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
 
 ### `fold1`
 
-Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.
+Fold one or more occurrences into one value as they are parsed, such as a sum.
 
 ```typescript
 fold1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -159,7 +159,7 @@ fold1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
 
 ### `foldRight`
 
-Fold zero or more occurrences from the right into a single value.
+Fold zero or more occurrences into one value, starting from the last one.
 
 ```typescript
 foldRight(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -167,7 +167,7 @@ foldRight(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index:
 
 ### `foldRight1`
 
-Fold one or more occurrences from the right into a single value.
+Fold one or more occurrences into one value, starting from the last one.
 
 ```typescript
 foldRight1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index: 3 }
@@ -175,7 +175,7 @@ foldRight1(digit, 0, (acc, d) => acc + d)('123'); // { ok: true, value: 6, index
 
 ### `fuse`
 
-Fuse multiple string parsers into a single one. The fused parser concatenates all string results.
+Parse string parsers in sequence and join their results into one string.
 
 ```typescript
 fuse(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: 'abc', index: 3 }
@@ -184,7 +184,7 @@ fuse(string('hello'), char(' '), string('world'))('hello world'); // { ok: true,
 
 ### `guard`
 
-Conditionally apply parser based on a condition.
+Run a parser only when `condition` is true; otherwise fail without consuming input.
 
 ```typescript
 guard(true, string('hello'))('hello'); // { ok: true, value: 'hello', index: 5 }
@@ -193,7 +193,7 @@ guard(false, string('hello'))('hello'); // { ok: false, index: 0, expected: [] }
 
 ### `inner`
 
-Parse three parsers in sequence and keep only the middle result.
+Parse three parsers in sequence and keep the middle result.
 
 ```typescript
 inner(char('('), string('hi'), char(')'))('(hi)'); // { ok: true, value: 'hi', index: 4 }
@@ -201,7 +201,7 @@ inner(char('('), string('hi'), char(')'))('(hi)'); // { ok: true, value: 'hi', i
 
 ### `interleaved`
 
-Parse items separated by separators, keeping both in the result.
+Parse one or more items with separators between them, keeping both in the result.
 
 ```typescript
 interleaved(digits, char('+'))('1+2'); // { ok: true, value: [1, '+', 2], index: 3 }
@@ -209,7 +209,7 @@ interleaved(digits, char('+'))('1+2'); // { ok: true, value: [1, '+', 2], index:
 
 ### `last`
 
-Extract the last element from a parser result array.
+Keep the last element of a parser's array result.
 
 ```typescript
 last(sequence(char('a'), char('b')))('ab'); // { ok: true, value: 'b', index: 2 }
@@ -217,7 +217,7 @@ last(sequence(char('a'), char('b')))('ab'); // { ok: true, value: 'b', index: 2 
 
 ### `left`
 
-Keep only the left result from a sequence.
+Parse two parsers in sequence and keep the left result.
 
 ```typescript
 left(string('hello'), string('world'))('helloworld'); // { ok: true, value: 'hello', index: 10 }
@@ -225,7 +225,7 @@ left(string('hello'), string('world'))('helloworld'); // { ok: true, value: 'hel
 
 ### `lexeme`
 
-Parser that consumes trailing whitespace.
+Run a parser and skip the whitespace after it.
 
 ```typescript
 lexeme(string('hello'))('hello   world'); // { ok: true, value: 'hello', index: 8 }
@@ -233,7 +233,7 @@ lexeme(string('hello'))('hello   world'); // { ok: true, value: 'hello', index: 
 
 ### `many`
 
-Zero or more occurrences (never fails). The failure that ends the repetition is still recorded in the parse context, so if parsing fails later, the error message can list what would have continued the repetition.
+Parse zero or more occurrences of a parser. Never fails.
 
 ```typescript
 many(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -241,7 +241,7 @@ many(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
 
 ### `many1`
 
-One or more occurrences: at least one must match.
+Parse one or more occurrences of a parser.
 
 ```typescript
 many1(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -249,7 +249,7 @@ many1(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
 
 ### `manyAtLeast`
 
-Parse at least n occurrences.
+Parse at least `n` occurrences of a parser.
 
 ```typescript
 manyAtLeast(char('a'), 2)('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -257,7 +257,7 @@ manyAtLeast(char('a'), 2)('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 
 
 ### `manyAtMost`
 
-Parse at most n occurrences (never fails).
+Parse at most `n` occurrences of a parser. Never fails.
 
 ```typescript
 manyAtMost(char('a'), 2)('aaa'); // { ok: true, value: ['a', 'a'], index: 2 }
@@ -265,7 +265,7 @@ manyAtMost(char('a'), 2)('aaa'); // { ok: true, value: ['a', 'a'], index: 2 }
 
 ### `manyBetween`
 
-Parse between min and max occurrences.
+Parse between `min` and `max` occurrences of a parser.
 
 ```typescript
 manyBetween(char('a'), 1, 2)('aaa'); // { ok: true, value: ['a', 'a'], index: 2 }
@@ -273,7 +273,7 @@ manyBetween(char('a'), 1, 2)('aaa'); // { ok: true, value: ['a', 'a'], index: 2 
 
 ### `manyTill`
 
-Parse zero or more until terminator matches.
+Parse zero or more occurrences until `terminator` matches, and consume it too.
 
 ```typescript
 manyTill(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], index: 4 }
@@ -281,7 +281,7 @@ manyTill(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], i
 
 ### `map`
 
-Transform a parsed value through one or more functions.
+Transform a parsed value with one or more functions.
 
 ```typescript
 map(digits, (n) => n * 2)('21'); // { ok: true, value: 42, index: 2 }
@@ -289,7 +289,7 @@ map(digits, (n) => n * 2)('21'); // { ok: true, value: 42, index: 2 }
 
 ### `node`
 
-Create a node from parser fields.
+Parse named fields in sequence into an object with a `type` tag, such as an AST node.
 
 ```typescript
 node('binop', { left: digits, op: char('+'), right: digits })('1+2'); // { ok: true, value: { type: 'binop', left: 1, op: '+', right: 2 }, index: 3 }
@@ -298,7 +298,7 @@ node('number', { value: digits })('123'); // { ok: true, value: { type: 'number'
 
 ### `not`
 
-Succeed if parser fails (without consuming input). The inner parser runs against an isolated context: its failure is the expected outcome here, so reporting it would produce a misleading expectation in the final message.
+Succeed with `null` when a parser does not match, consuming nothing. Use it to rule something out, such as a keyword where a name is expected.
 
 ```typescript
 not(string('hello'))('world'); // { ok: true, value: null, index: 0 }
@@ -306,7 +306,7 @@ not(string('hello'))('world'); // { ok: true, value: null, index: 0 }
 
 ### `nth`
 
-Extract the nth element from a parser result array.
+Keep the element at `index` of a parser's array result.
 
 ```typescript
 nth(sequence(char('a'), char('b'), char('c')), 1)('abc'); // { ok: true, value: 'b', index: 3 }
@@ -314,7 +314,7 @@ nth(sequence(char('a'), char('b'), char('c')), 1)('abc'); // { ok: true, value: 
 
 ### `operators`
 
-Build an expression parser from a precedence table, tightest-binding level first. Each level wraps the one before it: `prefix`/`postfix` with `prefix`/`postfix`, `left`/`right` with `chainLeft1`/`chainRight1`. For parentheses, make `term` a `choice` that refers back to the whole expression through `grammar` or `lazy`.
+Build an expression parser from a precedence table, tightest-binding level first. Each level is `prefix`, `postfix`, `left` or `right`. For parentheses, make `term` a `choice` that refers back to the whole expression through `grammar` or `lazy`.
 
 ```typescript
 const neg = map(char('-'), () => (n) => -n);
@@ -325,7 +325,7 @@ operators(digits, [{ prefix: neg }, { left: mul }, { left: add }])('-1+2*3'); //
 
 ### `optional`
 
-Make parser optional (return null on failure, without consuming input).
+Try a parser and return `null`, consuming nothing, when it does not match.
 
 ```typescript
 optional(string('hello'))('hello'); // { ok: true, value: 'hello', index: 5 }
@@ -334,7 +334,7 @@ optional(string('hello'))('world'); // { ok: true, value: null, index: 0 }
 
 ### `optionalConsume`
 
-Consume input if the parser matches, discarding the result.
+Parse and ignore the value if it matches. Never fails.
 
 ```typescript
 optionalConsume(string('hi'))('hi there'); // { ok: true, index: 2 }
@@ -342,7 +342,7 @@ optionalConsume(string('hi'))('hi there'); // { ok: true, index: 2 }
 
 ### `optionalPermutation`
 
-Parse the given parsers in any order, each at most once, and never fail. Members that did not match are `null`. Pass the parsers as arguments for a tuple, or as one object for a result typed by key. The same as `permutation` with every member wrapped in `optional`: parsing stops at the first point where none of the remaining members consumes anything, a zero-width match does not use up a turn, and when two members could match the same text, the one listed first wins.
+Parse the given parsers in any order, each at most once, and never fail. Members that did not match are `null`. Pass the parsers as arguments for a tuple, or as one object for a result keyed by name.
 
 ```typescript
 optionalPermutation(char('a'), char('b'), char('c'))('cab'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
@@ -354,7 +354,7 @@ optionalPermutation({ a: char('a'), b: char('b') })('ba'); // { ok: true, value:
 
 ### `optionalSeparatedBy`
 
-Parse items separated by a separator, allowing empty slots. A missing item before or between separators becomes `null`; an empty slot after the last separator is dropped.
+Parse items separated by a separator, allowing empty slots. A missing item becomes `null`; an empty slot after the last separator is dropped.
 
 ```typescript
 optionalSeparatedBy(digits, char(','))('1,2'); // { ok: true, value: [1, 2], index: 3 }
@@ -363,7 +363,7 @@ optionalSeparatedBy(digits, char(','))('1,,2'); // { ok: true, value: [1, null, 
 
 ### `outer`
 
-Extract outer values from a sequence of 3 parsers (skip middle).
+Parse three parsers in sequence and keep the first and last results.
 
 ```typescript
 outer(char('('), string('hi'), char(')'))('(hi)'); // { ok: true, value: ['(', ')'], index: 4 }
@@ -371,7 +371,7 @@ outer(char('('), string('hi'), char(')'))('(hi)'); // { ok: true, value: ['(', '
 
 ### `padded`
 
-Parse content surrounded by optional whitespace.
+Parse content with optional whitespace on both sides.
 
 ```typescript
 padded(string('hi'))('  hi  '); // { ok: true, value: 'hi', index: 6 }
@@ -379,7 +379,7 @@ padded(string('hi'))('  hi  '); // { ok: true, value: 'hi', index: 6 }
 
 ### `parenthesized`
 
-Parse content surrounded by parentheses.
+Parse content between `(` and `)`.
 
 ```typescript
 parenthesized(string('hi'))('(hi)'); // { ok: true, value: 'hi', index: 4 }
@@ -387,7 +387,7 @@ parenthesized(string('hi'))('(hi)'); // { ok: true, value: 'hi', index: 4 }
 
 ### `peek`
 
-Look ahead without consuming input.
+Look ahead: run a parser and return its value without consuming input.
 
 ```typescript
 peek(string('hello'))('hello world'); // { ok: true, value: 'hello', index: 0 }
@@ -395,7 +395,7 @@ peek(string('hello'))('hello world'); // { ok: true, value: 'hello', index: 0 }
 
 ### `permutation`
 
-Parse every parser exactly once, in any order — for attributes, flags or properties whose order the format leaves open. Pass the parsers as arguments for a tuple in the listed order, or as one object for a result typed by key. At each step the first listed member that consumes input takes its turn, so when two could match the same text, the earlier one wins. A member that matches without consuming anything does not use up its turn: once nothing else can be consumed, every member still left must match nothing, which is how an `optional` member ends up `null`. Fails if any member left cannot. When every member may be left out, use `optionalPermutation`.
+Parse every parser exactly once, in any order, such as attributes or flags. Pass the parsers as arguments for a tuple, or as one object for a result keyed by name. If two could match the same text, the first listed wins; for members that may be missing, use `optionalPermutation`.
 
 ```typescript
 permutation(char('a'), char('b'), char('c'))('cab'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
@@ -406,7 +406,7 @@ permutation({ a: char('a'), b: char('b') })('ba'); // { ok: true, value: { a: 'a
 
 ### `postfix`
 
-Apply zero or more postfix operators to an atom.
+Apply zero or more postfix operators to an atom, such as `n!`.
 
 ```typescript
 postfix(
@@ -417,7 +417,7 @@ postfix(
 
 ### `prefix`
 
-Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.
+Apply zero or more prefix operators to an atom, such as a leading minus.
 
 ```typescript
 prefix(
@@ -428,7 +428,7 @@ prefix(
 
 ### `pure`
 
-Always succeed with a value without consuming input.
+Succeed with `value` without consuming input.
 
 ```typescript
 pure(42)('abc'); // { ok: true, value: 42, index: 0 }
@@ -436,7 +436,7 @@ pure(42)('abc'); // { ok: true, value: 42, index: 0 }
 
 ### `quoted`
 
-Parse content surrounded by single or double quotes.
+Parse content between matching single or double quotes.
 
 ```typescript
 quoted(string('hello'))('"hello"'); // { ok: true, value: 'hello', index: 7 }
@@ -444,7 +444,7 @@ quoted(string('hello'))('"hello"'); // { ok: true, value: 'hello', index: 7 }
 
 ### `recover`
 
-Use a fallback (default) value when the parser fails.
+Use a default value when the parser fails, consuming nothing.
 
 ```typescript
 recover(string('hello'), 'default')('world'); // { ok: true, value: 'default', index: 0 }
@@ -452,7 +452,7 @@ recover(string('hello'), 'default')('world'); // { ok: true, value: 'default', i
 
 ### `refine`
 
-Map a parsed value through a function, failing where it returns `undefined`. The keyword lookup: read a word, look it up, fail if it names nothing. The failure is reported at the starting offset, as with `validate`. Only `undefined` means no value; `null` is a legitimate result.
+Map a parsed value through a function, failing where it returns `undefined`. Use it to look up a keyword and fail if it names nothing. Only `undefined` counts as missing; `null` is a value.
 
 ```typescript
 const numbers = { one: 1, two: 2 };
@@ -463,7 +463,7 @@ refine(digits, (n) => (n > 0 ? n : undefined))('0'); // { ok: false, index: 0, e
 
 ### `right`
 
-Keep only the right result from a sequence.
+Parse two parsers in sequence and keep the right result.
 
 ```typescript
 right(string('hello'), string('world'))('helloworld'); // { ok: true, value: 'world', index: 10 }
@@ -471,7 +471,7 @@ right(string('hello'), string('world'))('helloworld'); // { ok: true, value: 'wo
 
 ### `separatedBy`
 
-Parse zero or more items separated by a separator. A trailing separator is not consumed: if the separator matches but the item after it does not, the list ends before the separator.
+Parse zero or more items separated by a separator, such as a comma-separated list. A trailing separator is left unconsumed.
 
 ```typescript
 separatedBy(digits, char(','))('1,2,3'); // { ok: true, value: [1, 2, 3], index: 5 }
@@ -479,7 +479,7 @@ separatedBy(digits, char(','))('1,2,3'); // { ok: true, value: [1, 2, 3], index:
 
 ### `separatedBy1`
 
-Parse one or more items separated by a separator.
+Parse one or more items separated by a separator, such as a comma-separated list.
 
 ```typescript
 separatedBy1(digits, char(','))('1,2,3'); // { ok: true, value: [1, 2, 3], index: 5 }
@@ -504,7 +504,7 @@ separatedEndBy1(digits, char(','))('1,2,3,'); // { ok: true, value: [1, 2, 3], i
 
 ### `separatedUntil`
 
-Parse items separated by a separator, up to a terminator.
+Parse zero or more items separated by a separator, then a terminator.
 
 ```typescript
 separatedUntil(digits, char(','), char(';'))('1,2,3;'); // { ok: true, value: [1, 2, 3], index: 6 }
@@ -512,7 +512,7 @@ separatedUntil(digits, char(','), char(';'))('1,2,3;'); // { ok: true, value: [1
 
 ### `sequence`
 
-Parse a sequence of parsers and return all results as an array.
+Run parsers in order and return all their results as an array.
 
 ```typescript
 sequence(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: ['a', 'b', 'c'], index: 3 }
@@ -520,7 +520,7 @@ sequence(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: ['a', 'b
 
 ### `skip`
 
-Skip a parser n times, ignoring its values.
+Skip exactly `count` occurrences of a parser, ignoring their values, and return `null`.
 
 ```typescript
 skip(char('a'), 2)('aabc'); // { ok: true, value: null, index: 2 }
@@ -528,7 +528,7 @@ skip(char('a'), 2)('aabc'); // { ok: true, value: null, index: 2 }
 
 ### `skipMany`
 
-Skip zero or more occurrences (never fails, returns null).
+Skip zero or more occurrences of a parser and return `null`. Never fails.
 
 ```typescript
 skipMany(char('a'))('aaabc'); // { ok: true, value: null, index: 3 }
@@ -536,7 +536,7 @@ skipMany(char('a'))('aaabc'); // { ok: true, value: null, index: 3 }
 
 ### `skipMany1`
 
-Skip one or more occurrences (fails if no matches).
+Skip one or more occurrences of a parser and return `null`.
 
 ```typescript
 skipMany1(char('a'))('aaabc'); // { ok: true, value: null, index: 3 }
@@ -544,7 +544,7 @@ skipMany1(char('a'))('aaabc'); // { ok: true, value: null, index: 3 }
 
 ### `spanned`
 
-Keep where a value came from. Pass `start` to `locate`, `format` or `ParseError` to point at it in the source later — for errors found after parsing, such as an undeclared name.
+Keep where a parsed value came from, as `start` and `end` offsets. Pass `start` to `locate`, `format` or `ParseError` to point at it later, such as an undeclared name found after parsing.
 
 ```typescript
 spanned(digits)('42'); // { ok: true, value: { value: 42, start: 0, end: 2 }, index: 2 }
@@ -553,7 +553,7 @@ spanned(digits)('x = 42', 4); // { ok: true, value: { value: 42, start: 4, end: 
 
 ### `surrounded`
 
-Parse content surrounded by delimiters.
+Parse content between two delimiters, or between two of the same delimiter.
 
 ```typescript
 surrounded(char('['), string('hi'), char(']'))('[hi]'); // { ok: true, value: 'hi', index: 4 }
@@ -562,7 +562,7 @@ surrounded(char('a'), char('b'), char('c'))('abc'); // { ok: true, value: 'b', i
 
 ### `term`
 
-A parser that must be followed by whitespace or the end of input. The whitespace is consumed and the parser value kept. Unlike `lexeme` and `token`, the whitespace is required, so `/todo` does not match inside `/todo/x`. Unlike `word`, it takes any parser and ends at whitespace, not at the next non-word character.
+Run a parser that must end at whitespace or the end of input, then skip the whitespace. Unlike `lexeme` and `token`, the whitespace is required, so `/todo` does not match inside `/todo/x`. Unlike `word`, it takes any parser.
 
 ```typescript
 term(regex(/\w+/))('todo call'); // { ok: true, value: 'todo', index: 5 }
@@ -573,7 +573,7 @@ term(regex(/\S+/))('>fri send'); // { ok: true, value: '>fri', index: 5 }
 
 ### `trace`
 
-Log every attempt of a parser — where it started, what input it saw and how it ended — without changing its result. For finding out which branch of a grammar ran, and why it stopped where it did. Logs to `console.error` by default, so it never mixes into stdout.
+Log every attempt of a parser without changing its result. Use it to see which branch ran and where it stopped. Logs to `console.error` unless you pass `log`.
 
 ```typescript
 const lines = [];
@@ -583,7 +583,7 @@ lines; // ['num @0 "12" → ok 12 @2']
 
 ### `unless`
 
-Parse unless condition is true (inverse of guard).
+Run a parser only when `condition` is false; otherwise succeed with `null`.
 
 ```typescript
 unless(false, string('hello'))('hello'); // { ok: true, value: 'hello', index: 5 }
@@ -592,7 +592,7 @@ unless(true, string('hello'))('hello'); // { ok: true, value: null, index: 0 }
 
 ### `until`
 
-Parse zero or more until terminator matches, leaving the terminator unconsumed.
+Parse zero or more occurrences until `terminator` matches, but do not consume it.
 
 ```typescript
 until(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
@@ -600,7 +600,7 @@ until(char('a'), char('b'))('aaab'); // { ok: true, value: ['a', 'a', 'a'], inde
 
 ### `validate`
 
-Validate parsed value with a predicate, such as a range check, and fail if it does not hold.
+Check a parsed value with a predicate, such as a range, and fail when it does not hold. The failure is at the start of the value, consuming nothing.
 
 ```typescript
 validate(digit, (n) => n > 5)('7'); // { ok: true, value: 7, index: 1 }
@@ -609,7 +609,7 @@ validate(digit, (n) => n > 5)('3'); // { ok: false, index: 0, expected: ['valid 
 
 ### `value`
 
-Replace parsed value with a constant.
+Replace a parsed value with a constant.
 
 ```typescript
 value(string('true'), true)('true'); // { ok: true, value: true, index: 4 }
@@ -618,7 +618,7 @@ value(string('null'), null)('null'); // { ok: true, value: null, index: 4 }
 
 ### `when`
 
-Branch on a boolean parser result.
+Run `thenParser` or `elseParser`, depending on a boolean parser's result.
 
 ```typescript
 when(flag(char('*')), pure('many'), pure('one'))('*rest'); // { ok: true, value: 'many', index: 1 }

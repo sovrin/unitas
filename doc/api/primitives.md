@@ -18,7 +18,7 @@ import { digit, letters, whitespace } from 'unitas/primitives';
 
 ### `alphaNum`
 
-Parse a single alphanumeric character.
+Parse a single ASCII letter or digit.
 
 ```typescript
 alphaNum('a1'); // { ok: true, value: 'a', index: 1 }
@@ -27,7 +27,7 @@ alphaNum('1a'); // { ok: true, value: '1', index: 1 }
 
 ### `alphaNums`
 
-Parse one or more alphanumeric characters as a string.
+Parse one or more ASCII letters or digits as a string.
 
 ```typescript
 alphaNums('placeholder'); // { ok: true, value: 'placeholder', index: 11 }
@@ -43,7 +43,7 @@ anyChar('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `bool`
 
-Parse a boolean literal: `true` or `false`.
+Parse `true` or `false` and return it as a boolean.
 
 ```typescript
 bool('true'); // { ok: true, value: true, index: 4 }
@@ -53,7 +53,7 @@ bool('trueABC'); // { ok: true, value: true, index: 4 }
 
 ### `crlf`
 
-Parse CRLF line ending.
+Parse a CRLF line ending, `\r\n`.
 
 ```typescript
 crlf('\r\nabc'); // { ok: true, value: '\r\n', index: 2 }
@@ -61,7 +61,7 @@ crlf('\r\nabc'); // { ok: true, value: '\r\n', index: 2 }
 
 ### `digit`
 
-Parse a single digit and return as number.
+Parse a single digit and return it as a number.
 
 ```typescript
 digit('5abc'); // { ok: true, value: 5, index: 1 }
@@ -69,7 +69,7 @@ digit('5abc'); // { ok: true, value: 5, index: 1 }
 
 ### `digits`
 
-Parse one or more digits and return as a number.
+Parse one or more digits and return them as a number.
 
 ```typescript
 digits('123'); // { ok: true, value: 123, index: 3 }
@@ -77,7 +77,7 @@ digits('123'); // { ok: true, value: 123, index: 3 }
 
 ### `eof`
 
-Match the end of input: succeeds only when nothing is left.
+Parse the end of input: succeed with `null` only when nothing is left.
 
 ```typescript
 eof(''); // { ok: true, value: null, index: 0 }
@@ -85,7 +85,7 @@ eof(''); // { ok: true, value: null, index: 0 }
 
 ### `eol`
 
-Parse end of line (\\n, \\r\\n, or EOF).
+Parse a line ending: `\n`, `\r\n` or the end of input.
 
 ```typescript
 eol('\nabc'); // { ok: true, value: '\n', index: 1 }
@@ -93,7 +93,7 @@ eol('\nabc'); // { ok: true, value: '\n', index: 1 }
 
 ### `float`
 
-Parse a floating point number.
+Parse a signed number with a decimal point, such as `-2.5`. A whole number like `12` fails: use `number` to accept either.
 
 ```typescript
 float('1.23'); // { ok: true, value: 1.23, index: 4 }
@@ -112,7 +112,7 @@ hexDigit('fF9'); // { ok: true, value: 'f', index: 1 }
 
 ### `hexDigits`
 
-Parse one or more hex digits as a string.
+Parse one or more hexadecimal digits as a string.
 
 ```typescript
 hexDigits('deadbeef'); // { ok: true, value: 'deadbeef', index: 8 }
@@ -120,7 +120,7 @@ hexDigits('deadbeef'); // { ok: true, value: 'deadbeef', index: 8 }
 
 ### `identifier`
 
-Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.
+Parse an identifier: an ASCII letter or underscore, then letters, digits or underscores. Use it for a variable or function name; for names with hyphens, use `slug`.
 
 ```typescript
 identifier('variable_name'); // { ok: true, value: 'variable_name', index: 13 }
@@ -129,7 +129,7 @@ identifier('1st'); // { ok: false, index: 0, expected: ['identifier'] }
 
 ### `integer`
 
-Parse a signed integer.
+Parse a signed whole number, such as `-7`.
 
 ```typescript
 integer('42'); // { ok: true, value: 42, index: 2 }
@@ -140,7 +140,7 @@ integer('x'); // { ok: false, index: 0, expected: ['integer'] }
 
 ### `letter`
 
-Parse a single letter.
+Parse a single ASCII letter.
 
 ```typescript
 letter('abc'); // { ok: true, value: 'a', index: 1 }
@@ -148,7 +148,7 @@ letter('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `letters`
 
-Parse one or more letters as a string.
+Parse one or more ASCII letters as a string.
 
 ```typescript
 letters('placeholder'); // { ok: true, value: 'placeholder', index: 11 }
@@ -156,7 +156,7 @@ letters('placeholder'); // { ok: true, value: 'placeholder', index: 11 }
 
 ### `line`
 
-Parse until end of line.
+Parse the rest of the current line, without its line break. Never fails: an empty line gives `''`.
 
 ```typescript
 line('hello\nworld'); // { ok: true, value: 'hello', index: 5 }
@@ -164,7 +164,7 @@ line('hello\nworld'); // { ok: true, value: 'hello', index: 5 }
 
 ### `lowercase`
 
-Parse a single lowercase letter.
+Parse a single lowercase ASCII letter.
 
 ```typescript
 lowercase('abc'); // { ok: true, value: 'a', index: 1 }
@@ -172,7 +172,7 @@ lowercase('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `lowercases`
 
-Parse one or more lowercase letters as a string.
+Parse one or more lowercase ASCII letters as a string.
 
 ```typescript
 lowercases('placeholder'); // { ok: true, value: 'placeholder', index: 11 }
@@ -180,7 +180,7 @@ lowercases('placeholder'); // { ok: true, value: 'placeholder', index: 11 }
 
 ### `nl`
 
-Parse a newline character.
+Parse a single newline character, `\n`.
 
 ```typescript
 nl('\ntext'); // { ok: true, value: '\n', index: 1 }
@@ -188,7 +188,7 @@ nl('\ntext'); // { ok: true, value: '\n', index: 1 }
 
 ### `number`
 
-Parse an integer or float.
+Parse a signed whole or decimal number, such as `42` or `-2.5`.
 
 ```typescript
 number('42'); // { ok: true, value: 42, index: 2 }
@@ -215,7 +215,7 @@ octDigits('755rest'); // { ok: true, value: '755', index: 3 }
 
 ### `position`
 
-Get the current offset into the input, without consuming anything. Counts forward from the start of the input, so it can be paired with `locate` to attach line/column information to a parsed node.
+Get the current offset, without consuming input. Pair it with `locate` to give a parsed node its line and column.
 
 ```typescript
 position('abc'); // { ok: true, value: 0, index: 0 }
@@ -224,7 +224,7 @@ right(string('ab'), position)('abc'); // { ok: true, value: 2, index: 2 }
 
 ### `rest`
 
-Consume and return everything left in the input.
+Parse everything left in the input. Never fails: at the end it gives `''`.
 
 ```typescript
 rest('abc'); // { ok: true, value: 'abc', index: 3 }
@@ -232,7 +232,7 @@ rest('abc'); // { ok: true, value: 'abc', index: 3 }
 
 ### `slug`
 
-Parse a slug: letters, digits and underscores joined by single hyphens, such as `my-post-42`, `größe` or `foo_bar`. A hyphen never starts, ends or doubles up, so `-5` is left for `number` and `foo-` stops before the hyphen. Unlike `identifier`, a slug may contain hyphens and start with a digit.
+Parse a slug such as `my-post-42`: letters, digits and underscores joined by hyphens. A hyphen never starts, ends or doubles up, so `-5` is left for `number`. Unlike `identifier`, a slug may contain hyphens and start with a digit.
 
 ```typescript
 slug('my-post-42'); // { ok: true, value: 'my-post-42', index: 10 }
@@ -258,7 +258,7 @@ spaces('   abc'); // { ok: true, value: '   ', index: 3 }
 
 ### `tab`
 
-Parse tab character.
+Parse a single tab character.
 
 ```typescript
 tab('\ttext'); // { ok: true, value: '\t', index: 1 }
@@ -266,7 +266,7 @@ tab('\ttext'); // { ok: true, value: '\t', index: 1 }
 
 ### `uppercase`
 
-Parses a single uppercase letter.
+Parse a single uppercase ASCII letter.
 
 ```typescript
 uppercase('ABC'); // { ok: true, value: 'A', index: 1 }
@@ -274,7 +274,7 @@ uppercase('ABC'); // { ok: true, value: 'A', index: 1 }
 
 ### `uppercases`
 
-Parse one or more uppercase letters as a string.
+Parse one or more uppercase ASCII letters as a string.
 
 ```typescript
 uppercases('ABCdef'); // { ok: true, value: 'ABC', index: 3 }
@@ -282,7 +282,7 @@ uppercases('ABCdef'); // { ok: true, value: 'ABC', index: 3 }
 
 ### `whitespace`
 
-Parses a single whitespace character.
+Parse a single whitespace character.
 
 ```typescript
 whitespace(' abc'); // { ok: true, value: ' ', index: 1 }
@@ -290,7 +290,7 @@ whitespace(' abc'); // { ok: true, value: ' ', index: 1 }
 
 ### `whitespaces`
 
-Parse one or more whitespaces as a string.
+Parse one or more whitespace characters as a string.
 
 ```typescript
 whitespaces(' \t\nabc'); // { ok: true, value: ' \t\n', index: 3 }

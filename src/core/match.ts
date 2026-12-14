@@ -1,7 +1,7 @@
 import { type Result } from './result';
 
 /**
- * Pattern matching on a Result to handle success and failure cases.
+ * Handle a result with one function for success and one for failure.
  *
  * @example
  * match(success('hello', 5), { success: (v) => v, failure: () => 'failed' }) // 'hello'

@@ -5,7 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse items separated by separators, keeping both in the result.
+ * Parse one or more items with separators between them, keeping both in the
+ * result.
  *
  * @example
  * interleaved(digits, char('+'))('1+2') // { ok: true, value: [1, '+', 2], index: 3 }

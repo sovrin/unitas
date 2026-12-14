@@ -3,11 +3,9 @@ import type { Parser } from '../core/parser';
 import { create } from '../core/parser';
 
 /**
- * Log every attempt of a parser — where it started, what input it saw and how
- * it ended — without changing its result. For finding out which branch of a
- * grammar ran, and why it stopped where it did.
- *
- * Logs to `console.error` by default, so it never mixes into stdout.
+ * Log every attempt of a parser without changing its result. Use it to see
+ * which branch ran and where it stopped. Logs to `console.error` unless you
+ * pass `log`.
  *
  * @example
  * const lines = [];

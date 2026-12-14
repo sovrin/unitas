@@ -13,7 +13,7 @@ export type First<T extends readonly unknown[]> = T extends readonly [
       : never;
 
 /**
- * Extract the first element from a parser result array.
+ * Keep the first element of a parser's array result.
  *
  * @example
  * first(sequence(char('a'), digit))('a1bc') // { ok: true, value: 'a', index: 2 }

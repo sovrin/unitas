@@ -26,7 +26,7 @@ export type Nth<T extends readonly unknown[], N extends number> =
             : T[N];
 
 /**
- * Extract the nth element from a parser result array.
+ * Keep the element at `index` of a parser's array result.
  *
  * @example
  * nth(sequence(char('a'), char('b'), char('c')), 1)('abc') // { ok: true, value: 'b', index: 3 }

@@ -35,9 +35,9 @@ const capture = <T>(
 };
 
 /**
- * Parse with a regular expression and return its capture groups instead of
- * the whole match, such as a date split into year, month and day. Matching is
- * the same as {@link regex}.
+ * Parse with a regular expression and return its capture groups, such as a
+ * date's parts. Groups that did not take part are `null`. Matching works like
+ * `regex`.
  *
  * @example
  * groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02') // { ok: true, value: ['2026', '10', '02'], index: 10 }
@@ -50,8 +50,8 @@ export const groups = (pattern: RegExp, expected?: string) =>
     );
 
 /**
- * Parse with a regular expression and return its named capture groups. A
- * pattern without named groups gives `{}`.
+ * Parse with a regular expression and return its named capture groups as an
+ * object. A pattern without named groups gives `{}`.
  *
  * @example
  * namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d') // { ok: true, value: { count: '3', unit: 'd' }, index: 2 }

@@ -5,7 +5,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Parse three parsers in sequence and keep only the middle result.
+ * Parse three parsers in sequence and keep the middle result.
  *
  * @example
  * inner(char('('), string('hi'), char(')'))('(hi)') // { ok: true, value: 'hi', index: 4 }

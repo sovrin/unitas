@@ -6,7 +6,7 @@ import { letter } from './letter';
 const parser = many1(letter);
 
 /**
- * Parse one or more letters as a string.
+ * Parse one or more ASCII letters as a string.
  *
  * @example
  * letters('placeholder') // { ok: true, value: 'placeholder', index: 11 }

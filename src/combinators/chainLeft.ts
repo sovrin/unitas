@@ -5,9 +5,8 @@ import { chainLeft1 } from './chainLeft1';
 import { optional } from './optional';
 
 /**
- * Chain left-associative operations: `1-2-3` is evaluated as `(1-2)-3`.
- *
- * Zero or more terms: succeeds with `null` when there is no term at all.
+ * Parse zero or more terms joined by left-associative operators, so `1-2-3` is
+ * `(1-2)-3`. Succeeds with `null` when there is no term.
  *
  * @example
  * chainLeft(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }

@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Look ahead without consuming input.
+ * Look ahead: run a parser and return its value without consuming input.
  *
  * @example
  * peek(string('hello'))('hello world') // { ok: true, value: 'hello', index: 0 }

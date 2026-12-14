@@ -6,7 +6,7 @@ import { integer } from './integer';
 const parser = choice(float, integer);
 
 /**
- * Parse an integer or float.
+ * Parse a signed whole or decimal number, such as `42` or `-2.5`.
  *
  * @example
  * number('42') // { ok: true, value: 42, index: 2 }

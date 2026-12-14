@@ -14,7 +14,7 @@ const parser = satisfy<AlphaNum>(
 );
 
 /**
- * Parse a single alphanumeric character.
+ * Parse a single ASCII letter or digit.
  *
  * @example
  * alphaNum('a1') // { ok: true, value: 'a', index: 1 }

@@ -2,7 +2,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Takes characters while the predicate returns true.
+ * Parse characters while a predicate holds. Never fails, and may match nothing.
  *
  * @example
  * takeWhile((c) => c !== 'x')('abcx') // { ok: true, value: 'abc', index: 3 }

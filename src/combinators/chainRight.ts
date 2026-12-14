@@ -5,9 +5,8 @@ import { chainRight1 } from './chainRight1';
 import { optional } from './optional';
 
 /**
- * Chain right-associative operations: `2^3^2` is evaluated as `2^(3^2)`.
- *
- * Zero or more terms: succeeds with `null` when there is no term at all.
+ * Parse zero or more terms joined by right-associative operators, so `2^3^2` is
+ * `2^(3^2)`. Succeeds with `null` when there is no term.
  *
  * @example
  * chainRight(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }

@@ -18,7 +18,7 @@ import { run, parse, grammar } from 'unitas';
 
 ### `context`
 
-Creates a fresh context. `run` and `parse` make one per call.
+Create a fresh parse context. Both `run` and `parse` make one per call.
 
 ```typescript
 context(); // { furthest: -1, expected: [] }
@@ -26,7 +26,7 @@ context(); // { furthest: -1, expected: [] }
 
 ### `create`
 
-Creates a parser from a parser function. A parser receives the full `input` and the `index` to start reading at, and returns the index where it stopped. The third argument is the parse context — pass it on to any parser you call, so expectations recorded inside your parser reach the final error message.
+Create a parser from a function of `input`, `index` and `ctx`. Return `success` or `failure` from it, and pass `ctx` to every parser you call so their expectations reach the error message.
 
 ```typescript
 create((input, index = 0) => success('parsed', index + 6))('hello world'); // { ok: true, value: 'parsed', index: 6 }
@@ -34,7 +34,7 @@ create((input, index = 0) => success('parsed', index + 6))('hello world'); // { 
 
 ### `failure`
 
-Creates a failed result at an offset and notes it in the parse context. Expectations are phrased as nouns ('digit', "'{'"). Pass the context through from the parser so the message can name this position even if the branch is later backtracked over.
+Create a failed result at an offset and record it in the parse context. Phrase expectations as nouns, such as `digit` or `'{'`.
 
 ```typescript
 failure(undefined, 3, 'digit'); // { ok: false, index: 3, expected: ['digit'] }
@@ -42,7 +42,7 @@ failure(undefined, 3, 'digit'); // { ok: false, index: 3, expected: ['digit'] }
 
 ### `format`
 
-Renders a parse failure as a source excerpt with a caret under the offset.
+Render a parse failure as a source excerpt with a caret under the offset.
 
 ```typescript
 format('a=1,b=x', 6, ['digit']); // "1:7 expected digit, found 'x'\n  1 | a=1,b=x\n    |       ^"
@@ -50,7 +50,7 @@ format('a=1,b=x', 6, ['digit']); // "1:7 expected digit, found 'x'\n  1 | a=1,b=
 
 ### `grammar`
 
-Creates a recursive grammar where rules can reference each other. Each rule receives an object holding all rules of the grammar and looks them up only when it runs, so rules may refer to one another by name without forward declarations. Left-recursive rules are reported by name rather than overflowing the stack.
+Create a set of parsers whose rules can refer to each other by name. Each rule receives all the rules, so none needs a forward declaration. A left-recursive rule is reported by name instead of overflowing the stack.
 
 ```typescript
 type Math = {
@@ -78,7 +78,7 @@ run(g.expr, '(1+2)'); // 3
 
 ### `label`
 
-Replaces the expectations of a parser with a single description. Only applies when the parser failed without consuming input: once it has consumed input, its own error further along is more useful than the label. The labelled parser runs against a separate context, so the expectations of the parsers inside it do not leak into the message.
+Replace a parser's expectations with one description, such as `number`. It applies only when the parser fails without consuming input: past that point, the inner error is more precise.
 
 ```typescript
 label(char('x'), 'letter x')(''); // { ok: false, index: 0, expected: ['letter x'] }
@@ -86,7 +86,7 @@ label(char('x'), 'letter x')(''); // { ok: false, index: 0, expected: ['letter x
 
 ### `lazy`
 
-Defers parser creation, useful for recursive grammars.
+Defer creating a parser until it first runs, so it can refer to itself. For rules that refer to each other, use `grammar`.
 
 ```typescript
 lazy(() => char('a'))('abc'); // { ok: true, value: 'a', index: 1 }
@@ -94,7 +94,7 @@ lazy(() => char('a'))('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `locate`
 
-Converts a character offset into a 1-based line and column.
+Convert an offset into a 1-based line and column.
 
 ```typescript
 locate('a=1\nb=x', 5); // { index: 5, line: 2, column: 2 }
@@ -102,7 +102,7 @@ locate('a=1\nb=x', 5); // { index: 5, line: 2, column: 2 }
 
 ### `match`
 
-Pattern matching on a Result to handle success and failure cases.
+Handle a result with one function for success and one for failure.
 
 ```typescript
 match(success('hello', 5), { success: (v) => v, failure: () => 'failed' }); // 'hello'
@@ -110,7 +110,7 @@ match(success('hello', 5), { success: (v) => v, failure: () => 'failed' }); // '
 
 ### `memoize`
 
-Memoizes a parser so each offset is parsed at most once (packrat caching). The cache is keyed by offset and cleared whenever the parser is called with a different input string. Each entry also stores what the parse expected, so a cache hit contributes the same expectations to the error message as a fresh parse would.
+Cache a parser's result per offset, so each offset is parsed at most once. This is packrat parsing; the cache is cleared when the input changes.
 
 ```typescript
 const memoDigits = memoize(digits);
@@ -119,7 +119,7 @@ memoDigits('123'); // { ok: true, value: 123, index: 3 }
 
 ### `parse`
 
-Runs a parser over the whole input without throwing. The non-throwing counterpart of `run`: on failure it reports the offset, line, column, expectations and a formatted message.
+Run a parser over the whole input and return a result instead of throwing. On failure the result has the offset, line, column, expectations and a formatted message.
 
 ```typescript
 parse(digits, '12x').ok; // false
@@ -127,7 +127,7 @@ parse(digits, '12x').ok; // false
 
 ### `ParseError`
 
-Error thrown by `run` when a parse fails, carrying the offset, the 1-based line/column and the set of expectations at that offset.
+The error `run` throws, with the offset, 1-based line and column, and what was expected.
 
 ```typescript
 new ParseError('a=1,b=x', 6, ['digit']).line; // 1
@@ -135,7 +135,7 @@ new ParseError('a=1,b=x', 6, ['digit']).line; // 1
 
 ### `record`
 
-Notes what was expected at an offset, keeping only the furthest one seen. Replaces `expected` rather than mutating it, so a parser may pass the same array every time without it being altered underneath.
+Record what was expected at an offset, keeping only the furthest offset seen. It replaces `expected` instead of changing it, so a parser can pass the same array every time.
 
 ```typescript
 const ctx = context();
@@ -145,7 +145,7 @@ ctx; // { furthest: 3, expected: ['digit'] }
 
 ### `reject`
 
-Creates a failed result from an expectation list that is already allocated, avoiding a fresh array on every failure.
+Create a failed result from an expectation list you already have. Unlike `failure`, it allocates no new array, which matters in parsers that fail often.
 
 ```typescript
 const expected = ['digit'];
@@ -154,7 +154,7 @@ reject(undefined, 3, expected); // { ok: false, index: 3, expected: ['digit'] }
 
 ### `run`
 
-Runs a parser over the whole input and returns the value. Throws a `ParseError` — with line, column and the expectations at that point — if the parse fails or leaves input unconsumed.
+Run a parser over the whole input and return its value. Throws a `ParseError` with line, column and expectations if parsing fails or leaves input unconsumed.
 
 ```typescript
 run(string('hello'), 'hello'); // 'hello'
@@ -162,7 +162,7 @@ run(string('hello'), 'hello'); // 'hello'
 
 ### `success`
 
-Creates a successful result with a value and the offset reached in the input.
+Create a successful result with a value and the offset reached.
 
 ```typescript
 success('hello', 5); // { ok: true, value: 'hello', index: 5 }
@@ -170,7 +170,7 @@ success('hello', 5); // { ok: true, value: 'hello', index: 5 }
 
 ### `union`
 
-Adds the entries of `b` to `a`, returning `a` itself when it already covers them. Callers rely on that identity to skip allocating.
+Merge two expectation lists, returning the first if it covers the second.
 
 ```typescript
 union(['digit'], ['digit']); // ['digit']

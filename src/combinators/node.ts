@@ -12,7 +12,8 @@ type Node<T extends string, U extends Record<string, unknown>> = {
 } & U;
 
 /**
- * Create a node from parser fields.
+ * Parse named fields in sequence into an object with a `type` tag, such as an
+ * AST node.
  *
  * @example
  * node('binop', { left: digits, op: char('+'), right: digits })('1+2') // { ok: true, value: { type: 'binop', left: 1, op: '+', right: 2 }, index: 3 }

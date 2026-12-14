@@ -5,7 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse exactly n occurrences.
+ * Parse exactly `n` occurrences of a parser.
  *
  * @example
  * exactly(char('a'), 3)('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }

@@ -5,7 +5,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Extract outer values from a sequence of 3 parsers (skip middle).
+ * Parse three parsers in sequence and keep the first and last results.
  *
  * @example
  * outer(char('('), string('hi'), char(')'))('(hi)') // { ok: true, value: ['(', ')'], index: 4 }

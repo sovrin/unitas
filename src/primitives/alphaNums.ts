@@ -6,7 +6,7 @@ import { alphaNum } from './alphaNum';
 const parser = many1(alphaNum);
 
 /**
- * Parse one or more alphanumeric characters as a string.
+ * Parse one or more ASCII letters or digits as a string.
  *
  * @example
  * alphaNums('placeholder') // { ok: true, value: 'placeholder', index: 11 }

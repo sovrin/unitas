@@ -5,10 +5,10 @@ import { regex } from '../terminals/regex';
 const parser = regex(/[\p{L}\p{M}\p{N}_]+(?:-[\p{L}\p{M}\p{N}_]+)*/u, 'slug');
 
 /**
- * Parse a slug: letters, digits and underscores joined by single hyphens, such
- * as `my-post-42`, `größe` or `foo_bar`. A hyphen never starts, ends or
- * doubles up, so `-5` is left for `number` and `foo-` stops before the hyphen.
- * Unlike `identifier`, a slug may contain hyphens and start with a digit.
+ * Parse a slug such as `my-post-42`: letters, digits and underscores joined by
+ * hyphens. A hyphen never starts, ends or doubles up, so `-5` is left for
+ * `number`. Unlike `identifier`, a slug may contain hyphens and start with a
+ * digit.
  *
  * @example
  * slug('my-post-42') // { ok: true, value: 'my-post-42', index: 10 }

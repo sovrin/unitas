@@ -3,7 +3,7 @@ import type { Parser } from '../core/parser';
 import { map } from './map';
 
 /**
- * Join string array parser result into a single string.
+ * Join a parser's list of strings into one string, with an optional separator.
  *
  * @example
  * concat(many(letter))('abc123') // { ok: true, value: 'abc', index: 3 }

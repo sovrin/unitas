@@ -13,7 +13,7 @@ export type Last<T extends readonly unknown[]> = T extends readonly [
       : never;
 
 /**
- * Extract the last element from a parser result array.
+ * Keep the last element of a parser's array result.
  *
  * @example
  * last(sequence(char('a'), char('b')))('ab') // { ok: true, value: 'b', index: 2 }

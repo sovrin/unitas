@@ -5,7 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Chain left-associative operations (fails on empty input).
+ * Parse one or more terms joined by left-associative operators, so `1-2-3` is
+ * `(1-2)-3`.
  *
  * @example
  * chainLeft1(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }

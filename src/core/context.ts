@@ -12,7 +12,7 @@ const NONE: readonly string[] = [];
 export type Context = { furthest: number; expected: readonly string[] };
 
 /**
- * Creates a fresh context. {@link run} and {@link parse} make one per call.
+ * Create a fresh parse context. Both `run` and `parse` make one per call.
  *
  * @example
  * context() // { furthest: -1, expected: [] }
@@ -20,8 +20,7 @@ export type Context = { furthest: number; expected: readonly string[] };
 export const context = (): Context => ({ furthest: -1, expected: NONE });
 
 /**
- * Adds the entries of `b` to `a`, returning `a` itself when it already covers
- * them. Callers rely on that identity to skip allocating.
+ * Merge two expectation lists, returning the first if it covers the second.
  *
  * @example
  * union(['digit'], ['digit']) // ['digit']
@@ -44,10 +43,9 @@ export const union = (
 };
 
 /**
- * Notes what was expected at an offset, keeping only the furthest one seen.
- *
- * Replaces `expected` rather than mutating it, so a parser may pass the same
- * array every time without it being altered underneath.
+ * Record what was expected at an offset, keeping only the furthest offset seen.
+ * It replaces `expected` instead of changing it, so a parser can pass the same
+ * array every time.
  *
  * @example
  * const ctx = context();

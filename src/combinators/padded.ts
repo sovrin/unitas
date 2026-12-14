@@ -7,7 +7,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Parse content surrounded by optional whitespace.
+ * Parse content with optional whitespace on both sides.
  *
  * @example
  * padded(string('hi'))('  hi  ') // { ok: true, value: 'hi', index: 6 }

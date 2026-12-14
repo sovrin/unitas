@@ -2,10 +2,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Get the current offset into the input, without consuming anything.
- *
- * Counts forward from the start of the input, so it can be paired with
- * {@link locate} to attach line/column information to a parsed node.
+ * Get the current offset, without consuming input. Pair it with `locate` to
+ * give a parsed node its line and column.
  *
  * @example
  * position('abc') // { ok: true, value: 0, index: 0 }

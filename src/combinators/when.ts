@@ -3,7 +3,7 @@ import type { Parser } from '../core/parser';
 import { create } from '../core/parser';
 
 /**
- * Branch on a boolean parser result.
+ * Run `thenParser` or `elseParser`, depending on a boolean parser's result.
  *
  * @example
  * when(flag(char('*')), pure('many'), pure('one'))('*rest') // { ok: true, value: 'many', index: 1 }

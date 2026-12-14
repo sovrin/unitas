@@ -4,7 +4,8 @@ import { failure } from '../core/failure';
 import { create } from '../core/parser';
 
 /**
- * Conditionally apply parser based on a condition.
+ * Run a parser only when `condition` is true; otherwise fail without consuming
+ * input.
  *
  * @example
  * guard(true, string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }

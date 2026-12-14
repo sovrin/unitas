@@ -5,7 +5,7 @@ import { surrounded } from '../combinators/surrounded';
 import { string } from '../terminals/string';
 
 /**
- * Parse content surrounded by single or double quotes.
+ * Parse content between matching single or double quotes.
  *
  * @example
  * quoted(string('hello'))('"hello"') // { ok: true, value: 'hello', index: 7 }

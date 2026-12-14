@@ -17,10 +17,9 @@ export type ParseResult<T> =
       };
 
 /**
- * Runs a parser over the whole input without throwing.
- *
- * The non-throwing counterpart of {@link run}: on failure it reports the
- * offset, line, column, expectations and a formatted message.
+ * Run a parser over the whole input and return a result instead of throwing. On
+ * failure the result has the offset, line, column, expectations and a formatted
+ * message.
  *
  * @example
  * parse(digits, '12x').ok // false

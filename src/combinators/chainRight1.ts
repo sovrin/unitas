@@ -5,7 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Chain right-associative operations (fails on empty input).
+ * Parse one or more terms joined by right-associative operators, so `2^3^2` is
+ * `2^(3^2)`.
  *
  * @example
  * chainRight1(digits, operation)('1+2+3') // { ok: true, value: 6, index: 5 }

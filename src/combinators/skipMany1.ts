@@ -5,7 +5,7 @@ import { many1 } from './many1';
 import { map } from './map';
 
 /**
- * Skip one or more occurrences (fails if no matches).
+ * Skip one or more occurrences of a parser and return `null`.
  *
  * @example
  * skipMany1(char('a'))('aaabc') // { ok: true, value: null, index: 3 }

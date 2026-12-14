@@ -6,7 +6,7 @@ import { lowercase } from './lowercase';
 const parser = many1(lowercase);
 
 /**
- * Parse one or more lowercase letters as a string.
+ * Parse one or more lowercase ASCII letters as a string.
  *
  * @example
  * lowercases('placeholder') // { ok: true, value: 'placeholder', index: 11 }

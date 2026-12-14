@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { inner } from './inner';
 
 /**
- * Parse content surrounded by delimiters.
+ * Parse content between two delimiters, or between two of the same delimiter.
  *
  * @example
  * surrounded(char('['), string('hi'), char(']'))('[hi]') // { ok: true, value: 'hi', index: 4 }

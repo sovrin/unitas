@@ -3,10 +3,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse one string from a set of strings.
- *
- * The longest matching candidate wins, whatever order they are listed in, so
- * `==` is read whole instead of stopping at `=`.
+ * Parse one string from a list, preferring the longest match. So `==` is read
+ * whole instead of stopping at `=`, whatever order they are listed in.
  *
  * @example
  * oneOf(['hello', 'hell', 'help'])('helpful') // { ok: true, value: 'help', index: 4 }

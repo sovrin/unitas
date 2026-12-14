@@ -7,7 +7,7 @@ type FlattenArray<T extends ReadonlyArray<unknown>> = Prettify<
 >;
 
 /**
- * Flatten nested arrays.
+ * Flatten nested arrays by `depth` levels, one by default.
  *
  * @example
  * flatten()([1, [2, [3]]]) // [1, 2, [3]]

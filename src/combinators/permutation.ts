@@ -8,16 +8,10 @@ import { success } from '../core/success';
 const NONE: readonly string[] = [];
 
 /**
- * Parse every parser exactly once, in any order — for attributes, flags or
- * properties whose order the format leaves open. Pass the parsers as arguments
- * for a tuple in the listed order, or as one object for a result typed by key.
- *
- * At each step the first listed member that consumes input takes its turn, so
- * when two could match the same text, the earlier one wins. A member that
- * matches without consuming anything does not use up its turn: once nothing
- * else can be consumed, every member still left must match nothing, which is
- * how an `optional` member ends up `null`. Fails if any member left cannot.
- * When every member may be left out, use {@link optionalPermutation}.
+ * Parse every parser exactly once, in any order, such as attributes or flags.
+ * Pass the parsers as arguments for a tuple, or as one object for a result
+ * keyed by name. If two could match the same text, the first listed wins; for
+ * members that may be missing, use `optionalPermutation`.
  *
  * @example
  * permutation(char('a'), char('b'), char('c'))('cab') // { ok: true, value: ['a', 'b', 'c'], index: 3 }

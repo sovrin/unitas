@@ -12,7 +12,7 @@ const parser = choice(
 );
 
 /**
- * Parse end of line (\\n, \\r\\n, or EOF).
+ * Parse a line ending: `\n`, `\r\n` or the end of input.
  *
  * @example
  * eol('\nabc') // { ok: true, value: '\n', index: 1 }

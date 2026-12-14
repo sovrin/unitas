@@ -10,7 +10,7 @@ const parser = map<Digit, number>(
 );
 
 /**
- * Parse a single digit and return as number.
+ * Parse a single digit and return it as a number.
  *
  * @example
  * digit('5abc') // { ok: true, value: 5, index: 1 }

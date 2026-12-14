@@ -6,8 +6,8 @@ import { regex } from './regex';
 import { string } from './string';
 
 /**
- * Parses a specific word and ensures it is not followed by word characters.
- * Use this when parsing keywords that should not be part of a longer identifier.
+ * Parse a keyword and the whitespace after it, failing if a word character
+ * follows. So `let` matches in `let x` but not in `let1`.
  *
  * @example
  * word('let')('let x') // { ok: true, value: 'let', index: 4 }

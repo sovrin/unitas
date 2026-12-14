@@ -6,10 +6,8 @@ import { success } from '../core/success';
 
 /**
  * Map a parsed value through a function, failing where it returns `undefined`.
- * The keyword lookup: read a word, look it up, fail if it names nothing.
- *
- * The failure is reported at the starting offset, as with {@link validate}.
- * Only `undefined` means no value; `null` is a legitimate result.
+ * Use it to look up a keyword and fail if it names nothing. Only `undefined`
+ * counts as missing; `null` is a value.
  *
  * @example
  * const numbers = { one: 1, two: 2 };

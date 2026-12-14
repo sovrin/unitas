@@ -20,65 +20,65 @@ Object.assign(
 
 describe('examples from source', () => {
     describe('combinators', () => {
-        it('bind: Chain parsers where the second parser depends on the first result.', () => {
+        it('bind: length-prefixed field.', () => {
             const result0 = bind(digits, (n) => take(n))('3abc');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 4 });
         });
 
-        it('braced: Parse content surrounded by braces.', () => {
+        it('braced: Parse content between `{` and `}`.', () => {
             const result0 = braced(string('hi'))('{hi}');
             expect(result0).toEqual({ ok: true, value: 'hi', index: 4 });
         });
 
-        it('bracketed: Parse content surrounded by brackets.', () => {
+        it('bracketed: Parse content between `[` and `]`.', () => {
             const result0 = bracketed(string('hi'))('[hi]');
             expect(result0).toEqual({ ok: true, value: 'hi', index: 4 });
         });
 
-        it('chainLeft: Zero or more terms: succeeds with `null` when there is no term at all.', () => {
+        it('chainLeft: `(1-2)-3`. Succeeds with `null` when there is no term.', () => {
             const result0 = chainLeft(digits, operation)('1+2+3');
             expect(result0).toEqual({ ok: true, value: 6, index: 5 });
             const result1 = chainLeft(digits, operation)('');
             expect(result1).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('chainLeft1: Chain left-associative operations (fails on empty input).', () => {
+        it('chainLeft1: `(1-2)-3`.', () => {
             const result0 = chainLeft1(digits, operation)('1+2+3');
             expect(result0).toEqual({ ok: true, value: 6, index: 5 });
             const result1 = chainLeft1(digits, operation)('8/2*3');
             expect(result1).toEqual({ ok: true, value: 12, index: 5 });
         });
 
-        it('chainRight: Zero or more terms: succeeds with `null` when there is no term at all.', () => {
+        it('chainRight: `2^(3^2)`. Succeeds with `null` when there is no term.', () => {
             const result0 = chainRight(digits, operation)('1+2+3');
             expect(result0).toEqual({ ok: true, value: 6, index: 5 });
             const result1 = chainRight(digits, operation)('');
             expect(result1).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('chainRight1: Chain right-associative operations (fails on empty input).', () => {
+        it('chainRight1: `2^(3^2)`.', () => {
             const result0 = chainRight1(digits, operation)('1+2+3');
             expect(result0).toEqual({ ok: true, value: 6, index: 5 });
         });
 
-        it('choice: parse context.', () => {
+        it('choice: lists what each one expected.', () => {
             const result0 = choice(string('hello'), string('world'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
 
-        it('concat: Join string array parser result into a single string.', () => {
+        it("concat: Join a parser's list of strings into one string, with an optional separator.", () => {
             const result0 = concat(many(letter))('abc123');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
             const result1 = concat(many(letter), '-')('abc123');
             expect(result1).toEqual({ ok: true, value: 'a-b-c', index: 3 });
         });
 
-        it('consume: Consume input but discard the result (return null), to ignore a parsed value.', () => {
+        it('consume: Parse and ignore the parsed value, returning `null`.', () => {
             const result0 = consume(string('hello'))('hello world');
             expect(result0).toEqual({ ok: true, value: null, index: 5 });
         });
 
-        it('endBy: Zero or more items separated and ending with terminator.', () => {
+        it('endBy: Parse zero or more items, each followed by a terminator.', () => {
             const result0 = endBy(string('item'), char(';'))('item;item;item;');
             expect(result0).toEqual({
                 ok: true,
@@ -87,7 +87,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('endBy1: One or more items separated and ending with terminator.', () => {
+        it('endBy1: Parse one or more items, each followed by a terminator.', () => {
             const result0 = endBy1(
                 string('item'),
                 char(';'),
@@ -99,7 +99,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('exactly: Parse exactly n occurrences.', () => {
+        it('exactly: Parse exactly `n` occurrences of a parser.', () => {
             const result0 = exactly(char('a'), 3)('aaa');
             expect(result0).toEqual({
                 ok: true,
@@ -108,39 +108,39 @@ describe('examples from source', () => {
             });
         });
 
-        it('first: Extract the first element from a parser result array.', () => {
+        it("first: Keep the first element of a parser's array result.", () => {
             const result0 = first(sequence(char('a'), digit))('a1bc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 2 });
         });
 
-        it('flag: Return true if parser succeeds, false otherwise. Always succeeds without consuming input on failure.', () => {
+        it('flag: fails, and consumes nothing when it does not match.', () => {
             const result0 = flag(string('*'))('*abc');
             expect(result0).toEqual({ ok: true, value: true, index: 1 });
             const result1 = flag(string('*'))('abc');
             expect(result1).toEqual({ ok: true, value: false, index: 0 });
         });
 
-        it('fold: Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.', () => {
+        it('fold: sum.', () => {
             const result0 = fold(digit, 0, (acc, d) => acc + d)('123');
             expect(result0).toEqual({ ok: true, value: 6, index: 3 });
         });
 
-        it('fold1: Fold one or more occurrences into a single value as they are parsed, such as summing or reducing them.', () => {
+        it('fold1: sum.', () => {
             const result0 = fold1(digit, 0, (acc, d) => acc + d)('123');
             expect(result0).toEqual({ ok: true, value: 6, index: 3 });
         });
 
-        it('foldRight: Fold zero or more occurrences from the right into a single value.', () => {
+        it('foldRight: Fold zero or more occurrences into one value, starting from the last one.', () => {
             const result0 = foldRight(digit, 0, (acc, d) => acc + d)('123');
             expect(result0).toEqual({ ok: true, value: 6, index: 3 });
         });
 
-        it('foldRight1: Fold one or more occurrences from the right into a single value.', () => {
+        it('foldRight1: Fold one or more occurrences into one value, starting from the last one.', () => {
             const result0 = foldRight1(digit, 0, (acc, d) => acc + d)('123');
             expect(result0).toEqual({ ok: true, value: 6, index: 3 });
         });
 
-        it('fuse: The fused parser concatenates all string results.', () => {
+        it('fuse: Parse string parsers in sequence and join their results into one string.', () => {
             const result0 = fuse(char('a'), char('b'), char('c'))('abc');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
             const result1 = fuse(
@@ -155,29 +155,29 @@ describe('examples from source', () => {
             });
         });
 
-        it('guard: Conditionally apply parser based on a condition.', () => {
+        it('guard: input.', () => {
             const result0 = guard(true, string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
             const result1 = guard(false, string('hello'))('hello');
             expect(result1).toEqual({ ok: false, index: 0, expected: [] });
         });
 
-        it('inner: Parse three parsers in sequence and keep only the middle result.', () => {
+        it('inner: Parse three parsers in sequence and keep the middle result.', () => {
             const result0 = inner(char('('), string('hi'), char(')'))('(hi)');
             expect(result0).toEqual({ ok: true, value: 'hi', index: 4 });
         });
 
-        it('interleaved: Parse items separated by separators, keeping both in the result.', () => {
+        it('interleaved: result.', () => {
             const result0 = interleaved(digits, char('+'))('1+2');
             expect(result0).toEqual({ ok: true, value: [1, '+', 2], index: 3 });
         });
 
-        it('last: Extract the last element from a parser result array.', () => {
+        it("last: Keep the last element of a parser's array result.", () => {
             const result0 = last(sequence(char('a'), char('b')))('ab');
             expect(result0).toEqual({ ok: true, value: 'b', index: 2 });
         });
 
-        it('left: Keep only the left result from a sequence.', () => {
+        it('left: Parse two parsers in sequence and keep the left result.', () => {
             const result0 = left(
                 string('hello'),
                 string('world'),
@@ -185,12 +185,12 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'hello', index: 10 });
         });
 
-        it('lexeme: Parser that consumes trailing whitespace.', () => {
+        it('lexeme: Run a parser and skip the whitespace after it.', () => {
             const result0 = lexeme(string('hello'))('hello   world');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 8 });
         });
 
-        it('many: continued the repetition.', () => {
+        it('many: Parse zero or more occurrences of a parser. Never fails.', () => {
             const result0 = many(char('a'))('aaa');
             expect(result0).toEqual({
                 ok: true,
@@ -199,7 +199,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('many1: One or more occurrences: at least one must match.', () => {
+        it('many1: Parse one or more occurrences of a parser.', () => {
             const result0 = many1(char('a'))('aaa');
             expect(result0).toEqual({
                 ok: true,
@@ -208,7 +208,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('manyAtLeast: Parse at least n occurrences.', () => {
+        it('manyAtLeast: Parse at least `n` occurrences of a parser.', () => {
             const result0 = manyAtLeast(char('a'), 2)('aaa');
             expect(result0).toEqual({
                 ok: true,
@@ -217,17 +217,17 @@ describe('examples from source', () => {
             });
         });
 
-        it('manyAtMost: Parse at most n occurrences (never fails).', () => {
+        it('manyAtMost: Parse at most `n` occurrences of a parser. Never fails.', () => {
             const result0 = manyAtMost(char('a'), 2)('aaa');
             expect(result0).toEqual({ ok: true, value: ['a', 'a'], index: 2 });
         });
 
-        it('manyBetween: Parse between min and max occurrences.', () => {
+        it('manyBetween: Parse between `min` and `max` occurrences of a parser.', () => {
             const result0 = manyBetween(char('a'), 1, 2)('aaa');
             expect(result0).toEqual({ ok: true, value: ['a', 'a'], index: 2 });
         });
 
-        it('manyTill: Parse zero or more until terminator matches.', () => {
+        it('manyTill: too.', () => {
             const result0 = manyTill(char('a'), char('b'))('aaab');
             expect(result0).toEqual({
                 ok: true,
@@ -236,12 +236,12 @@ describe('examples from source', () => {
             });
         });
 
-        it('map: Transform a parsed value through one or more functions.', () => {
+        it('map: Transform a parsed value with one or more functions.', () => {
             const result0 = map(digits, (n) => n * 2)('21');
             expect(result0).toEqual({ ok: true, value: 42, index: 2 });
         });
 
-        it('node: Create a node from parser fields.', () => {
+        it('node: AST node.', () => {
             const result0 = node('binop', {
                 left: digits,
                 op: char('+'),
@@ -260,12 +260,12 @@ describe('examples from source', () => {
             });
         });
 
-        it('not: expectation in the final message.', () => {
+        it('not: to rule something out, such as a keyword where a name is expected.', () => {
             const result0 = not(string('hello'))('world');
             expect(result0).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('nth: Extract the nth element from a parser result array.', () => {
+        it("nth: Keep the element at `index` of a parser's array result.", () => {
             const result0 = nth(
                 sequence(char('a'), char('b'), char('c')),
                 1,
@@ -273,7 +273,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'b', index: 3 });
         });
 
-        it('operators: `lazy`.', () => {
+        it('operators: `grammar` or `lazy`.', () => {
             const neg = map(char('-'), () => (n) => -n);
             const mul = map(char('*'), () => (l, r) => l * r);
             const add = map(char('+'), () => (l, r) => l + r);
@@ -285,19 +285,19 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 5, index: 6 });
         });
 
-        it('optional: Make parser optional (return null on failure, without consuming input).', () => {
+        it('optional: Try a parser and return `null`, consuming nothing, when it does not match.', () => {
             const result0 = optional(string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
             const result1 = optional(string('hello'))('world');
             expect(result1).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('optionalConsume: Consume input if the parser matches, discarding the result.', () => {
+        it('optionalConsume: Parse and ignore the value if it matches. Never fails.', () => {
             const result0 = optionalConsume(string('hi'))('hi there');
             expect(result0).toEqual({ ok: true, index: 2 });
         });
 
-        it('optionalPermutation: members could match the same text, the one listed first wins.', () => {
+        it('optionalPermutation: tuple, or as one object for a result keyed by name.', () => {
             const result0 = optionalPermutation(
                 char('a'),
                 char('b'),
@@ -335,7 +335,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('optionalSeparatedBy: after the last separator is dropped.', () => {
+        it('optionalSeparatedBy: becomes `null`; an empty slot after the last separator is dropped.', () => {
             const result0 = optionalSeparatedBy(digits, char(','))('1,2');
             expect(result0).toEqual({ ok: true, value: [1, 2], index: 3 });
             const result1 = optionalSeparatedBy(digits, char(','))('1,,2');
@@ -346,27 +346,27 @@ describe('examples from source', () => {
             });
         });
 
-        it('outer: Extract outer values from a sequence of 3 parsers (skip middle).', () => {
+        it('outer: Parse three parsers in sequence and keep the first and last results.', () => {
             const result0 = outer(char('('), string('hi'), char(')'))('(hi)');
             expect(result0).toEqual({ ok: true, value: ['(', ')'], index: 4 });
         });
 
-        it('padded: Parse content surrounded by optional whitespace.', () => {
+        it('padded: Parse content with optional whitespace on both sides.', () => {
             const result0 = padded(string('hi'))('  hi  ');
             expect(result0).toEqual({ ok: true, value: 'hi', index: 6 });
         });
 
-        it('parenthesized: Parse content surrounded by parentheses.', () => {
+        it('parenthesized: Parse content between `(` and `)`.', () => {
             const result0 = parenthesized(string('hi'))('(hi)');
             expect(result0).toEqual({ ok: true, value: 'hi', index: 4 });
         });
 
-        it('peek: Look ahead without consuming input.', () => {
+        it('peek: Look ahead: run a parser and return its value without consuming input.', () => {
             const result0 = peek(string('hello'))('hello world');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 0 });
         });
 
-        it('permutation: When every member may be left out, use {@link optionalPermutation}.', () => {
+        it('permutation: members that may be missing, use `optionalPermutation`.', () => {
             const result0 = permutation(char('a'), char('b'), char('c'))('cab');
             expect(result0).toEqual({
                 ok: true,
@@ -385,7 +385,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('postfix: Apply zero or more postfix operators to an atom.', () => {
+        it('postfix: Apply zero or more postfix operators to an atom, such as `n!`.', () => {
             const result0 = postfix(
                 digits,
                 map(char('!'), () => (n) => n * 2),
@@ -393,7 +393,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 6, index: 2 });
         });
 
-        it('prefix: Apply zero or more prefix (unary) operators, such as a leading minus, to an atom.', () => {
+        it('prefix: Apply zero or more prefix operators to an atom, such as a leading minus.', () => {
             const result0 = prefix(
                 map(char('-'), () => (n) => -n),
                 digits,
@@ -401,22 +401,22 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: -3, index: 2 });
         });
 
-        it('pure: Always succeed with a value without consuming input.', () => {
+        it('pure: Succeed with `value` without consuming input.', () => {
             const result0 = pure(42)('abc');
             expect(result0).toEqual({ ok: true, value: 42, index: 0 });
         });
 
-        it('quoted: Parse content surrounded by single or double quotes.', () => {
+        it('quoted: Parse content between matching single or double quotes.', () => {
             const result0 = quoted(string('hello'))('"hello"');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 7 });
         });
 
-        it('recover: Use a fallback (default) value when the parser fails.', () => {
+        it('recover: Use a default value when the parser fails, consuming nothing.', () => {
             const result0 = recover(string('hello'), 'default')('world');
             expect(result0).toEqual({ ok: true, value: 'default', index: 0 });
         });
 
-        it('refine: Only `undefined` means no value; `null` is a legitimate result.', () => {
+        it('refine: counts as missing; `null` is a value.', () => {
             const numbers = { one: 1, two: 2 };
             const result0 = refine(
                 regex(/\w+/),
@@ -442,7 +442,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('right: Keep only the right result from a sequence.', () => {
+        it('right: Parse two parsers in sequence and keep the right result.', () => {
             const result0 = right(
                 string('hello'),
                 string('world'),
@@ -450,12 +450,12 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'world', index: 10 });
         });
 
-        it('separatedBy: after it does not, the list ends before the separator.', () => {
+        it('separatedBy: list. A trailing separator is left unconsumed.', () => {
             const result0 = separatedBy(digits, char(','))('1,2,3');
             expect(result0).toEqual({ ok: true, value: [1, 2, 3], index: 5 });
         });
 
-        it('separatedBy1: Parse one or more items separated by a separator.', () => {
+        it('separatedBy1: list.', () => {
             const result0 = separatedBy1(digits, char(','))('1,2,3');
             expect(result0).toEqual({ ok: true, value: [1, 2, 3], index: 5 });
         });
@@ -472,7 +472,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: [1, 2, 3], index: 6 });
         });
 
-        it('separatedUntil: Parse items separated by a separator, up to a terminator.', () => {
+        it('separatedUntil: Parse zero or more items separated by a separator, then a terminator.', () => {
             const result0 = separatedUntil(
                 digits,
                 char(','),
@@ -481,7 +481,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: [1, 2, 3], index: 6 });
         });
 
-        it('sequence: Parse a sequence of parsers and return all results as an array.', () => {
+        it('sequence: Run parsers in order and return all their results as an array.', () => {
             const result0 = sequence(char('a'), char('b'), char('c'))('abc');
             expect(result0).toEqual({
                 ok: true,
@@ -490,22 +490,22 @@ describe('examples from source', () => {
             });
         });
 
-        it('skip: Skip a parser n times, ignoring its values.', () => {
+        it('skip: return `null`.', () => {
             const result0 = skip(char('a'), 2)('aabc');
             expect(result0).toEqual({ ok: true, value: null, index: 2 });
         });
 
-        it('skipMany: Skip zero or more occurrences (never fails, returns null).', () => {
+        it('skipMany: Skip zero or more occurrences of a parser and return `null`. Never fails.', () => {
             const result0 = skipMany(char('a'))('aaabc');
             expect(result0).toEqual({ ok: true, value: null, index: 3 });
         });
 
-        it('skipMany1: Skip one or more occurrences (fails if no matches).', () => {
+        it('skipMany1: Skip one or more occurrences of a parser and return `null`.', () => {
             const result0 = skipMany1(char('a'))('aaabc');
             expect(result0).toEqual({ ok: true, value: null, index: 3 });
         });
 
-        it('spanned: parsing, such as an undeclared name.', () => {
+        it('spanned: an undeclared name found after parsing.', () => {
             const result0 = spanned(digits)('42');
             expect(result0).toEqual({
                 ok: true,
@@ -520,7 +520,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('surrounded: Parse content surrounded by delimiters.', () => {
+        it('surrounded: Parse content between two delimiters, or between two of the same delimiter.', () => {
             const result0 = surrounded(
                 char('['),
                 string('hi'),
@@ -531,7 +531,7 @@ describe('examples from source', () => {
             expect(result1).toEqual({ ok: true, value: 'b', index: 3 });
         });
 
-        it('term: parser and ends at whitespace, not at the next non-word character.', () => {
+        it('term: `/todo` does not match inside `/todo/x`. Unlike `word`, it takes any parser.', () => {
             const result0 = term(regex(/\w+/))('todo call');
             expect(result0).toEqual({ ok: true, value: 'todo', index: 5 });
             const result1 = term(regex(/\w+/))('todo');
@@ -546,7 +546,7 @@ describe('examples from source', () => {
             expect(result3).toEqual({ ok: true, value: '>fri', index: 5 });
         });
 
-        it('trace: Logs to `console.error` by default, so it never mixes into stdout.', () => {
+        it('trace: pass `log`.', () => {
             const lines = [];
             const result0 = trace('num', digits, (line) => lines.push(line))(
                 '12',
@@ -556,14 +556,14 @@ describe('examples from source', () => {
             expect(result1).toEqual(['num @0 "12" → ok 12 @2']);
         });
 
-        it('unless: Parse unless condition is true (inverse of guard).', () => {
+        it('unless: Run a parser only when `condition` is false; otherwise succeed with `null`.', () => {
             const result0 = unless(false, string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
             const result1 = unless(true, string('hello'))('hello');
             expect(result1).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('until: Parse zero or more until terminator matches, leaving the terminator unconsumed.', () => {
+        it('until: it.', () => {
             const result0 = until(char('a'), char('b'))('aaab');
             expect(result0).toEqual({
                 ok: true,
@@ -572,7 +572,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('validate: Validate parsed value with a predicate, such as a range check, and fail if it does not hold.', () => {
+        it('validate: not hold. The failure is at the start of the value, consuming nothing.', () => {
             const result0 = validate(digit, (n) => n > 5)('7');
             expect(result0).toEqual({ ok: true, value: 7, index: 1 });
             const result1 = validate(digit, (n) => n > 5)('3');
@@ -583,14 +583,14 @@ describe('examples from source', () => {
             });
         });
 
-        it('value: Replace parsed value with a constant.', () => {
+        it('value: Replace a parsed value with a constant.', () => {
             const result0 = value(string('true'), true)('true');
             expect(result0).toEqual({ ok: true, value: true, index: 4 });
             const result1 = value(string('null'), null)('null');
             expect(result1).toEqual({ ok: true, value: null, index: 4 });
         });
 
-        it('when: Branch on a boolean parser result.', () => {
+        it("when: Run `thenParser` or `elseParser`, depending on a boolean parser's result.", () => {
             const result0 = when(
                 flag(char('*')),
                 pure('many'),
@@ -607,29 +607,29 @@ describe('examples from source', () => {
     });
 
     describe('core', () => {
-        it('context: Creates a fresh context. {@link run} and {@link parse} make one per call.', () => {
+        it('context: Create a fresh parse context. Both `run` and `parse` make one per call.', () => {
             const result0 = context();
             expect(result0).toEqual({ furthest: -1, expected: [] });
         });
 
-        it('context: them. Callers rely on that identity to skip allocating.', () => {
+        it('context: Merge two expectation lists, returning the first if it covers the second.', () => {
             const result0 = union(['digit'], ['digit']);
             expect(result0).toEqual(['digit']);
         });
 
-        it('context: array every time without it being altered underneath.', () => {
+        it('context: array every time.', () => {
             const ctx = context();
             record(ctx, 3, ['digit']);
             const result0 = ctx;
             expect(result0).toEqual({ furthest: 3, expected: ['digit'] });
         });
 
-        it('error: 1-based line/column and the set of expectations at that offset.', () => {
+        it('error: was expected.', () => {
             const result0 = new ParseError('a=1,b=x', 6, ['digit']).line;
             expect(result0).toEqual(1);
         });
 
-        it('failure: later backtracked over.', () => {
+        it("failure: Phrase expectations as nouns, such as `digit` or `'{'`.", () => {
             const result0 = failure(undefined, 3, 'digit');
             expect(result0).toEqual({
                 ok: false,
@@ -638,7 +638,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('failure: avoiding a fresh array on every failure.', () => {
+        it('failure: often.', () => {
             const expected = ['digit'];
             const result0 = reject(undefined, 3, expected);
             expect(result0).toEqual({
@@ -648,14 +648,14 @@ describe('examples from source', () => {
             });
         });
 
-        it('format: Renders a parse failure as a source excerpt with a caret under the offset.', () => {
+        it('format: Render a parse failure as a source excerpt with a caret under the offset.', () => {
             const result0 = format('a=1,b=x', 6, ['digit']);
             expect(result0).toEqual(
                 "1:7 expected digit, found 'x'\n  1 | a=1,b=x\n    |       ^",
             );
         });
 
-        it('grammar: reported by name rather than overflowing the stack.', () => {
+        it('grammar: left-recursive rule is reported by name instead of overflowing the stack.', () => {
             type Math = {
                 expr: number;
                 term: number;
@@ -685,7 +685,7 @@ describe('examples from source', () => {
             expect(result2).toEqual(3);
         });
 
-        it('label: the parsers inside it do not leak into the message.', () => {
+        it('label: the inner error is more precise.', () => {
             const result0 = label(char('x'), 'letter x')('');
             expect(result0).toEqual({
                 ok: false,
@@ -694,17 +694,17 @@ describe('examples from source', () => {
             });
         });
 
-        it('lazy: Defers parser creation, useful for recursive grammars.', () => {
+        it('lazy: rules that refer to each other, use `grammar`.', () => {
             const result0 = lazy(() => char('a'))('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('locate: Converts a character offset into a 1-based line and column.', () => {
+        it('locate: Convert an offset into a 1-based line and column.', () => {
             const result0 = locate('a=1\nb=x', 5);
             expect(result0).toEqual({ index: 5, line: 2, column: 2 });
         });
 
-        it('match: Pattern matching on a Result to handle success and failure cases.', () => {
+        it('match: Handle a result with one function for success and one for failure.', () => {
             const result0 = match(success('hello', 5), {
                 success: (v) => v,
                 failure: () => 'failed',
@@ -712,44 +712,44 @@ describe('examples from source', () => {
             expect(result0).toEqual('hello');
         });
 
-        it('memoize: parse would.', () => {
+        it('memoize: This is packrat parsing; the cache is cleared when the input changes.', () => {
             const memoDigits = memoize(digits);
             const result0 = memoDigits('123');
             expect(result0).toEqual({ ok: true, value: 123, index: 3 });
         });
 
-        it('parse: offset, line, column, expectations and a formatted message.', () => {
+        it('parse: message.', () => {
             const result0 = parse(digits, '12x').ok;
             expect(result0).toEqual(false);
         });
 
-        it('parser: inside your parser reach the final error message.', () => {
+        it('parser: their expectations reach the error message.', () => {
             const result0 = create((input, index = 0) =>
                 success('parsed', index + 6),
             )('hello world');
             expect(result0).toEqual({ ok: true, value: 'parsed', index: 6 });
         });
 
-        it('run: point — if the parse fails or leaves input unconsumed.', () => {
+        it('run: unconsumed.', () => {
             const result0 = run(string('hello'), 'hello');
             expect(result0).toEqual('hello');
         });
 
-        it('success: Creates a successful result with a value and the offset reached in the input.', () => {
+        it('success: Create a successful result with a value and the offset reached.', () => {
             const result0 = success('hello', 5);
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
     });
 
     describe('primitives', () => {
-        it('alphaNum: Parse a single alphanumeric character.', () => {
+        it('alphaNum: Parse a single ASCII letter or digit.', () => {
             const result0 = alphaNum('a1');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
             const result1 = alphaNum('1a');
             expect(result1).toEqual({ ok: true, value: '1', index: 1 });
         });
 
-        it('alphaNums: Parse one or more alphanumeric characters as a string.', () => {
+        it('alphaNums: Parse one or more ASCII letters or digits as a string.', () => {
             const result0 = alphaNums('placeholder');
             expect(result0).toEqual({
                 ok: true,
@@ -763,7 +763,7 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('bool: Parse a boolean literal: `true` or `false`.', () => {
+        it('bool: Parse `true` or `false` and return it as a boolean.', () => {
             const result0 = bool('true');
             expect(result0).toEqual({ ok: true, value: true, index: 4 });
             const result1 = bool('false');
@@ -772,32 +772,32 @@ describe('examples from source', () => {
             expect(result2).toEqual({ ok: true, value: true, index: 4 });
         });
 
-        it('crlf: Parse CRLF line ending.', () => {
+        it('crlf: Parse a CRLF line ending, `\\r\\n`.', () => {
             const result0 = crlf('\r\nabc');
             expect(result0).toEqual({ ok: true, value: '\r\n', index: 2 });
         });
 
-        it('digit: Parse a single digit and return as number.', () => {
+        it('digit: Parse a single digit and return it as a number.', () => {
             const result0 = digit('5abc');
             expect(result0).toEqual({ ok: true, value: 5, index: 1 });
         });
 
-        it('digits: Parse one or more digits and return as a number.', () => {
+        it('digits: Parse one or more digits and return them as a number.', () => {
             const result0 = digits('123');
             expect(result0).toEqual({ ok: true, value: 123, index: 3 });
         });
 
-        it('eof: Match the end of input: succeeds only when nothing is left.', () => {
+        it('eof: Parse the end of input: succeed with `null` only when nothing is left.', () => {
             const result0 = eof('');
             expect(result0).toEqual({ ok: true, value: null, index: 0 });
         });
 
-        it('eol: Parse end of line (\\\\n, \\\\r\\\\n, or EOF).', () => {
+        it('eol: Parse a line ending: `\\n`, `\\r\\n` or the end of input.', () => {
             const result0 = eol('\nabc');
             expect(result0).toEqual({ ok: true, value: '\n', index: 1 });
         });
 
-        it('float: Parse a floating point number.', () => {
+        it('float: like `12` fails: use `number` to accept either.', () => {
             const result0 = float('1.23');
             expect(result0).toEqual({ ok: true, value: 1.23, index: 4 });
             const result1 = float('-2.5');
@@ -817,12 +817,12 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'f', index: 1 });
         });
 
-        it('hexDigits: Parse one or more hex digits as a string.', () => {
+        it('hexDigits: Parse one or more hexadecimal digits as a string.', () => {
             const result0 = hexDigits('deadbeef');
             expect(result0).toEqual({ ok: true, value: 'deadbeef', index: 8 });
         });
 
-        it('identifier: Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.', () => {
+        it('identifier: use `slug`.', () => {
             const result0 = identifier('variable_name');
             expect(result0).toEqual({
                 ok: true,
@@ -837,7 +837,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('integer: Parse a signed integer.', () => {
+        it('integer: Parse a signed whole number, such as `-7`.', () => {
             const result0 = integer('42');
             expect(result0).toEqual({ ok: true, value: 42, index: 2 });
             const result1 = integer('-7');
@@ -852,12 +852,12 @@ describe('examples from source', () => {
             });
         });
 
-        it('letter: Parse a single letter.', () => {
+        it('letter: Parse a single ASCII letter.', () => {
             const result0 = letter('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('letters: Parse one or more letters as a string.', () => {
+        it('letters: Parse one or more ASCII letters as a string.', () => {
             const result0 = letters('placeholder');
             expect(result0).toEqual({
                 ok: true,
@@ -866,17 +866,17 @@ describe('examples from source', () => {
             });
         });
 
-        it('line: Parse until end of line.', () => {
+        it("line: empty line gives `''`.", () => {
             const result0 = line('hello\nworld');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
 
-        it('lowercase: Parse a single lowercase letter.', () => {
+        it('lowercase: Parse a single lowercase ASCII letter.', () => {
             const result0 = lowercase('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('lowercases: Parse one or more lowercase letters as a string.', () => {
+        it('lowercases: Parse one or more lowercase ASCII letters as a string.', () => {
             const result0 = lowercases('placeholder');
             expect(result0).toEqual({
                 ok: true,
@@ -885,12 +885,12 @@ describe('examples from source', () => {
             });
         });
 
-        it('nl: Parse a newline character.', () => {
+        it('nl: Parse a single newline character, `\\n`.', () => {
             const result0 = nl('\ntext');
             expect(result0).toEqual({ ok: true, value: '\n', index: 1 });
         });
 
-        it('number: Parse an integer or float.', () => {
+        it('number: Parse a signed whole or decimal number, such as `42` or `-2.5`.', () => {
             const result0 = number('42');
             expect(result0).toEqual({ ok: true, value: 42, index: 2 });
             const result1 = number('3.14');
@@ -911,19 +911,19 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: '755', index: 3 });
         });
 
-        it('position: {@link locate} to attach line/column information to a parsed node.', () => {
+        it('position: give a parsed node its line and column.', () => {
             const result0 = position('abc');
             expect(result0).toEqual({ ok: true, value: 0, index: 0 });
             const result1 = right(string('ab'), position)('abc');
             expect(result1).toEqual({ ok: true, value: 2, index: 2 });
         });
 
-        it('rest: Consume and return everything left in the input.', () => {
+        it("rest: Parse everything left in the input. Never fails: at the end it gives `''`.", () => {
             const result0 = rest('abc');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
         });
 
-        it('slug: Unlike `identifier`, a slug may contain hyphens and start with a digit.', () => {
+        it('slug: digit.', () => {
             const result0 = slug('my-post-42');
             expect(result0).toEqual({
                 ok: true,
@@ -950,34 +950,34 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: '   ', index: 3 });
         });
 
-        it('tab: Parse tab character.', () => {
+        it('tab: Parse a single tab character.', () => {
             const result0 = tab('\ttext');
             expect(result0).toEqual({ ok: true, value: '\t', index: 1 });
         });
 
-        it('uppercase: Parses a single uppercase letter.', () => {
+        it('uppercase: Parse a single uppercase ASCII letter.', () => {
             const result0 = uppercase('ABC');
             expect(result0).toEqual({ ok: true, value: 'A', index: 1 });
         });
 
-        it('uppercases: Parse one or more uppercase letters as a string.', () => {
+        it('uppercases: Parse one or more uppercase ASCII letters as a string.', () => {
             const result0 = uppercases('ABCdef');
             expect(result0).toEqual({ ok: true, value: 'ABC', index: 3 });
         });
 
-        it('whitespace: Parses a single whitespace character.', () => {
+        it('whitespace: Parse a single whitespace character.', () => {
             const result0 = whitespace(' abc');
             expect(result0).toEqual({ ok: true, value: ' ', index: 1 });
         });
 
-        it('whitespaces: Parse one or more whitespaces as a string.', () => {
+        it('whitespaces: Parse one or more whitespace characters as a string.', () => {
             const result0 = whitespaces(' \t\nabc');
             expect(result0).toEqual({ ok: true, value: ' \t\n', index: 3 });
         });
     });
 
     describe('terminals', () => {
-        it('abbreviation: it in {@link term} for that.', () => {
+        it('abbreviation: in `term` for that.', () => {
             const result0 = abbreviation(['todo', 'til', 'done'])('do it');
             expect(result0).toEqual({ ok: true, value: 'done', index: 2 });
             const result1 = abbreviation(['todo', 'til', 'done'])('t it');
@@ -1000,7 +1000,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('caseless: keep their literal type.', () => {
+        it('caseless: grammar.', () => {
             const result0 = caseless('select')('SELECT *');
             expect(result0).toEqual({ ok: true, value: 'select', index: 6 });
             const result1 = caseless('select')('Select *');
@@ -1012,12 +1012,12 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'A', index: 1 });
         });
 
-        it('charOf: Parse any character from a set.', () => {
+        it('charOf: Parse any one character from a list.', () => {
             const result0 = charOf(['a', 'b', 'c'])('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('groups: the same as {@link regex}.', () => {
+        it('groups: `regex`.', () => {
             const result0 = groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02');
             expect(result0).toEqual({
                 ok: true,
@@ -1034,7 +1034,7 @@ describe('examples from source', () => {
             });
         });
 
-        it('groups: pattern without named groups gives `{}`.', () => {
+        it('groups: object. A pattern without named groups gives `{}`.', () => {
             const result0 = namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d');
             expect(result0).toEqual({
                 ok: true,
@@ -1049,12 +1049,12 @@ describe('examples from source', () => {
             });
         });
 
-        it('noneOf: Parse any character not in the set, such as any character except a quote.', () => {
+        it('noneOf: Parse any one character not in a list, such as any character except a quote.', () => {
             const result0 = noneOf(['a', 'b', 'c'])('xyz');
             expect(result0).toEqual({ ok: true, value: 'x', index: 1 });
         });
 
-        it('oneOf: `==` is read whole instead of stopping at `=`.', () => {
+        it('oneOf: whole instead of stopping at `=`, whatever order they are listed in.', () => {
             const result0 = oneOf(['hello', 'hell', 'help'])('helpful');
             expect(result0).toEqual({ ok: true, value: 'help', index: 4 });
             const result1 = oneOf(['=', '=='])('==');
@@ -1063,12 +1063,12 @@ describe('examples from source', () => {
             expect(result2).toEqual({ ok: true, value: '+=', index: 2 });
         });
 
-        it('regex: `/^a|^b/` the second `^` still means start of input, so write `/^(?:a|b)/`.', () => {
+        it('regex: Only the first `^` is removed: write `/^(?:a|b)/`, not `/^a|^b/`.', () => {
             const result0 = regex(/^\w+/)('hello world');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
 
-        it('satisfy: Parse a character satisfying a predicate.', () => {
+        it('satisfy: Parse one character that passes a predicate.', () => {
             const result0 = satisfy((c) => c === 'a')('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
@@ -1078,22 +1078,22 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
         });
 
-        it('stringOf: Parse first character that exists in string (like charOf but for a string).', () => {
+        it('stringOf: string.', () => {
             const result0 = stringOf('abc')('abcdef');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
         });
 
-        it('take: Take n characters.', () => {
+        it('take: Parse exactly `count` characters, whatever they are.', () => {
             const result0 = take(3)('abcdef');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
         });
 
-        it('takeWhile: Takes characters while the predicate returns true.', () => {
+        it('takeWhile: Parse characters while a predicate holds. Never fails, and may match nothing.', () => {
             const result0 = takeWhile((c) => c !== 'x')('abcx');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
         });
 
-        it('token: strings that might be followed by any character.', () => {
+        it('token: it also matches `let` at the start of `let1`.', () => {
             const result0 = token('let')('let x');
             expect(result0).toEqual({ ok: true, value: 'let', index: 4 });
             const result1 = token('let')('let1');
@@ -1102,7 +1102,7 @@ describe('examples from source', () => {
             expect(result2).toEqual({ ok: true, value: 'let', index: 5 });
         });
 
-        it('word: Use this when parsing keywords that should not be part of a longer identifier.', () => {
+        it('word: follows. So `let` matches in `let x` but not in `let1`.', () => {
             const result0 = word('let')('let x');
             expect(result0).toEqual({ ok: true, value: 'let', index: 4 });
             const result1 = word('let')('let1');
@@ -1117,21 +1117,21 @@ describe('examples from source', () => {
     });
 
     describe('utils', () => {
-        it('filter: Exclude values from array.', () => {
+        it('filter: values.', () => {
             const result0 = filter([1, 2, 3])([1, 2, 3, 4, 5]);
             expect(result0).toEqual([4, 5]);
             const result1 = filter([1, 2], true)([1, false, 3]);
             expect(result1).toEqual([3]);
         });
 
-        it('flatten: Flatten nested arrays.', () => {
+        it('flatten: Flatten nested arrays by `depth` levels, one by default.', () => {
             const result0 = flatten()([1, [2, [3]]]);
             expect(result0).toEqual([1, 2, [3]]);
             const result1 = flatten(2)([1, [2, [3]]]);
             expect(result1).toEqual([1, 2, 3]);
         });
 
-        it('join: Join array elements into a string.', () => {
+        it("join: Join an array's elements into a string.", () => {
             const result0 = join()([1, 2, 3]);
             expect(result0).toEqual('123');
             const result1 = join('-')([1, 2, 3]);
@@ -1145,7 +1145,7 @@ describe('examples from source', () => {
             expect(result1).toEqual(['c', 'e']);
         });
 
-        it('pipe: Pipe parser functions together: apply several functions in a row, each to the result of the one before.', () => {
+        it('pipe: Apply several functions in a row, each to the result of the one before.', () => {
             const result0 = pipe(lexeme)(letters)('xyz   abc');
             expect(result0).toEqual({ ok: true, value: 'xyz', index: 6 });
         });

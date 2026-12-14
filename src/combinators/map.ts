@@ -77,7 +77,7 @@ export function map<A, B, C, D, E, F, G, H, I, J>(
 ): Parser<J>;
 
 /**
- * Transform a parsed value through one or more functions.
+ * Transform a parsed value with one or more functions.
  *
  * @example
  * map(digits, (n) => n * 2)('21') // { ok: true, value: 42, index: 2 }

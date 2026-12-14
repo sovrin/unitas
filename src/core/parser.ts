@@ -8,12 +8,9 @@ export type Parser<T = unknown> = (
 ) => Result<T>;
 
 /**
- * Creates a parser from a parser function.
- *
- * A parser receives the full `input` and the `index` to start reading at, and
- * returns the index where it stopped. The third argument is the parse
- * context — pass it on to any parser you call, so expectations recorded
- * inside your parser reach the final error message.
+ * Create a parser from a function of `input`, `index` and `ctx`. Return
+ * `success` or `failure` from it, and pass `ctx` to every parser you call so
+ * their expectations reach the error message.
  *
  * @example
  * create((input, index = 0) => success('parsed', index + 6))('hello world') // { ok: true, value: 'parsed', index: 6 }

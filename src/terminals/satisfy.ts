@@ -4,7 +4,7 @@ import { success } from '../core/success';
 import { type Char } from './char';
 
 /**
- * Parse a character satisfying a predicate.
+ * Parse one character that passes a predicate.
  *
  * @example
  * satisfy((c) => c === 'a')('abc') // { ok: true, value: 'a', index: 1 }
