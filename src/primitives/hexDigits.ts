@@ -6,7 +6,7 @@ import { hexDigit } from './hexDigit';
 const parser = many1(hexDigit);
 
 /**
- * Parse one or more hex digits as a string.
+ * Parse one or more hexadecimal digits as a string.
  *
  * @example
  * hexDigits('deadbeef') // { ok: true, value: 'deadbeef', index: 8 }

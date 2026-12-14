@@ -5,7 +5,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Keep only the right result from a sequence.
+ * Parse two parsers in sequence and keep the right result.
  *
  * @example
  * right(string('hello'), string('world'))('helloworld') // { ok: true, value: 'world', index: 10 }

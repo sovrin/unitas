@@ -5,7 +5,7 @@ import { success, type Success } from '../core/success';
 import { many } from './many';
 
 /**
- * Fold zero or more occurrences from the right into a single value.
+ * Fold zero or more occurrences into one value, starting from the last one.
  *
  * @example
  * foldRight(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }

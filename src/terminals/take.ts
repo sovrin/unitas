@@ -3,7 +3,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Take n characters.
+ * Parse exactly `count` characters, whatever they are.
  *
  * @example
  * take(3)('abcdef') // { ok: true, value: 'abc', index: 3 }

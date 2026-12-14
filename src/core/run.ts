@@ -58,10 +58,9 @@ export const diagnose = <T>(
 };
 
 /**
- * Runs a parser over the whole input and returns the value.
- *
- * Throws a {@link ParseError} — with line, column and the expectations at that
- * point — if the parse fails or leaves input unconsumed.
+ * Run a parser over the whole input and return its value. Throws a `ParseError`
+ * with line, column and expectations if parsing fails or leaves input
+ * unconsumed.
  *
  * @example
  * run(string('hello'), 'hello') // 'hello'

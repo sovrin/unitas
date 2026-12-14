@@ -3,9 +3,8 @@ import { create } from '../core/parser';
 import { string } from './string';
 
 /**
- * Parses a string as a token, skipping trailing whitespace.
- * Unlike word, it does not enforce word boundaries - useful for parsing
- * strings that might be followed by any character.
+ * Parse a string and the whitespace after it, whatever follows. Unlike `word`,
+ * it also matches `let` at the start of `let1`.
  *
  * @example
  * token('let')('let x') // { ok: true, value: 'let', index: 4 }

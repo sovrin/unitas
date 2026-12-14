@@ -5,7 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse at most n occurrences (never fails).
+ * Parse at most `n` occurrences of a parser. Never fails.
  *
  * @example
  * manyAtMost(char('a'), 2)('aaa') // { ok: true, value: ['a', 'a'], index: 2 }

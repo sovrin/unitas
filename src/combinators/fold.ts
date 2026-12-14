@@ -5,7 +5,8 @@ import { success, type Success } from '../core/success';
 import { many } from './many';
 
 /**
- * Fold zero or more occurrences into a single value as they are parsed, such as summing or reducing them.
+ * Fold zero or more occurrences into one value as they are parsed, such as a
+ * sum.
  *
  * @example
  * fold(digit, 0, (acc, d) => acc + d)('123') // { ok: true, value: 6, index: 3 }

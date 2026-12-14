@@ -18,13 +18,9 @@ export type OperatorLevel<T> =
 
 /**
  * Build an expression parser from a precedence table, tightest-binding level
- * first.
- *
- * Each level wraps the one before it: `prefix`/`postfix` with
- * {@link prefix}/{@link postfix}, `left`/`right` with
- * {@link chainLeft1}/{@link chainRight1}. For parentheses, make `term` a
- * `choice` that refers back to the whole expression through `grammar` or
- * `lazy`.
+ * first. Each level is `prefix`, `postfix`, `left` or `right`. For parentheses,
+ * make `term` a `choice` that refers back to the whole expression through
+ * `grammar` or `lazy`.
  *
  * @example
  * const neg = map(char('-'), () => (n) => -n);

@@ -11,10 +11,11 @@ export type Letter = LowercaseLetter | UppercaseLetter;
 const parser = satisfy<Letter>((c) => /[a-zA-Z]/.test(c), 'letter');
 
 /**
- * Parse a single letter.
+ * Parse a single ASCII letter.
  *
  * @example
  * letter('abc') // { ok: true, value: 'a', index: 1 }
+ * letter('é') // { ok: false, index: 0, expected: ['letter'] }
  */
 export function letter<S extends `${Letter}${string}`>(
     input: S,

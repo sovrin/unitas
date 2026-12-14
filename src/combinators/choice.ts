@@ -9,11 +9,8 @@ type ParserOutput<P> = P extends Parser<infer T> ? T : never;
 const NONE: readonly string[] = [];
 
 /**
- * Try each parser in order, return first success.
- *
- * If all alternatives fail, the failure lists what each one expected at the
- * starting offset. Failures further into the input are already recorded in the
- * parse context.
+ * Try each parser in order and return the first success. If all fail, the error
+ * lists what each one expected.
  *
  * @example
  * choice(string('hello'), string('world'))('hello') // { ok: true, value: 'hello', index: 5 }

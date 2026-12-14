@@ -4,7 +4,7 @@ import { string } from '../terminals/string';
 import { surrounded } from './surrounded';
 
 /**
- * Parse content surrounded by braces.
+ * Parse content between `{` and `}`.
  *
  * @example
  * braced(string('hi'))('{hi}') // { ok: true, value: 'hi', index: 4 }

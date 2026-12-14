@@ -4,7 +4,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Return true if parser succeeds, false otherwise. Always succeeds without consuming input on failure.
+ * Try a parser and return whether it matched, as `true` or `false`. Never
+ * fails, and consumes nothing when it does not match.
  *
  * @example
  * flag(string('*'))('*abc') // { ok: true, value: true, index: 1 }

@@ -7,7 +7,7 @@ const parser = map(regex(/-?\d+/, 'integer'), (match: string) =>
 );
 
 /**
- * Parse a signed integer.
+ * Parse a signed whole number, such as `-7`.
  *
  * @example
  * integer('42') // { ok: true, value: 42, index: 2 }

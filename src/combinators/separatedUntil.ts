@@ -5,7 +5,7 @@ import { success, type Success } from '../core/success';
 import { separatedBy } from './separatedBy';
 
 /**
- * Parse items separated by a separator, up to a terminator.
+ * Parse zero or more items separated by a separator, then a terminator.
  *
  * @example
  * separatedUntil(digits, char(','), char(';'))('1,2,3;') // { ok: true, value: [1, 2, 3], index: 6 }

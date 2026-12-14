@@ -6,7 +6,7 @@ import { exactly } from './exactly';
 import { manyAtMost } from './manyAtMost';
 
 /**
- * Parse between min and max occurrences.
+ * Parse between `min` and `max` occurrences of a parser.
  *
  * @example
  * manyBetween(char('a'), 1, 2)('aaa') // { ok: true, value: ['a', 'a'], index: 2 }

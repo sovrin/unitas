@@ -3,14 +3,11 @@ import { type Result } from '../core/result';
 import { success, type Success } from '../core/success';
 
 /**
- * Zero or more occurrences (never fails).
- *
- * The failure that ends the repetition is still recorded in the parse context,
- * so if parsing fails later, the error message can list what would have
- * continued the repetition.
+ * Parse zero or more occurrences of a parser. Never fails.
  *
  * @example
  * many(char('a'))('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }
+ * many(char('a'))('bcd') // { ok: true, value: [], index: 0 }
  */
 export const many = <T>(parser: Parser<T>) => {
     return create<T[]>((input, index = 0, ctx): Success<T[]> => {

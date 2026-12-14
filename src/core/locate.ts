@@ -1,7 +1,7 @@
 export type Location = { index: number; line: number; column: number };
 
 /**
- * Converts a character offset into a 1-based line and column.
+ * Convert an offset into a 1-based line and column.
  *
  * @example
  * locate('a=1\nb=x', 5) // { index: 5, line: 2, column: 2 }

@@ -5,7 +5,7 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse a sequence of parsers and return all results as an array.
+ * Run parsers in order and return all their results as an array.
  *
  * @example
  * sequence(char('a'), char('b'), char('c'))('abc') // { ok: true, value: ['a', 'b', 'c'], index: 3 }

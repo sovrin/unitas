@@ -5,7 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse zero or more until terminator matches, leaving the terminator unconsumed.
+ * Parse zero or more occurrences until `terminator` matches, but do not consume
+ * it.
  *
  * @example
  * until(char('a'), char('b'))('aaab') // { ok: true, value: ['a', 'a', 'a'], index: 3 }

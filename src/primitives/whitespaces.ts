@@ -6,7 +6,7 @@ import { whitespace } from './whitespace';
 const parser = many1(whitespace);
 
 /**
- * Parse one or more whitespaces as a string.
+ * Parse one or more whitespace characters as a string.
  *
  * @example
  * whitespaces(' \t\nabc') // { ok: true, value: ' \t\n', index: 3 }

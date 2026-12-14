@@ -38,7 +38,7 @@ const parser = satisfy<LowercaseLetter>(
 );
 
 /**
- * Parse a single lowercase letter.
+ * Parse a single lowercase ASCII letter.
  *
  * @example
  * lowercase('abc') // { ok: true, value: 'a', index: 1 }

@@ -18,7 +18,7 @@ import { char, string, regex } from 'unitas/terminals';
 
 ### `abbreviation`
 
-Parse a word from a list, or an unambiguous start of one, and return the word as spelled in the list: with `todo`, `til` and `done` listed, `do` is `done`, while `t` could be either and fails. Common in command-style input. Reads the run of ASCII letters at the offset. An exact match wins, even when it also starts a longer word. Otherwise the run must be at least `minLength` long and start exactly one word. A failure names the words the run could have been, or the whole list. It does not check what follows the run; wrap it in `term` for that.
+Parse a word from a list, or an unambiguous start of one, and return the full word. An exact match wins; `minLength` sets the shortest start allowed and `ignoreCase` ignores case. It does not check what follows the word: wrap it in `term` for that.
 
 ```typescript
 abbreviation(['todo', 'til', 'done'])('do it'); // { ok: true, value: 'done', index: 2 }
@@ -30,7 +30,7 @@ abbreviation(['june', 'july'], { minLength: 3 })('ju'); // { ok: false, index: 0
 
 ### `caseless`
 
-Parse a specific string, ignoring case. The value is the string as written in the grammar, not as it appeared in the input, so `SELECT`, `select` and `Select` all come back the same and keep their literal type.
+Parse a specific string, ignoring case, and return it as written in the grammar.
 
 ```typescript
 caseless('select')('SELECT *'); // { ok: true, value: 'select', index: 6 }
@@ -47,7 +47,7 @@ char('A')('ABC'); // { ok: true, value: 'A', index: 1 }
 
 ### `charOf`
 
-Parse any character from a set.
+Parse any one character from a list.
 
 ```typescript
 charOf(['a', 'b', 'c'])('abc'); // { ok: true, value: 'a', index: 1 }
@@ -55,7 +55,7 @@ charOf(['a', 'b', 'c'])('abc'); // { ok: true, value: 'a', index: 1 }
 
 ### `groups`
 
-Parse with a regular expression and return its capture groups instead of the whole match, such as a date split into year, month and day. Matching is the same as `regex`.
+Parse with a regular expression and return its capture groups, such as a date's parts. Groups that did not take part are `null`. Matching works like `regex`.
 
 ```typescript
 groups(/(\d{4})-(\d{2})-(\d{2})/)('2026-10-02'); // { ok: true, value: ['2026', '10', '02'], index: 10 }
@@ -65,7 +65,7 @@ groups(/(\d+)/)('x'); // { ok: false, index: 0, expected: ['/(\\d+)/'] }
 
 ### `namedGroups`
 
-Parse with a regular expression and return its named capture groups. A pattern without named groups gives `{}`.
+Parse with a regular expression and return its named capture groups as an object. A pattern without named groups gives `{}`.
 
 ```typescript
 namedGroups(/(?<count>\d+)(?<unit>[dw])/)('3d'); // { ok: true, value: { count: '3', unit: 'd' }, index: 2 }
@@ -74,7 +74,7 @@ namedGroups(/(?<count>\d+)(?<unit>[dw])?/)('3'); // { ok: true, value: { count: 
 
 ### `noneOf`
 
-Parse any character not in the set, such as any character except a quote.
+Parse any one character not in a list, such as any character except a quote.
 
 ```typescript
 noneOf(['a', 'b', 'c'])('xyz'); // { ok: true, value: 'x', index: 1 }
@@ -82,7 +82,7 @@ noneOf(['a', 'b', 'c'])('xyz'); // { ok: true, value: 'x', index: 1 }
 
 ### `oneOf`
 
-Parse one string from a set of strings. The longest matching candidate wins, whatever order they are listed in, so `==` is read whole instead of stopping at `=`.
+Parse one string from a list, preferring the longest match. So `==` is read whole instead of stopping at `=`, whatever order they are listed in.
 
 ```typescript
 oneOf(['hello', 'hell', 'help'])('helpful'); // { ok: true, value: 'help', index: 4 }
@@ -92,7 +92,7 @@ oneOf(['+=', '+'])('+=1'); // { ok: true, value: '+=', index: 2 }
 
 ### `regex`
 
-Parse with a regular expression. The pattern is matched with the sticky flag at the current offset, so it is anchored by construction and never scans ahead. A leading `^` is redundant and is stripped — unless the pattern is multiline, where it asserts a line start and still carries meaning. Only the leading `^` is stripped: in `/^a|^b/` the second `^` still means start of input, so write `/^(?:a|b)/`.
+Parse with a regular expression, anchored at the current offset. A leading `^` is ignored unless the pattern is multiline, and the global flag throws. Only the first `^` is removed: write `/^(?:a|b)/`, not `/^a|^b/`.
 
 ```typescript
 regex(/^\w+/)('hello world'); // { ok: true, value: 'hello', index: 5 }
@@ -100,7 +100,7 @@ regex(/^\w+/)('hello world'); // { ok: true, value: 'hello', index: 5 }
 
 ### `satisfy`
 
-Parse a character satisfying a predicate.
+Parse one character that passes a predicate.
 
 ```typescript
 satisfy((c) => c === 'a')('abc'); // { ok: true, value: 'a', index: 1 }
@@ -116,7 +116,7 @@ string('hello')('hello world'); // { ok: true, value: 'hello', index: 5 }
 
 ### `stringOf`
 
-Parse first character that exists in string (like charOf but for a string).
+Parse any one character from a string of characters, like `charOf` with a string.
 
 ```typescript
 stringOf('abc')('abcdef'); // { ok: true, value: 'a', index: 1 }
@@ -124,7 +124,7 @@ stringOf('abc')('abcdef'); // { ok: true, value: 'a', index: 1 }
 
 ### `take`
 
-Take n characters.
+Parse exactly `count` characters, whatever they are.
 
 ```typescript
 take(3)('abcdef'); // { ok: true, value: 'abc', index: 3 }
@@ -132,15 +132,16 @@ take(3)('abcdef'); // { ok: true, value: 'abc', index: 3 }
 
 ### `takeWhile`
 
-Takes characters while the predicate returns true.
+Parse characters while a predicate holds. Never fails, and may match nothing.
 
 ```typescript
 takeWhile((c) => c !== 'x')('abcx'); // { ok: true, value: 'abc', index: 3 }
+takeWhile((c) => c !== 'x')('xyz'); // { ok: true, value: '', index: 0 }
 ```
 
 ### `token`
 
-Parses a string as a token, skipping trailing whitespace. Unlike word, it does not enforce word boundaries - useful for parsing strings that might be followed by any character.
+Parse a string and the whitespace after it, whatever follows. Unlike `word`, it also matches `let` at the start of `let1`.
 
 ```typescript
 token('let')('let x'); // { ok: true, value: 'let', index: 4 }
@@ -150,7 +151,7 @@ token('let')('let  x'); // { ok: true, value: 'let', index: 5 }
 
 ### `word`
 
-Parses a specific word and ensures it is not followed by word characters. Use this when parsing keywords that should not be part of a longer identifier.
+Parse a keyword and the whitespace after it, failing if a word character follows. So `let` matches in `let x` but not in `let1`.
 
 ```typescript
 word('let')('let x'); // { ok: true, value: 'let', index: 4 }

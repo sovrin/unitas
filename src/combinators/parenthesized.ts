@@ -4,7 +4,7 @@ import { surrounded } from '../combinators/surrounded';
 import { string } from '../terminals/string';
 
 /**
- * Parse content surrounded by parentheses.
+ * Parse content between `(` and `)`.
  *
  * @example
  * parenthesized(string('hi'))('(hi)') // { ok: true, value: 'hi', index: 4 }

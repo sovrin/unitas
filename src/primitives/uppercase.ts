@@ -38,7 +38,7 @@ const parser = satisfy<UppercaseLetter>(
 );
 
 /**
- * Parses a single uppercase letter.
+ * Parse a single uppercase ASCII letter.
  *
  * @example
  * uppercase('ABC') // { ok: true, value: 'A', index: 1 }

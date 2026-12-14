@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse unless condition is true (inverse of guard).
+ * Run a parser only when `condition` is false; otherwise succeed with `null`.
  *
  * @example
  * unless(false, string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }

@@ -7,7 +7,8 @@ const parser = map(regex(/-?\d+\.\d+/, 'float'), (match: string) =>
 );
 
 /**
- * Parse a floating point number.
+ * Parse a signed number with a decimal point, such as `-2.5`. A whole number
+ * like `12` fails: use `number` to accept either.
  *
  * @example
  * float('1.23') // { ok: true, value: 1.23, index: 4 }

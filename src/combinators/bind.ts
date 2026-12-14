@@ -2,7 +2,8 @@ import { create } from '../core/parser';
 import { type Parser } from '../core/parser';
 
 /**
- * Chain parsers where the second parser depends on the first result.
+ * Parse, then run a parser that depends on the result, such as a
+ * length-prefixed field.
  *
  * @example
  * bind(digits, (n) => take(n))('3abc') // { ok: true, value: 'abc', index: 4 }

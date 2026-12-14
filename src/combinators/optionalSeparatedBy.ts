@@ -5,10 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse items separated by a separator, allowing empty slots.
- *
- * A missing item before or between separators becomes `null`; an empty slot
- * after the last separator is dropped.
+ * Parse items separated by a separator, allowing empty slots. A missing item
+ * becomes `null`; an empty slot after the last separator is dropped.
  *
  * @example
  * optionalSeparatedBy(digits, char(','))('1,2') // { ok: true, value: [1, 2], index: 3 }

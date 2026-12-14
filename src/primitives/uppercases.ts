@@ -6,7 +6,7 @@ import { uppercase } from './uppercase';
 const parser = many1(uppercase);
 
 /**
- * Parse one or more uppercase letters as a string.
+ * Parse one or more uppercase ASCII letters as a string.
  *
  * @example
  * uppercases('ABCdef') // { ok: true, value: 'ABC', index: 3 }

@@ -5,7 +5,8 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse zero or more until terminator matches.
+ * Parse zero or more occurrences until `terminator` matches, and consume it
+ * too.
  *
  * @example
  * manyTill(char('a'), char('b'))('aaab') // { ok: true, value: ['a', 'a', 'a'], index: 4 }

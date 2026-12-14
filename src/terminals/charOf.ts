@@ -4,7 +4,7 @@ import { success } from '../core/success';
 import { type Char, type char } from './char';
 
 /**
- * Parse any character from a set.
+ * Parse any one character from a list.
  *
  * @example
  * charOf(['a', 'b', 'c'])('abc') // { ok: true, value: 'a', index: 1 }

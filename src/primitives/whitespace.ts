@@ -4,7 +4,7 @@ import { satisfy } from '../terminals/satisfy';
 const parser = satisfy<string>((c) => /\s/.test(c), 'whitespace');
 
 /**
- * Parses a single whitespace character.
+ * Parse a single whitespace character.
  *
  * @example
  * whitespace(' abc') // { ok: true, value: ' ', index: 1 }

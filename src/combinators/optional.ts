@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Make parser optional (return null on failure, without consuming input).
+ * Try a parser and return `null`, consuming nothing, when it does not match.
  *
  * @example
  * optional(string('hello'))('hello') // { ok: true, value: 'hello', index: 5 }

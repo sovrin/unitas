@@ -34,12 +34,9 @@ const guardLeftRecursion = <T>(
 };
 
 /**
- * Creates a recursive grammar where rules can reference each other.
- *
- * Each rule receives an object holding all rules of the grammar and looks them
- * up only when it runs, so rules may refer to one another by name without
- * forward declarations. Left-recursive rules are
- * reported by name rather than overflowing the stack.
+ * Create a set of parsers whose rules can refer to each other by name. Each
+ * rule receives all the rules, so none needs a forward declaration. A
+ * left-recursive rule is reported by name instead of overflowing the stack.
  *
  * @example
  * type Math = {

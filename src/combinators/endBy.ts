@@ -6,7 +6,7 @@ import { map } from './map';
 import { sequence } from './sequence';
 
 /**
- * Zero or more items separated and ending with terminator.
+ * Parse zero or more items, each followed by a terminator.
  *
  * @example
  * endBy(string('item'), char(';'))('item;item;item;') // { ok: true, value: ['item', 'item', 'item'], index: 15 }

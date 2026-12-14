@@ -3,11 +3,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Parse a specific string, ignoring case.
- *
- * The value is the string as written in the grammar, not as it appeared in
- * the input, so `SELECT`, `select` and `Select` all come back the same and
- * keep their literal type.
+ * Parse a specific string, ignoring case, and return it as written in the
+ * grammar.
  *
  * @example
  * caseless('select')('SELECT *') // { ok: true, value: 'select', index: 6 }

@@ -1,5 +1,5 @@
 /**
- * Join array elements into a string.
+ * Join an array's elements into a string.
  *
  * @example
  * join()([1, 2, 3]) // '123'

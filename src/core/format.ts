@@ -20,7 +20,7 @@ const describeExpected = (expected: readonly string[]): string => {
 };
 
 /**
- * Renders a parse failure as a source excerpt with a caret under the offset.
+ * Render a parse failure as a source excerpt with a caret under the offset.
  *
  * @example
  * format('a=1,b=x', 6, ['digit']) // "1:7 expected digit, found 'x'\n  1 | a=1,b=x\n    |       ^"

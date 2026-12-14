@@ -1,7 +1,8 @@
 import { create, type Parser } from './parser';
 
 /**
- * Defers parser creation, useful for recursive grammars.
+ * Defer creating a parser until it first runs, so it can refer to itself. For
+ * rules that refer to each other, use `grammar`.
  *
  * @example
  * lazy(() => char('a'))('abc') // { ok: true, value: 'a', index: 1 }

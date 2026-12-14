@@ -6,7 +6,8 @@ import { type Success } from '../core/success';
 import { separatedBy } from './separatedBy';
 
 /**
- * Parse one or more items separated by a separator.
+ * Parse one or more items separated by a separator, such as a comma-separated
+ * list.
  *
  * @example
  * separatedBy1(digits, char(','))('1,2,3') // { ok: true, value: [1, 2, 3], index: 5 }

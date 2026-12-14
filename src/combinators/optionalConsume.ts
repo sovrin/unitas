@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Consume input if the parser matches, discarding the result.
+ * Parse and ignore the value if it matches. Never fails.
  *
  * @example
  * optionalConsume(string('hi'))('hi there') // { ok: true, index: 2 }

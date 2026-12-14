@@ -18,7 +18,7 @@ import { pick, join, pipe } from 'unitas/utils';
 
 ### `filter`
 
-Exclude values from array.
+Remove the given values from an array. With `strict`, also remove falsy values.
 
 ```typescript
 filter([1, 2, 3])([1, 2, 3, 4, 5]); // [4, 5]
@@ -27,7 +27,7 @@ filter([1, 2], true)([1, false, 3]); // [3]
 
 ### `flatten`
 
-Flatten nested arrays.
+Flatten nested arrays by `depth` levels, one by default.
 
 ```typescript
 flatten()([1, [2, [3]]]); // [1, 2, [3]]
@@ -36,7 +36,7 @@ flatten(2)([1, [2, [3]]]); // [1, 2, 3]
 
 ### `join`
 
-Join array elements into a string.
+Join an array's elements into a string.
 
 ```typescript
 join()([1, 2, 3]); // '123'
@@ -54,7 +54,7 @@ pick(2, 4)(['a', 'b', 'c', 'd', 'e']); // ['c', 'e']
 
 ### `pipe`
 
-Pipe parser functions together: apply several functions in a row, each to the result of the one before.
+Apply several functions in a row, each to the result of the one before.
 
 ```typescript
 pipe(lexeme)(letters)('xyz   abc'); // { ok: true, value: 'xyz', index: 6 }

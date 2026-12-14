@@ -9,12 +9,8 @@ type Entry<T> = {
 };
 
 /**
- * Memoizes a parser so each offset is parsed at most once (packrat caching).
- *
- * The cache is keyed by offset and cleared whenever the parser is called with a
- * different input string. Each entry also stores what the parse expected, so a
- * cache hit contributes the same expectations to the error message as a fresh
- * parse would.
+ * Cache a parser's result per offset, so each offset is parsed at most once.
+ * This is packrat parsing; the cache is cleared when the input changes.
  *
  * @example
  * const memoDigits = memoize(digits);

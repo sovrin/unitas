@@ -4,7 +4,7 @@ import { string } from '../terminals/string';
 const parser = string('\r\n');
 
 /**
- * Parse CRLF line ending.
+ * Parse a CRLF line ending, `\r\n`.
  *
  * @example
  * crlf('\r\nabc') // { ok: true, value: '\r\n', index: 2 }

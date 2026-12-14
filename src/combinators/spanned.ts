@@ -10,9 +10,9 @@ import { success } from '../core/success';
 export type Spanned<T> = { value: T; start: number; end: number };
 
 /**
- * Keep where a value came from. Pass `start` to `locate`, `format` or
- * `ParseError` to point at it in the source later — for errors found after
- * parsing, such as an undeclared name.
+ * Keep where a parsed value came from, as `start` and `end` offsets. Pass
+ * `start` to `locate`, `format` or `ParseError` to point at it later, such as
+ * an undeclared name found after parsing.
  *
  * @example
  * spanned(digits)('42') // { ok: true, value: { value: 42, start: 0, end: 2 }, index: 2 }

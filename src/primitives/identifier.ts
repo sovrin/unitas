@@ -4,7 +4,9 @@ import { regex } from '../terminals/regex';
 const parser = regex(/[a-zA-Z_][a-zA-Z0-9_]*/, 'identifier');
 
 /**
- * Parse an identifier, such as a variable or function name — starts with letter or underscore, no leading digit, no hyphen.
+ * Parse an identifier: an ASCII letter or underscore, then letters, digits or
+ * underscores. Use it for a variable or function name; for names with hyphens,
+ * use `slug`.
  *
  * @example
  * identifier('variable_name') // { ok: true, value: 'variable_name', index: 13 }

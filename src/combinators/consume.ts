@@ -4,7 +4,7 @@ import { create } from '../core/parser';
 import { map } from './map';
 
 /**
- * Consume input but discard the result (return null), to ignore a parsed value.
+ * Parse and ignore the parsed value, returning `null`.
  *
  * @example
  * consume(string('hello'))('hello world') // { ok: true, value: null, index: 5 }

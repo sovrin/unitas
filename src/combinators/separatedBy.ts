@@ -5,13 +5,12 @@ import { type Result } from '../core/result';
 import { success } from '../core/success';
 
 /**
- * Parse zero or more items separated by a separator.
- *
- * A trailing separator is not consumed: if the separator matches but the item
- * after it does not, the list ends before the separator.
+ * Parse zero or more items separated by a separator, such as a comma-separated
+ * list. A trailing separator is left unconsumed.
  *
  * @example
  * separatedBy(digits, char(','))('1,2,3') // { ok: true, value: [1, 2, 3], index: 5 }
+ * separatedBy(digits, char(','))('1,2,') // { ok: true, value: [1, 2], index: 3 }
  */
 export const separatedBy = <T>(parser: Parser<T>, separator: Parser) => {
     return create<T[]>((input, index = 0, ctx) => {

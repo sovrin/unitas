@@ -6,7 +6,7 @@ import { digit } from './digit';
 const parser = many1(digit);
 
 /**
- * Parse one or more digits and return as a number.
+ * Parse one or more digits and return them as a number.
  *
  * @example
  * digits('123') // { ok: true, value: 123, index: 3 }

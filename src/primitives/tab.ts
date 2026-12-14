@@ -4,7 +4,7 @@ import { char } from '../terminals/char';
 const parser = char('\t');
 
 /**
- * Parse tab character.
+ * Parse a single tab character.
  *
  * @example
  * tab('\ttext') // { ok: true, value: '\t', index: 1 }

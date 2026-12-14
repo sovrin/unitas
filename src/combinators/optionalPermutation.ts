@@ -6,12 +6,7 @@ import { permutation } from './permutation';
 /**
  * Parse the given parsers in any order, each at most once, and never fail.
  * Members that did not match are `null`. Pass the parsers as arguments for a
- * tuple, or as one object for a result typed by key.
- *
- * The same as {@link permutation} with every member wrapped in `optional`:
- * parsing stops at the first point where none of the remaining members
- * consumes anything, a zero-width match does not use up a turn, and when two
- * members could match the same text, the one listed first wins.
+ * tuple, or as one object for a result keyed by name.
  *
  * @example
  * optionalPermutation(char('a'), char('b'), char('c'))('cab') // { ok: true, value: ['a', 'b', 'c'], index: 3 }

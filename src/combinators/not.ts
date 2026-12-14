@@ -6,11 +6,8 @@ import { create } from '../core/parser';
 import { success } from '../core/success';
 
 /**
- * Succeed if parser fails (without consuming input).
- *
- * The inner parser runs against an isolated context: its failure is the
- * expected outcome here, so reporting it would produce a misleading
- * expectation in the final message.
+ * Succeed with `null` when a parser does not match, consuming nothing. Use it
+ * to rule something out, such as a keyword where a name is expected.
  *
  * @example
  * not(string('hello'))('world') // { ok: true, value: null, index: 0 }

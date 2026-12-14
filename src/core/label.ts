@@ -4,12 +4,9 @@ import { context, record } from './context';
 import { create } from './parser';
 
 /**
- * Replaces the expectations of a parser with a single description.
- *
- * Only applies when the parser failed without consuming input: once it has
- * consumed input, its own error further along is more useful than the label.
- * The labelled parser runs against a separate context, so the expectations of
- * the parsers inside it do not leak into the message.
+ * Replace a parser's expectations with one description, such as `number`. It
+ * applies only when the parser fails without consuming input: past that point,
+ * the inner error is more precise.
  *
  * @example
  * label(char('x'), 'letter x')('') // { ok: false, index: 0, expected: ['letter x'] }

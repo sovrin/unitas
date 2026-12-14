@@ -6,7 +6,7 @@ import { exactly } from './exactly';
 import { many } from './many';
 
 /**
- * Parse at least n occurrences.
+ * Parse at least `n` occurrences of a parser.
  *
  * @example
  * manyAtLeast(char('a'), 2)('aaa') // { ok: true, value: ['a', 'a', 'a'], index: 3 }
