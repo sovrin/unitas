@@ -1230,21 +1230,25 @@ textarea.field {
 
 /* Code */
 
+/* The button sits beside the command, not over it, so a long command scrolls clear of it. */
 .code-block {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin-bottom: 1rem;
-}
-
-.code-block pre {
-    padding: 1rem 5.5rem 1rem 1rem;
+    padding-right: 0.6rem;
     background: var(--surface);
     border-radius: var(--radius);
 }
 
+.code-block pre {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem;
+}
+
 .code-block .button {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
+    flex: none;
 }
 
 .code-frame {
@@ -1419,6 +1423,7 @@ textarea.field {
     font-size: 1.2rem;
     color: var(--muted);
     max-width: 34ch;
+    text-wrap: pretty;
 }
 
 /* Muted grey drops below 4.5:1 over the light teal field; size alone keeps it under the headline. */
@@ -1563,8 +1568,13 @@ textarea.field {
     margin: auto 0 0;
 }
 
-.cell-agents .code-block pre {
+.cell-agents .code-block {
     background: var(--bg);
+}
+
+/* The block paints the fill; .cell pre would paint a second one inside it. */
+.cell-agents .code-block pre {
+    background: none;
 }
 
 /* Function finder */
@@ -2183,9 +2193,10 @@ textarea.field {
     text-align: center;
 }
 
+/* Loud enough to close the page, never louder than the hero headline. */
 .cta h2 {
-    font-size: clamp(2.5rem, 6vw, 5.5rem);
-    letter-spacing: -0.045em;
+    font-size: clamp(1.75rem, 2vw + 1.5rem, 3.5rem);
+    letter-spacing: -0.04em;
     margin-bottom: 2rem;
 }
 
@@ -2863,8 +2874,8 @@ textarea.field {
 .build-code,
 .examples-code,
 .cell pre,
-.code-block pre,
-.cell-agents .code-block pre {
+.code-block,
+.cell-agents .code-block {
     background: var(--glass-inset);
 }
 
@@ -3023,8 +3034,8 @@ kbd {
     .build-code,
     .examples-code,
     .cell pre,
-    .code-block pre,
-    .cell-agents .code-block pre,
+    .code-block,
+    .cell-agents .code-block,
     .field,
     .ai-switch:not(.search-ai) {
         background: var(--surface);
