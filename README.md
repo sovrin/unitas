@@ -552,7 +552,7 @@ Take parsers, return a new parser. **71** exports — [full reference →][api-c
 | [`surrounded`][combinators-surrounded]                   | Parse content between two delimiters, or between two of the same delimiter.              |
 | [`term`][combinators-term]                               | Run a parser that must end at whitespace or the end of input, then skip the whitespace.  |
 | [`trace`][combinators-trace]                             | Log every attempt of a parser without changing its result.                               |
-| [`unless`][combinators-unless]                           | Run a parser only when `condition` is false; otherwise succeed with `null`.              |
+| [`unless`][combinators-unless]                           | Run a parser only when `condition` is false; otherwise fail without consuming input.     |
 | [`until`][combinators-until]                             | Parse zero or more occurrences until `terminator` matches, but do not consume it.        |
 | [`validate`][combinators-validate]                       | Check a parsed value with a predicate, such as a range, and fail when it does not hold.  |
 | [`value`][combinators-value]                             | Replace a parsed value with a constant.                                                  |

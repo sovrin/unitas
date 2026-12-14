@@ -12,7 +12,7 @@ import { create } from '../core/parser';
  * guard(false, string('hello'))('hello') // { ok: false, index: 0, expected: [] }
  */
 export const guard = <T>(condition: boolean, parser: Parser<T>) => {
-    return create<T | null>((input, index = 0, ctx) => {
+    return create<T>((input, index = 0, ctx) => {
         if (!condition) {
             return failure(ctx, index);
         }

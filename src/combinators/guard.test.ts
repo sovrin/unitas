@@ -13,7 +13,7 @@ describe('guard', () => {
         const parser = guard(true, parser1);
         const result = parser('AAA');
 
-        assertSuccess<'A' | null>(result, 'A', 1);
+        assertSuccess<'A'>(result, 'A', 1);
     });
 
     it('should fail when condition is false', () => {
@@ -21,7 +21,7 @@ describe('guard', () => {
         const parser = guard(false, parser1);
         const result = parser('BBB');
 
-        assertFailure<'A' | null>(result);
+        assertFailure<'A'>(result);
     });
 
     it('should propagate parser failure when condition is true but parser fails', () => {
@@ -29,6 +29,6 @@ describe('guard', () => {
         const parser = guard(true, parser1);
         const result = parser('BBB');
 
-        assertFailure<'A' | null>(result);
+        assertFailure<'A'>(result);
     });
 });

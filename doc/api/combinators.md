@@ -585,11 +585,11 @@ lines; // ['num @0 "12" → ok 12 @2']
 
 ### `unless`
 
-Run a parser only when `condition` is false; otherwise succeed with `null`.
+Run a parser only when `condition` is false; otherwise fail without consuming input. The opposite of `guard`.
 
 ```typescript
 unless(false, string('hello'))('hello'); // { ok: true, value: 'hello', index: 5 }
-unless(true, string('hello'))('hello'); // { ok: true, value: null, index: 0 }
+unless(true, string('hello'))('hello'); // { ok: false, index: 0, expected: [] }
 ```
 
 ### `until`

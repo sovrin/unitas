@@ -560,11 +560,11 @@ describe('examples from source', () => {
             expect(result1).toEqual(['num @0 "12" → ok 12 @2']);
         });
 
-        it('unless: Run a parser only when `condition` is false; otherwise succeed with `null`.', () => {
+        it('unless: input. The opposite of `guard`.', () => {
             const result0 = unless(false, string('hello'))('hello');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
             const result1 = unless(true, string('hello'))('hello');
-            expect(result1).toEqual({ ok: true, value: null, index: 0 });
+            expect(result1).toEqual({ ok: false, index: 0, expected: [] });
         });
 
         it('until: it.', () => {
