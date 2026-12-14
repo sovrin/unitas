@@ -21,6 +21,7 @@ npm run generate:index    # regenerate all index.ts barrel files from source
 npm run generate:readme   # regenerate README.md and doc/api/*.md from JSDoc examples
 npm run test:extract      # extract JSDoc @examples from .js files into test/examples.test.ts
 npm run eval:mcp          # score how well the MCP server's find/describe pick the right export
+npm run bench             # run the benchmarks in bench/ (vitest bench)
 ```
 
 Run a single test file:
@@ -88,3 +89,18 @@ Parsers read `input` from an offset and never slice it, so a position stays mean
 - `src/**/*.test.ts` — unit tests co-located with source (vitest, typecheck enabled)
 - `test/examples.test.ts` — generated from README examples, do not edit by hand
 - `src/core/propagation.test.ts` — guards that every parser call site forwards `ctx`; covers new files automatically
+
+### Benchmarks (`bench/`)
+
+`bench/*.bench.ts` run with `vitest bench`, separate from `npm test`, and import from `src/`, so no build is needed. Real grammars (JSON, arithmetic, CSV) run at ~100 B, 10 KB and 1 MB from seeded inputs; `micro.bench.ts` compares single combinators, `failure.bench.ts` the cost of `ctx` and error reporting.
+
+Every case asserts its result before it is timed, so a parser that fails early cannot show up as fast — keep that guard when adding one.
+
+Compare a change against master (results are machine-specific, `bench/*.json` is gitignored):
+
+```bash
+npm run bench -- --outputJson bench/baseline.json   # on master
+npm run bench -- --compare bench/baseline.json      # on your branch
+```
+
+Run-to-run noise reaches ~1.4× on the smallest cases; trust only large differences. `tsconfig.json` covers `src/` only, so the bench files are not typechecked by any script.

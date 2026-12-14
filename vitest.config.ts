@@ -14,5 +14,8 @@ export default defineConfig({
             include: ['src/**/*.test.ts'],
         },
         include: ['src/**/*.test.ts', 'test/*.test.ts'],
+        benchmark: {
+            include: ['bench/*.bench.ts'],
+        },
     },
 });
