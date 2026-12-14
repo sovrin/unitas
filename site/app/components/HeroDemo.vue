@@ -8,7 +8,7 @@ const hues = leafHues(config.code);
     <div class="demo">
         <pre class="demo-code"><HighlightedCode :code="config.code" /></pre>
         <div class="demo-io">
-            <label for="demo-input">Try your own settings</label>
+            <label for="demo-input">Try your own commit message</label>
             <ParsedField
                 id="demo-input"
                 v-model="input"

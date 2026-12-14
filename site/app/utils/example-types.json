@@ -1,6 +1,18 @@
 {
-  "vjatja": {
-    "type": "Parser<string[]>",
+  "6vkhwq": {
+    "type": "Parser<\"feat\" | \"fix\" | \"docs\" | \"refactor\">",
+    "from": "compiler"
+  },
+  "17zoc3h": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "y5347j": {
+    "type": "Parser<boolean>",
+    "from": "compiler"
+  },
+  "1amywmf": {
+    "type": "Parser<string>",
     "from": "compiler"
   },
   "1r18dlg": {
@@ -54,6 +66,10 @@
   "14v2s26": {
     "type": "Parser<number>",
     "from": "sample"
+  },
+  "vjatja": {
+    "type": "Parser<string[]>",
+    "from": "compiler"
   },
   "1e9uro1": {
     "type": "Parser<string>",
@@ -163,24 +179,12 @@
     "type": "Parser<string>",
     "from": "compiler"
   },
-  "1678yx5": {
+  "1ky5ylb": {
     "type": "Parser<string>",
     "from": "compiler"
   },
-  "17zoc3h": {
+  "1qt6ubg": {
     "type": "Parser<string>",
-    "from": "compiler"
-  },
-  "y5347j": {
-    "type": "Parser<boolean>",
-    "from": "compiler"
-  },
-  "1amywmf": {
-    "type": "Parser<string>",
-    "from": "compiler"
-  },
-  "v0wxqp": {
-    "type": "Parser<[string, string, boolean, string]>",
     "from": "compiler"
   },
   "1ywqdah": {

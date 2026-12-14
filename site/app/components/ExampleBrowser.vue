@@ -5,7 +5,7 @@ const FEATURED = [
     'CSV row',
     'URL',
     'Log line',
-    'Commit message',
+    'Markdown link',
     'Trace',
 ];
 const shown = examples.filter((item) => FEATURED.includes(item.title));
