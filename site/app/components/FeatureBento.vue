@@ -7,6 +7,7 @@ const definition = config.code.replace(
     'map(many(pair), Object.fromEntries)',
     'const config = map(many(pair), Object.fromEntries);',
 );
+const call = `parse(config, \`${broken.replace(/\n/g, '\\n')}\`)`;
 
 const typed = `sequence(
   identifier,
@@ -44,7 +45,7 @@ const counts = catalogModules.map((module) => ({
                 ><HighlightedCode :code="definition" /></pre>
                 <pre
                     class="cell-code"
-                ><code>parse(config, `{{ broken.replace(/\n/g, '\\n') }}`)</code></pre>
+                ><HighlightedCode :code="call" :context="definition" /></pre>
                 <pre class="cell-out"><code>{{ failure }}</code></pre>
             </article>
             <article class="cell cell-types">
