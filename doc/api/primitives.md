@@ -89,6 +89,7 @@ Parse a line ending: `\n`, `\r\n` or the end of input.
 
 ```typescript
 eol('\nabc'); // { ok: true, value: '\n', index: 1 }
+eol(''); // { ok: true, value: '', index: 0 }
 ```
 
 ### `float`
@@ -144,6 +145,7 @@ Parse a single ASCII letter.
 
 ```typescript
 letter('abc'); // { ok: true, value: 'a', index: 1 }
+letter('é'); // { ok: false, index: 0, expected: ['letter'] }
 ```
 
 ### `letters`
@@ -160,6 +162,7 @@ Parse the rest of the current line, without its line break. Never fails: an empt
 
 ```typescript
 line('hello\nworld'); // { ok: true, value: 'hello', index: 5 }
+line('\nnext'); // { ok: true, value: '', index: 0 }
 ```
 
 ### `lowercase`
@@ -228,6 +231,7 @@ Parse everything left in the input. Never fails: at the end it gives `''`.
 
 ```typescript
 rest('abc'); // { ok: true, value: 'abc', index: 3 }
+rest(''); // { ok: true, value: '', index: 0 }
 ```
 
 ### `slug`

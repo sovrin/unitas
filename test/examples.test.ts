@@ -197,6 +197,8 @@ describe('examples from source', () => {
                 value: ['a', 'a', 'a'],
                 index: 3,
             });
+            const result1 = many(char('a'))('bcd');
+            expect(result1).toEqual({ ok: true, value: [], index: 0 });
         });
 
         it('many1: Parse one or more occurrences of a parser.', () => {
@@ -453,6 +455,8 @@ describe('examples from source', () => {
         it('separatedBy: list. A trailing separator is left unconsumed.', () => {
             const result0 = separatedBy(digits, char(','))('1,2,3');
             expect(result0).toEqual({ ok: true, value: [1, 2, 3], index: 5 });
+            const result1 = separatedBy(digits, char(','))('1,2,');
+            expect(result1).toEqual({ ok: true, value: [1, 2], index: 3 });
         });
 
         it('separatedBy1: list.', () => {
@@ -795,6 +799,8 @@ describe('examples from source', () => {
         it('eol: Parse a line ending: `\\n`, `\\r\\n` or the end of input.', () => {
             const result0 = eol('\nabc');
             expect(result0).toEqual({ ok: true, value: '\n', index: 1 });
+            const result1 = eol('');
+            expect(result1).toEqual({ ok: true, value: '', index: 0 });
         });
 
         it('float: like `12` fails: use `number` to accept either.', () => {
@@ -855,6 +861,12 @@ describe('examples from source', () => {
         it('letter: Parse a single ASCII letter.', () => {
             const result0 = letter('abc');
             expect(result0).toEqual({ ok: true, value: 'a', index: 1 });
+            const result1 = letter('é');
+            expect(result1).toEqual({
+                ok: false,
+                index: 0,
+                expected: ['letter'],
+            });
         });
 
         it('letters: Parse one or more ASCII letters as a string.', () => {
@@ -869,6 +881,8 @@ describe('examples from source', () => {
         it("line: empty line gives `''`.", () => {
             const result0 = line('hello\nworld');
             expect(result0).toEqual({ ok: true, value: 'hello', index: 5 });
+            const result1 = line('\nnext');
+            expect(result1).toEqual({ ok: true, value: '', index: 0 });
         });
 
         it('lowercase: Parse a single lowercase ASCII letter.', () => {
@@ -921,6 +935,8 @@ describe('examples from source', () => {
         it("rest: Parse everything left in the input. Never fails: at the end it gives `''`.", () => {
             const result0 = rest('abc');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
+            const result1 = rest('');
+            expect(result1).toEqual({ ok: true, value: '', index: 0 });
         });
 
         it('slug: digit.', () => {
@@ -1091,6 +1107,8 @@ describe('examples from source', () => {
         it('takeWhile: Parse characters while a predicate holds. Never fails, and may match nothing.', () => {
             const result0 = takeWhile((c) => c !== 'x')('abcx');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
+            const result1 = takeWhile((c) => c !== 'x')('xyz');
+            expect(result1).toEqual({ ok: true, value: '', index: 0 });
         });
 
         it('token: it also matches `let` at the start of `let1`.', () => {

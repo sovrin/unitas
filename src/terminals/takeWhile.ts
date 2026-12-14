@@ -6,6 +6,7 @@ import { success } from '../core/success';
  *
  * @example
  * takeWhile((c) => c !== 'x')('abcx') // { ok: true, value: 'abc', index: 3 }
+ * takeWhile((c) => c !== 'x')('xyz') // { ok: true, value: '', index: 0 }
  */
 export const takeWhile = (predicate: (char: string) => boolean) => {
     return create<string>((input, index = 0) => {

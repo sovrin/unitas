@@ -9,5 +9,6 @@ const parser = takeWhile((c) => c !== '\n' && c !== '\r');
  *
  * @example
  * line('hello\nworld') // { ok: true, value: 'hello', index: 5 }
+ * line('\nnext') // { ok: true, value: '', index: 0 }
  */
 export const line = create<string>(parser);

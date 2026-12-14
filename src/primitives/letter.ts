@@ -15,6 +15,7 @@ const parser = satisfy<Letter>((c) => /[a-zA-Z]/.test(c), 'letter');
  *
  * @example
  * letter('abc') // { ok: true, value: 'a', index: 1 }
+ * letter('é') // { ok: false, index: 0, expected: ['letter'] }
  */
 export function letter<S extends `${Letter}${string}`>(
     input: S,

@@ -10,6 +10,7 @@ import { success } from '../core/success';
  *
  * @example
  * separatedBy(digits, char(','))('1,2,3') // { ok: true, value: [1, 2, 3], index: 5 }
+ * separatedBy(digits, char(','))('1,2,') // { ok: true, value: [1, 2], index: 3 }
  */
 export const separatedBy = <T>(parser: Parser<T>, separator: Parser) => {
     return create<T[]>((input, index = 0, ctx) => {

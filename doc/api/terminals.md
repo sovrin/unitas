@@ -136,6 +136,7 @@ Parse characters while a predicate holds. Never fails, and may match nothing.
 
 ```typescript
 takeWhile((c) => c !== 'x')('abcx'); // { ok: true, value: 'abc', index: 3 }
+takeWhile((c) => c !== 'x')('xyz'); // { ok: true, value: '', index: 0 }
 ```
 
 ### `token`

@@ -237,6 +237,7 @@ Parse zero or more occurrences of a parser. Never fails.
 
 ```typescript
 many(char('a'))('aaa'); // { ok: true, value: ['a', 'a', 'a'], index: 3 }
+many(char('a'))('bcd'); // { ok: true, value: [], index: 0 }
 ```
 
 ### `many1`
@@ -475,6 +476,7 @@ Parse zero or more items separated by a separator, such as a comma-separated lis
 
 ```typescript
 separatedBy(digits, char(','))('1,2,3'); // { ok: true, value: [1, 2, 3], index: 5 }
+separatedBy(digits, char(','))('1,2,'); // { ok: true, value: [1, 2], index: 3 }
 ```
 
 ### `separatedBy1`
