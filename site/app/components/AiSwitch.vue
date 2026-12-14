@@ -90,8 +90,8 @@ const toggle = () =>
                 <div>
                     <dt>What changes</dt>
                     <dd>
-                        Search matches by meaning, not just by words: "sum
-                        numbers while parsing" finds <code>fold</code>.
+                        Search also matches by meaning: "sum numbers while
+                        parsing" finds <code>fold</code>.
                     </dd>
                 </div>
                 <div>

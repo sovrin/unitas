@@ -58,7 +58,7 @@ const { version } = useRuntimeConfig().public;
             </div>
             <p class="footer-base">
                 <span>MIT licensed.</span>
-                <span>ESM only, zero dependencies.</span>
+                <span>ESM only, no dependencies.</span>
             </p>
             <span class="footer-mark" aria-hidden="true">unitas</span>
         </div>

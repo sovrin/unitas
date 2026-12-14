@@ -4,7 +4,7 @@
 
 <img src="https://raw.githubusercontent.com/sovrin/unitas/master/doc/logo.svg" height="64" align="right" alt="">
 
-**Composing parsers into a unified whole.** A lightweight, TypeScript-first parser combinator library — write small parsers, combine them into big ones, get typed results back.
+**Composing parsers into a unified whole.** A TypeScript-first parser combinator library: write small parsers, combine them into big ones and get typed results back.
 
 [![npm version](https://img.shields.io/npm/v/unitas)](https://www.npmjs.com/package/unitas)
 [![Coverage](https://coveralls.io/repos/github/sovrin/unitas/badge.svg?branch=master)](https://coveralls.io/github/sovrin/unitas?branch=master)
@@ -31,11 +31,11 @@ run(csv.row, 'a,b,c'); // ['a', 'b', 'c']
 run(csv.row, '"a,b",c'); // ['a,b', 'c']
 ```
 
-- **Zero dependencies**, ESM-only, fully typed
-- **Tree-shakeable** — five entry points, import only what you touch
-- **<$total> composable exports** — grouped by what they do, indexed below
-- **Mutual recursion out of the box** via `grammar`, no forward declarations
-- **Errors that point at the problem** — line, column and what was expected
+- No dependencies, ESM only, typed throughout.
+- Five entry points, so a bundler only pulls in what you import.
+- <$total> exports, grouped by what they do and [indexed below](#api-index).
+- `grammar` lets rules refer to each other, and to themselves, without forward declarations.
+- Errors give the line, the column and what was expected there.
 
 > **Note:** This library is in active development. The API may change before v1.0.0.
 
@@ -54,17 +54,17 @@ run(csv.row, '"a,b",c'); // ['a,b', 'c']
 
 Nothing is re-exported across entry points, so your bundler only ever sees what you import. Code shared between them ships once, however many you import from.
 
-| Import from          | Contains                                                           |
-| -------------------- | ------------------------------------------------------------------ |
-| `unitas`             | Types, `success`/`failure`, `run`, `grammar`, `lazy`, `memoize`    |
-| `unitas/terminals`   | Factories that match input directly — `char`, `string`, `regex`, … |
-| `unitas/primitives`  | Ready-made parsers — `digit`, `letters`, `whitespace`, …           |
-| `unitas/combinators` | Parsers that take parsers — `map`, `choice`, `sequence`, `many`, … |
-| `unitas/utils`       | Helpers for `map` callbacks — `pick`, `join`, `pipe`, …            |
+| Import from          | Contains                                                          |
+| -------------------- | ----------------------------------------------------------------- |
+| `unitas`             | Types, `success`/`failure`, `run`, `grammar`, `lazy`, `memoize`   |
+| `unitas/terminals`   | Factories that match input directly: `char`, `string`, `regex`, … |
+| `unitas/primitives`  | Ready-made parsers: `digit`, `letters`, `whitespace`, …           |
+| `unitas/combinators` | Parsers that take parsers: `map`, `choice`, `sequence`, `many`, … |
+| `unitas/utils`       | Helpers for `map` callbacks: `pick`, `join`, `pipe`, …            |
 
 ## Which function do I need?
 
-The library is broad on purpose: each function does one small thing, so grammars read like the format they parse. This table is the fastest way in — start from the intent, then look the name up in the [API index](#api-index).
+The library is broad on purpose: each function does one small thing, so grammars read like the format they parse. This table is the fastest way in: find what you want to do, then look the name up in the [API index](#api-index).
 
 ### Matching a single thing
 
@@ -82,7 +82,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | a keyword not glued to more word characters               | `word`                                                                                     |
 | a word that must end at whitespace or the end of input    | `term`                                                                                     |
 | a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
-| a value — no need to build it                             | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
+| a value, without building it yourself                     | `number`, `integer`, `float`, `bool`, `identifier`, `slug`, `line`, `rest`                 |
 | a character class                                         | `letter`, `digit`, `alphaNum`, `hexDigit`, `octDigit`, `lowercase`, `uppercase`, `anyChar` |
 | whitespace or a line break                                | `whitespace`, `space`, `tab`, `nl`, `crlf`, `eol`, `eof`                                   |
 
@@ -159,7 +159,7 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### The `Parser` type
 
-A `Parser<T>` reads `input` from an offset and returns a `Result<T>`. That is the whole abstraction — everything else in this library either produces one or wraps one. Both extra arguments are optional, so a parser can still be called with just an input.
+A `Parser<T>` reads `input` from an offset and returns a `Result<T>`. That is the whole abstraction: everything else in this library either produces one or wraps one. Both extra arguments are optional, so a parser can still be called with just an input.
 
 ```typescript
 type Parser<T> = (input: string, index?: number, ctx?: Context) => Result<T>;
@@ -167,7 +167,7 @@ type Parser<T> = (input: string, index?: number, ctx?: Context) => Result<T>;
 
 Parsers never slice the input. They pass the same string down and move an integer instead, which is what lets an error know where in the original source it happened.
 
-`ctx` is the parse context, created by `run` and `parse`. It is where error information accumulates — see [Error reporting](#error-reporting). If you write your own combinator, pass it on to every parser you call.
+`ctx` is the parse context, created by `run` and `parse`. It collects what each failed parser expected, for the error message (see [Error reporting](#error-reporting)). If you write your own combinator, pass it on to every parser you call.
 
 ### The `Result` type
 
@@ -195,7 +195,7 @@ type Result<T> = Success<T> | Failure;
 
 Combinators hand every alternative the same offset they started with, so a branch that fails can never leave the cursor moved. `choice(a, b)` always offers `b` the same starting offset, however far `a` got.
 
-If you are coming from Parsec, this is why there is no `try`/`attempt` here — backtracking is unconditional, so there is nothing to opt into. What a failed branch _does_ leave behind is its expectation, recorded in the parse context at the offset it reached, so a later error can still mention it.
+If you are coming from Parsec, this is why there is no `try`/`attempt` here: backtracking is unconditional, so there is nothing to opt into. What a failed branch _does_ leave behind is its expectation, recorded in the parse context at the offset it reached, so a later error can still mention it.
 
 ### Writing one by hand
 
@@ -230,7 +230,7 @@ const twice = <T>(parser: Parser<T>) =>
 
 ### Grammars
 
-`grammar` hands every rule a proxy `p`, so rules can reference each other — including themselves — without forward declarations or `lazy` boilerplate.
+`grammar` hands every rule a proxy `p`, so rules can refer to each other (and to themselves) without forward declarations or `lazy`.
 
 ```typescript
 import { grammar, run } from 'unitas';
@@ -314,7 +314,7 @@ run(label(pair, 'a key=value pair'), '!!!');
 
 ## More examples
 
-**JSON value** — a tagged union of scalars
+**JSON value**: a tagged union of scalars
 
 ```typescript
 import { grammar, run } from 'unitas';
@@ -336,7 +336,7 @@ run(json.value, 'true'); // true
 run(json.value, 'null'); // null
 ```
 
-**Query string** — separated pairs folded into an object
+**Query string**: separated pairs folded into an object
 
 ```typescript
 import { grammar, run } from 'unitas';
@@ -364,7 +364,7 @@ const query = grammar<Query>({
 run(query.params, 'foo=bar&baz=qux'); // { foo: 'bar', baz: 'qux' }
 ```
 
-**INI section** — a header plus an entry, with the punctuation dropped
+**INI section**: a header plus an entry, with the punctuation dropped
 
 ```typescript
 import { grammar, run } from 'unitas';
@@ -457,9 +457,9 @@ The rest, in full:
 | `match`'s `failure: (error) => …`  | `failure: (index, expected) => …`                               |
 | `position` → remaining length      | `position` → offset from the start                              |
 | `label(p, 'x')` → `'expected x'`   | `label(p, 'x')` → `expected: ['x']`, only when nothing consumed |
-| `regex(/^\w+/)`                    | same, but sticky — a leading `^` is stripped unless multiline   |
+| `regex(/^\w+/)`                    | same, but sticky; a leading `^` is stripped unless multiline    |
 | `oneOf` → first listed match wins  | longest match wins, whatever the order                          |
-| `literal` — `[a-zA-Z0-9_-]+`       | `slug` — hyphens only between characters, letters of any script |
+| `literal`: `[a-zA-Z0-9_-]+`        | `slug`: hyphens only between characters, letters of any script  |
 
 New in this release: `parse` (non-throwing), `ParseError`, `locate`, `format`, `operators` (expression parsing from a precedence table), `trace` (debug logging), `caseless`, `permutation`, `optionalPermutation`, `spanned`, `refine`, `term`, `groups`, `namedGroups`, `abbreviation`, and `context`/`record` for hand-written parsers. `memoize` is now keyed by offset rather than by the remaining input, so its cache entries are cheap and are dropped when a different input is parsed. Left-recursive `grammar` rules now throw a named error instead of overflowing the stack.
 

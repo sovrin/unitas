@@ -4,7 +4,7 @@
 
 [← README](../../README.md) · [Core](./core.md) · **Terminals** · [Primitives](./primitives.md) · [Combinators](./combinators.md) · [Utils](./utils.md)
 
-Terminals are the leaves of a grammar. They do not take other parsers — they inspect the input string themselves. Each one is a factory: call it with what you want to match and it hands back a `Parser`.
+Terminals are the leaves of a grammar. They take no other parsers; they read the input string themselves. Each one is a factory: call it with what you want to match and it hands back a `Parser`.
 
 ```typescript
 import { char, string, regex } from 'unitas/terminals';

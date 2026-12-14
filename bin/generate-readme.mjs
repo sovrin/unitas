@@ -48,7 +48,7 @@ const MODULES = [
         entry: 'unitas/terminals',
         imports: 'char, string, regex',
         tagline: 'Factories that match the input string directly.',
-        intro: 'Terminals are the leaves of a grammar. They do not take other parsers — they inspect the input string themselves. Each one is a factory: call it with what you want to match and it hands back a `Parser`.',
+        intro: 'Terminals are the leaves of a grammar. They take no other parsers; they read the input string themselves. Each one is a factory: call it with what you want to match and it hands back a `Parser`.',
     },
     {
         key: 'primitives',
