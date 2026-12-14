@@ -2,7 +2,7 @@
 
 # unitas
 
-<img src="https://raw.githubusercontent.com/sovrin/unitas/master/doc/logo.png" height="64" align="right" alt="">
+<img src="https://raw.githubusercontent.com/sovrin/unitas/master/doc/logo.svg" height="64" align="right" alt="">
 
 **Composing parsers into a unified whole.** A lightweight, TypeScript-first parser combinator library — write small parsers, combine them into big ones, get typed results back.
 
@@ -90,16 +90,16 @@ Most primitives come in a singular and a plural form: `letter` matches one, `let
 
 ### Repeating
 
-| I want to…                                | Reach for                                             |
-| ----------------------------------------- | ----------------------------------------------------- |
-| repeat zero or more / one or more times   | `many`, `many1`                                       |
-| repeat a bounded number of times          | `exactly`, `manyAtLeast`, `manyAtMost`, `manyBetween` |
-| repeat with a separator between items     | `separatedBy`, `separatedBy1`, `optionalSeparatedBy`  |
-| …and allow a trailing separator           | `separatedEndBy`, `separatedEndBy1`                   |
-| …where every item ends with the separator | `endBy`, `endBy1`, `interleaved`                      |
-| repeat until something else shows up      | `manyTill`, `until`, `separatedUntil`                 |
-| repeat but throw the values away          | `skip`, `skipMany`, `skipMany1`                       |
-| reduce the repetitions as I go            | `fold`, `fold1`, `foldRight`, `foldRight1`            |
+| I want to…                                                      | Reach for                                             |
+| --------------------------------------------------------------- | ----------------------------------------------------- |
+| repeat zero or more / one or more times                         | `many`, `many1`                                       |
+| repeat a bounded number of times                                | `exactly`, `manyAtLeast`, `manyAtMost`, `manyBetween` |
+| repeat with a separator between items                           | `separatedBy`, `separatedBy1`, `optionalSeparatedBy`  |
+| …and allow a trailing separator                                 | `separatedEndBy`, `separatedEndBy1`                   |
+| …where every item ends with the separator                       | `endBy`, `endBy1`, `interleaved`                      |
+| repeat until something else shows up                            | `manyTill`, `until`, `separatedUntil`                 |
+| repeat but throw the values away                                | `skip`, `skipMany`, `skipMany1`                       |
+| reduce the repetitions as I go: a sum, a count, a running total | `fold`, `fold1`, `foldRight`, `foldRight1`            |
 
 ### Choosing and branching
 
