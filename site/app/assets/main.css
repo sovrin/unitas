@@ -7,8 +7,10 @@
     --accent: #0f766e;
     --on-accent: #f8fffe;
     /* Shape: page surfaces use --radius, anything nested in a surface --radius-sm,
-       inline marks (code, kbd) --radius-xs, controls are pills. */
+       inline marks (code, kbd) --radius-xs, controls --radius-control. Pills only where
+       the shape is round by nature or nested in a round bar: the header, switches, progress. */
     --radius: 12px;
+    --radius-control: 10px;
     --radius-sm: 8px;
     --radius-xs: 4px;
     --pill: 999px;
@@ -65,44 +67,40 @@
     --display: 'Outfit Variable', 'Geist Variable', system-ui, sans-serif;
     --sans: 'Geist Variable', system-ui, sans-serif;
     --mono: 'Geist Mono Variable', ui-monospace, monospace;
-    color-scheme: light dark;
+    color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #0c0c0e;
-        --surface: #17171a;
-        --text: #ececee;
-        --muted: #a1a1aa;
-        --line: #2a2a2f;
-        --accent: #2dd4bf;
-        --on-accent: #042f2e;
-        --hue-0: #2dd4bf;
-        --hue-1: #fbbf24;
-        --hue-2: #c4b5fd;
-        --hue-3: #fda4af;
-        --hue-4: #93c5fd;
-        --hue-5: #86efac;
-        --glass-edge: color-mix(in srgb, white 9%, transparent);
-        /* On a dark page a shadow only reads near-black and much denser. */
-        --shadow-ink: #000;
-        --shadow-control: 0 1px 2px
-            color-mix(in srgb, var(--shadow-ink) 40%, transparent);
-        --shadow-float:
-            0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent),
-            0 10px 24px -8px
-                color-mix(in srgb, var(--shadow-ink) 55%, transparent);
-        --shadow-panel:
-            0 1px 2px color-mix(in srgb, var(--shadow-ink) 35%, transparent),
-            0 12px 32px -12px
-                color-mix(in srgb, var(--shadow-ink) 45%, transparent),
-            0 32px 72px -32px
-                color-mix(in srgb, var(--shadow-ink) 50%, transparent);
-        --shadow-overlay:
-            0 2px 6px color-mix(in srgb, var(--shadow-ink) 45%, transparent),
-            0 32px 80px -16px
-                color-mix(in srgb, var(--shadow-ink) 70%, transparent);
-    }
+/* Set on <html> before the first paint, from the saved choice or the system setting. */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0c0c0e;
+    --surface: #17171a;
+    --text: #ececee;
+    --muted: #a1a1aa;
+    --line: #2a2a2f;
+    --accent: #2dd4bf;
+    --on-accent: #042f2e;
+    --hue-0: #2dd4bf;
+    --hue-1: #fbbf24;
+    --hue-2: #c4b5fd;
+    --hue-3: #fda4af;
+    --hue-4: #93c5fd;
+    --hue-5: #86efac;
+    --glass-edge: color-mix(in srgb, white 9%, transparent);
+    /* On a dark page a shadow only reads near-black and much denser. */
+    --shadow-ink: #000;
+    --shadow-control: 0 1px 2px
+        color-mix(in srgb, var(--shadow-ink) 40%, transparent);
+    --shadow-float:
+        0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent),
+        0 10px 24px -8px color-mix(in srgb, var(--shadow-ink) 55%, transparent);
+    --shadow-panel:
+        0 1px 2px color-mix(in srgb, var(--shadow-ink) 35%, transparent),
+        0 12px 32px -12px color-mix(in srgb, var(--shadow-ink) 45%, transparent),
+        0 32px 72px -32px color-mix(in srgb, var(--shadow-ink) 50%, transparent);
+    --shadow-overlay:
+        0 2px 6px color-mix(in srgb, var(--shadow-ink) 45%, transparent),
+        0 32px 80px -16px color-mix(in srgb, var(--shadow-ink) 70%, transparent);
 }
 
 *,
@@ -328,7 +326,7 @@ pre {
     align-items: center;
     padding: 0 0.5rem;
     border: 1px solid color-mix(in oklab, var(--hue) 35%, var(--line));
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: color-mix(in oklab, var(--hue) 8%, var(--bg));
     color: var(--muted);
     font: 0.75rem var(--mono);
@@ -353,10 +351,6 @@ pre {
     .seg-span {
         animation: ink 0.42s cubic-bezier(0.16, 1, 0.3, 1);
     }
-
-    .seg-stop {
-        animation: stop 1.4s ease-in-out infinite;
-    }
 }
 
 @keyframes ink {
@@ -364,12 +358,6 @@ pre {
         background-color: transparent;
         color: var(--text);
         box-shadow: inset 0 -1px 0 transparent;
-    }
-}
-
-@keyframes stop {
-    50% {
-        background-color: color-mix(in oklab, var(--hue-3) 8%, transparent);
     }
 }
 
@@ -429,7 +417,7 @@ main {
     gap: 0.5rem;
     padding: 0 1rem;
     border: 1px solid var(--glass-line);
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: var(--glass-control);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
     backdrop-filter: blur(12px) saturate(160%);
@@ -525,7 +513,7 @@ main {
     left: 0.75rem;
     z-index: 20;
     padding: 0.5rem 1rem;
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: var(--text);
     color: var(--bg);
     font-weight: 500;
@@ -675,22 +663,22 @@ main:focus {
     font-size: 0.95rem;
 }
 
-/* The version rides with the name: a small accent tag in the code face. */
+/* The version rides with the name: quiet text in the code face. */
 .version {
-    display: inline-flex;
-    align-items: center;
-    padding: 0 0.45rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-line));
-    border-radius: var(--pill);
-    background: var(--tint);
-    color: var(--accent);
-    font: 500 0.7rem/1.6 var(--mono);
+    color: var(--muted);
+    font: 400 0.75rem/1.6 var(--mono);
     letter-spacing: 0;
     text-decoration: none;
 }
 
 .wordmark .version {
     margin-left: 0.125rem;
+}
+
+/* Name and version are both text: they share a baseline, while the logo stays centered. */
+.wordmark-text,
+.wordmark .version {
+    align-self: baseline;
 }
 
 /* Phones: the logo stands in for the name (still read out), so the links and search fit. */
@@ -717,6 +705,33 @@ main:focus {
     }
 
     .wordmark-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* The smallest phones: search turns into an icon, so the theme toggle still fits. */
+@media (max-width: 360px) {
+    .header-pill,
+    .header nav {
+        gap: 0.375rem;
+    }
+
+    .search-trigger {
+        justify-content: center;
+        width: var(--control);
+        padding: 0;
+    }
+
+    .search-trigger .search-icon {
+        display: block;
+    }
+
+    .search-label {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -764,8 +779,12 @@ main:focus {
 /* Name and version sit together, as in the header; the tagline follows. */
 .footer-name {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.625rem;
+}
+
+.footer-name .wordmark span {
+    align-self: baseline;
 }
 
 .footer-name .wordmark {
@@ -775,7 +794,7 @@ main:focus {
 }
 
 .footer-name .version:hover {
-    border-color: var(--accent);
+    color: var(--text);
 }
 
 .footer-brand p {
@@ -862,6 +881,51 @@ main:focus {
 /* Touch screens have no shortcut to hint at. */
 .search-trigger kbd {
     display: none;
+}
+
+/* Theme toggle: a round control beside search, showing the icon of the current theme. */
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--control);
+    height: var(--control);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--line-hover);
+}
+
+.search-icon {
+    display: none;
+}
+
+.theme-toggle svg,
+.search-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.theme-icon-sun,
+:root[data-theme='dark'] .theme-icon-moon {
+    display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-sun {
+    display: block;
 }
 
 kbd {
@@ -1036,6 +1100,7 @@ kbd {
 /* Every hoverable control changes colour on the same timing. */
 .chip,
 .search-trigger,
+.theme-toggle,
 .search-close,
 .search-option,
 .ai-switch-control,
@@ -1060,7 +1125,7 @@ kbd {
     gap: 0.5rem;
     padding: 0 1rem;
     border: 1px solid var(--line);
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: var(--bg);
     color: var(--text);
     font: 500 0.95rem var(--sans);
@@ -1106,7 +1171,7 @@ kbd {
 .chip {
     padding: 0 0.75rem;
     border: 1px solid var(--line);
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: transparent;
     color: var(--muted);
     font: 0.85rem var(--sans);
@@ -1280,9 +1345,16 @@ textarea.field {
 }
 
 .page-shader {
-    /* Every page's background: fixed, so the whole page shares one field. */
-    position: fixed;
-    inset: 0;
+    /* The home hero's background: it scrolls away with the first screen and dissolves into the page.
+       Sized to the large viewport, so mobile toolbars showing and hiding never resize it;
+       it overhangs the top to reach under the iOS status bar. */
+    position: absolute;
+    top: -6rem;
+    left: 0;
+    width: 100%;
+    height: calc(100vh + 6rem);
+    height: calc(100lvh + 6rem);
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
     z-index: -1;
     pointer-events: none;
     /* Hidden until its first frame, which is the plain page colour: the teal blooms in from there. */
@@ -1302,10 +1374,8 @@ textarea.field {
     opacity: 0.75;
 }
 
-@media (prefers-color-scheme: dark) {
-    .page-shader::after {
-        opacity: 1;
-    }
+:root[data-theme='dark'] .page-shader::after {
+    opacity: 1;
 }
 
 .page-shader canvas {
@@ -1349,6 +1419,11 @@ textarea.field {
     font-size: 1.2rem;
     color: var(--muted);
     max-width: 34ch;
+}
+
+/* Muted grey drops below 4.5:1 over the light teal field; size alone keeps it under the headline. */
+:root[data-theme='light'] .hero .lede {
+    color: var(--text);
 }
 
 .actions {
@@ -1439,16 +1514,6 @@ textarea.field {
     border-radius: var(--radius-sm);
     background: var(--bg);
     font-size: 0.78rem;
-}
-
-.cell-error {
-    background:
-        radial-gradient(
-            90% 70% at 100% 0%,
-            color-mix(in srgb, var(--accent) 14%, transparent),
-            transparent
-        ),
-        var(--surface);
 }
 
 .cell-error .cell-out {
@@ -1974,7 +2039,7 @@ textarea.field {
 .examples-tab {
     padding: 0 1rem;
     border: 1px solid var(--line);
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: transparent;
     color: var(--muted);
     font: 500 0.9rem var(--sans);
@@ -2155,7 +2220,7 @@ textarea.field {
 .install-manager {
     padding: 0 0.625rem;
     border: 1px solid transparent;
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background: transparent;
     color: var(--muted);
     font: 500 0.8rem var(--mono);
@@ -2374,7 +2439,7 @@ textarea.field {
     min-width: 13rem;
     padding: 0 2.25rem 0 1rem;
     border: 1px solid var(--glass-line);
-    border-radius: var(--pill);
+    border-radius: var(--radius-control);
     background:
         linear-gradient(45deg, transparent 50%, currentColor 50%) right 1.15rem
             center / 0.35rem 0.35rem no-repeat,
@@ -2816,6 +2881,7 @@ textarea.field {
 /* Controls: lighter glass pills that keep their own blur. */
 .button:not(.primary),
 .search-trigger,
+.theme-toggle,
 .examples-tab,
 .chip,
 .parse-legend button {
@@ -2940,6 +3006,7 @@ kbd {
     .console,
     .button:not(.primary),
     .search-trigger,
+    .theme-toggle,
     .examples-tab,
     .chip,
     .parse-legend button,

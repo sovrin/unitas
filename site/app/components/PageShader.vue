@@ -78,7 +78,7 @@ type Palette = {
     strength: number;
 };
 
-// The site's teal: deep on dark, pale enough on light to keep the headline's contrast.
+// The site's teal, deep on both themes. On light, the hero's lede uses the primary text colour to stay readable over it.
 const DARK: Palette = {
     bg: '#0c0c0e',
     colors: ['#115e59', '#0f766e', '#2dd4bf'],
@@ -86,8 +86,8 @@ const DARK: Palette = {
 };
 const LIGHT: Palette = {
     bg: '#fafafa',
-    colors: ['#ccfbf1', '#99f6e4', '#5eead4'],
-    strength: 0.75,
+    colors: ['#5eead4', '#2dd4bf', '#14b8a6'],
+    strength: 0.85,
 };
 
 // The noise is soft, so a quarter of the pixels looks the same once scaled up.
@@ -99,6 +99,7 @@ const rgb = (hex: string) =>
     [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
 
 const canvas = ref<HTMLCanvasElement>();
+const { theme } = useTheme();
 // The first screen of the page: the shader moves while it is in view.
 const top = ref<HTMLElement>();
 const running = ref(false);
@@ -160,23 +161,25 @@ const start = (element: HTMLCanvasElement) => {
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
     const uniform = (name: string) => gl.getUniformLocation(program, name);
-    const dark = matchMedia('(prefers-color-scheme: dark)');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
 
     const paint = () => {
-        const palette = dark.matches ? DARK : LIGHT;
+        const palette = theme.value === 'dark' ? DARK : LIGHT;
         gl.uniform3fv(uniform('u_bg'), rgb(palette.bg));
         gl.uniform3fv(uniform('u_colors'), palette.colors.flatMap(rgb));
         gl.uniform1f(uniform('u_strength'), palette.strength);
     };
 
+    // Setting a canvas size clears it, so only do it when the size really changed.
     const resize = () => {
         const width = Math.max(1, Math.round(element.clientWidth * SCALE));
         const height = Math.max(1, Math.round(element.clientHeight * SCALE));
+        if (width === element.width && height === element.height) return false;
         element.width = width;
         element.height = height;
         gl.viewport(0, 0, width, height);
         gl.uniform2f(uniform('u_resolution'), width, height);
+        return true;
     };
 
     // Starts at a random moment, so a reload does not always show the same shapes.
@@ -223,8 +226,9 @@ const start = (element: HTMLCanvasElement) => {
         paint();
         update();
     };
+    // A resized canvas is blank until drawn: draw now, not on the next throttled frame, or it flashes black.
     const sizes = new ResizeObserver(() => {
-        resize();
+        if (resize()) draw();
         update();
     });
     // Reports in 5% steps, so the speed eases down as the page scrolls, without a scroll listener.
@@ -240,7 +244,7 @@ const start = (element: HTMLCanvasElement) => {
     resize();
     sizes.observe(element);
     if (top.value) seen.observe(top.value);
-    dark.addEventListener('change', onScheme);
+    const stopTheme = watch(theme, onScheme);
     still.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
     // Drawn before it is shown, so the first visible frame is the page colour, never a blank canvas.
@@ -252,7 +256,7 @@ const start = (element: HTMLCanvasElement) => {
         cancelAnimationFrame(frame);
         sizes.disconnect();
         seen.disconnect();
-        dark.removeEventListener('change', onScheme);
+        stopTheme();
         still.removeEventListener('change', update);
         document.removeEventListener('visibilitychange', update);
     };

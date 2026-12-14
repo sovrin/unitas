@@ -20,6 +20,7 @@ const { version } = useRuntimeConfig().public;
                 >
             </nav>
             <ExportSearch />
+            <ThemeToggle />
         </div>
     </header>
 </template>

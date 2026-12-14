@@ -9,6 +9,18 @@ const { version } = JSON.parse(
     ),
 ) as { version: string };
 
+const THEME_SCRIPT = `(() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme =
+            saved === 'light' || saved === 'dark' ? saved : system.matches ? 'dark' : 'light';
+    };
+    apply();
+    system.addEventListener('change', apply);
+})();`;
+
 export default defineNuxtConfig({
     compatibilityDate: '2026-12-01',
     devtools: { enabled: false },
@@ -38,6 +50,8 @@ export default defineNuxtConfig({
             htmlAttrs: { lang: 'en' },
             title: `unitas v${version}`,
             link: [{ rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+            // Runs before the first paint, so a saved or system dark theme never flashes light.
+            script: [{ innerHTML: THEME_SCRIPT, tagPriority: 'critical' }],
             meta: [
                 {
                     name: 'description',

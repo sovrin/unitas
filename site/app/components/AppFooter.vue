@@ -14,7 +14,7 @@ const { version } = useRuntimeConfig().public;
                                 width="28"
                                 height="28"
                                 alt=""
-                            />unitas</NuxtLink
+                            /><span>unitas</span></NuxtLink
                         >
                         <a
                             class="version"

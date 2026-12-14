@@ -181,7 +181,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
 <template>
     <button type="button" class="search-trigger" @click="open">
-        <span>Search</span>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+        </svg>
+        <span class="search-label">Search</span>
         <kbd :class="{ 'shortcut-pending': !shortcut }">{{
             shortcut || 'Ctrl K'
         }}</kbd>
