@@ -17,12 +17,22 @@
     --line-hover: color-mix(in srgb, var(--accent) 45%, var(--line));
     /* One timing for every hover and selection change. */
     --hover: 150ms ease;
-    /* Elevation: a glass top edge, then one shadow per level. */
+    /* Elevation: a glass top edge, then one shadow per level. Shadows are inked
+       from the teal field, not grey: a tight contact shadow under a soft ambient one. */
     --edge: inset 0 1px 0 var(--glass-edge);
-    --shadow-float: 0 8px 24px color-mix(in srgb, var(--text) 10%, transparent);
-    --shadow-panel: 0 16px 48px color-mix(in srgb, var(--text) 7%, transparent);
-    --shadow-overlay: 0 24px 64px
-        color-mix(in srgb, var(--text) 18%, transparent);
+    --shadow-ink: #042f2e;
+    --shadow-control: 0 1px 2px
+        color-mix(in srgb, var(--shadow-ink) 8%, transparent);
+    --shadow-float:
+        0 1px 2px color-mix(in srgb, var(--shadow-ink) 8%, transparent),
+        0 10px 24px -8px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+    --shadow-panel:
+        0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent),
+        0 12px 32px -12px color-mix(in srgb, var(--shadow-ink) 14%, transparent),
+        0 32px 72px -32px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
+    --shadow-overlay:
+        0 2px 6px color-mix(in srgb, var(--shadow-ink) 10%, transparent),
+        0 32px 80px -16px color-mix(in srgb, var(--shadow-ink) 32%, transparent);
     /* Spacing sits on a 4px grid. Padding by role: */
     --pad-surface: 1.5rem; /* cards and panels */
     --pad-strip: 1.25rem; /* the parts of a split panel */
@@ -74,6 +84,24 @@
         --hue-4: #93c5fd;
         --hue-5: #86efac;
         --glass-edge: color-mix(in srgb, white 9%, transparent);
+        /* On a dark page a shadow only reads near-black and much denser. */
+        --shadow-ink: #000;
+        --shadow-control: 0 1px 2px
+            color-mix(in srgb, var(--shadow-ink) 40%, transparent);
+        --shadow-float:
+            0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent),
+            0 10px 24px -8px
+                color-mix(in srgb, var(--shadow-ink) 55%, transparent);
+        --shadow-panel:
+            0 1px 2px color-mix(in srgb, var(--shadow-ink) 35%, transparent),
+            0 12px 32px -12px
+                color-mix(in srgb, var(--shadow-ink) 45%, transparent),
+            0 32px 72px -32px
+                color-mix(in srgb, var(--shadow-ink) 50%, transparent);
+        --shadow-overlay:
+            0 2px 6px color-mix(in srgb, var(--shadow-ink) 45%, transparent),
+            0 32px 80px -16px
+                color-mix(in srgb, var(--shadow-ink) 70%, transparent);
     }
 }
 
@@ -541,7 +569,7 @@ main:focus {
     border: 1px solid var(--glass-line);
     border-radius: var(--radius);
     background: var(--bg);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--edge), var(--shadow-overlay);
     color: var(--text);
     font-size: 0.85rem;
     pointer-events: none;
@@ -611,7 +639,7 @@ main:focus {
     height: 56px;
     margin-inline: auto;
     padding: 0 0.5rem 0 1rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--glass-line);
     border-radius: var(--pill);
     background: color-mix(in srgb, var(--bg) 78%, transparent);
     backdrop-filter: blur(16px) saturate(160%);
@@ -640,16 +668,29 @@ main:focus {
     margin-left: auto;
 }
 
-.footer nav {
-    display: flex;
-    gap: 1.5rem;
-}
-
 .header nav a,
-.footer a {
+.footer-col a {
     color: var(--muted);
     text-decoration: none;
     font-size: 0.95rem;
+}
+
+/* The version rides with the name: a small accent tag in the code face. */
+.version {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-line));
+    border-radius: var(--pill);
+    background: var(--tint);
+    color: var(--accent);
+    font: 500 0.7rem/1.6 var(--mono);
+    letter-spacing: 0;
+    text-decoration: none;
+}
+
+.wordmark .version {
+    margin-left: 0.125rem;
 }
 
 /* Phones: the logo stands in for the name (still read out), so the links and search fit. */
@@ -671,6 +712,10 @@ main:focus {
         font-size: 0.875rem;
     }
 
+    .wordmark .version {
+        display: none;
+    }
+
     .wordmark-text {
         position: absolute;
         width: 1px;
@@ -683,7 +728,8 @@ main:focus {
 
 .header nav a:hover,
 .header nav a.router-link-active,
-.footer a:hover {
+.footer-col a:hover,
+.footer-col a.router-link-active {
     color: var(--text);
 }
 
@@ -691,19 +737,105 @@ main:focus {
     display: none;
 }
 
+/* The footer is the last glass slab: links on top, the name cut off by the bottom edge. */
 .footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    /* Room below the links for the fixed Top button, so it never covers them. */
-    padding-block: 2rem 5rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9rem;
+    padding-bottom: 1.25rem;
 }
 
-.footer p {
+.footer-slab {
+    position: relative;
+    overflow: hidden;
+    padding: 2.5rem 2.5rem 0;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--frost), var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--edge), var(--shadow-panel);
+    container-type: inline-size;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(9rem, auto));
+    gap: 2rem 4rem;
+}
+
+/* Name and version sit together, as in the header; the tagline follows. */
+.footer-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.footer-name .wordmark {
+    gap: 0.625rem;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+}
+
+.footer-name .version:hover {
+    border-color: var(--accent);
+}
+
+.footer-brand p {
+    max-width: 34ch;
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+    text-wrap: balance;
+}
+
+.footer-col h2 {
+    margin: 0 0 0.75rem;
+    font: 600 0.85rem var(--sans);
+    letter-spacing: 0;
+}
+
+.footer-col ul {
+    display: grid;
+    gap: 0.5rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    max-width: none;
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--glass-line);
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* Sized from the slab's width so the word spans it; no descenders, so the bottom edge trims the baseline. */
+.footer-mark {
+    display: block;
+    margin: 1.5rem 0 -0.08em;
+    color: color-mix(in srgb, var(--accent) 16%, transparent);
+    font: 600 calc(42cqi - 1.75rem) / 0.74 var(--display);
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    user-select: none;
+}
+
+@media (max-width: 720px) {
+    .footer-slab {
+        padding: 1.75rem 1.25rem 0;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
 }
 
 /* Export search */
@@ -911,7 +1043,8 @@ kbd {
 .parse-legend button,
 .example-pick select,
 .header nav a,
-.footer a,
+.footer-col a,
+.version,
 .api-index a,
 .entry h3 a,
 .cell {
@@ -954,6 +1087,14 @@ kbd {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+        var(--shadow-control),
+        0 6px 16px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.button.primary:hover {
+    background: color-mix(in srgb, var(--accent) 90%, var(--text));
 }
 
 .button.small {
@@ -1479,7 +1620,9 @@ textarea.field {
     height: 1.05rem;
     border-radius: 50%;
     background: var(--bg);
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 25%, transparent);
+    box-shadow:
+        var(--shadow-control),
+        0 2px 6px -2px color-mix(in srgb, var(--shadow-ink) 30%, transparent);
     transition: transform 200ms var(--ease-out);
 }
 
@@ -1981,22 +2124,73 @@ textarea.field {
     margin-bottom: 2rem;
 }
 
-.cta-install {
-    display: inline-block;
+.install {
+    width: min(34rem, 100%);
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--frost), var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--edge), var(--shadow-panel);
+    text-align: left;
 }
 
-.cta-install pre {
-    padding: 1.25rem 7rem 1.25rem 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+.install-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--glass-line);
+}
+
+.install-managers {
+    display: flex;
+    gap: 0.25rem;
+}
+
+/* Quiet like the frame's Copy button: the command is the content, not the switch. */
+.install-manager {
+    padding: 0 0.625rem;
+    border: 1px solid transparent;
     border-radius: var(--pill);
-    background: var(--tint);
-    font-size: clamp(1rem, 1.5vw + 0.5rem, 1.5rem);
+    background: transparent;
+    color: var(--muted);
+    font: 500 0.8rem var(--mono);
+    cursor: pointer;
+    min-height: var(--control-xs);
+    transition:
+        color var(--hover),
+        border-color var(--hover),
+        background-color var(--hover);
 }
 
-.cta-install .button {
-    top: 50%;
-    right: 0.9rem;
-    transform: translateY(-50%);
+.install-manager:hover {
+    color: var(--text);
+}
+
+.install-manager[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-line));
+    background: var(--tint);
+    color: var(--accent);
+}
+
+.install-command {
+    padding: 1.75rem 1.5rem 1.875rem;
+    font-size: clamp(1.125rem, 1.2vw + 0.85rem, 1.75rem);
+    line-height: 1.4;
+}
+
+.install-command code {
+    font-size: inherit;
+}
+
+.install-prompt {
+    margin-right: 0.75ch;
+    color: var(--accent);
+    user-select: none;
 }
 
 .cta p {
@@ -2588,6 +2782,13 @@ textarea.field {
     box-shadow: var(--edge), var(--shadow-panel);
 }
 
+/* The finder band spans the page, so it is a strip of glass, not a raised panel. */
+.finder-section {
+    box-shadow:
+        var(--edge),
+        inset 0 -1px 0 var(--glass-line);
+}
+
 /* The dialog floats above everything, so it keeps the deepest shadow. */
 .search {
     box-shadow: var(--edge), var(--shadow-overlay);
@@ -2621,7 +2822,7 @@ textarea.field {
     background: var(--glass-control);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
     backdrop-filter: blur(12px) saturate(160%);
-    box-shadow: var(--edge);
+    box-shadow: var(--edge), var(--shadow-control);
 }
 
 .examples-tab[aria-selected='true'] {

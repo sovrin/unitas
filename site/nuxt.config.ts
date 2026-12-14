@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+// The version of the unitas the site was built against, shown in the header and footer.
+const { version } = JSON.parse(
+    readFileSync(
+        new URL('./node_modules/unitas/package.json', import.meta.url),
+        'utf8',
+    ),
+) as { version: string };
 
 export default defineNuxtConfig({
     compatibilityDate: '2026-12-01',
@@ -21,12 +30,13 @@ export default defineNuxtConfig({
             new URL('./node_modules/unitas/mcp/tools.mjs', import.meta.url),
         ),
     },
+    runtimeConfig: { public: { version } },
     app: {
         // Page changes cross-fade through the View Transitions API; browsers without it just swap.
         viewTransition: true,
         head: {
             htmlAttrs: { lang: 'en' },
-            title: 'unitas',
+            title: `unitas v${version}`,
             link: [{ rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
             meta: [
                 {

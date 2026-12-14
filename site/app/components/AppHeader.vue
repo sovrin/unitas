@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const { version } = useRuntimeConfig().public;
+</script>
+
 <template>
     <header class="header">
         <div class="header-pill">
@@ -5,7 +9,7 @@
                 ><img src="/logo.svg" width="22" height="22" alt="" /><span
                     class="wordmark-text"
                     >unitas</span
-                ></NuxtLink
+                ><span class="version">v{{ version }}</span></NuxtLink
             >
             <nav aria-label="Main">
                 <NuxtLink to="/api">API</NuxtLink>

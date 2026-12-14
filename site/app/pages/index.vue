@@ -39,11 +39,7 @@
 
         <section class="cta container">
             <h2>Add it to your project</h2>
-            <CodeBlock code="npm install unitas" class="cta-install" />
-            <p>
-                ESM only, MIT licensed.
-                <a href="https://github.com/sovrin/unitas">Source on GitHub</a>
-            </p>
+            <InstallCommand />
         </section>
     </main>
 </template>
