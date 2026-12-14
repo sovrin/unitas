@@ -1,9 +1,7 @@
-import { many1 } from '../combinators/many1';
 import { create } from '../core/parser';
-import { success } from '../core/success';
-import { lowercase } from './lowercase';
+import { regex } from '../terminals/regex';
 
-const parser = many1(lowercase);
+const parser = regex(/[a-z]+/, 'lowercase letter');
 
 /**
  * Parse one or more lowercase ASCII letters as a string.
@@ -11,11 +9,4 @@ const parser = many1(lowercase);
  * @example
  * lowercases('placeholder') // { ok: true, value: 'placeholder', index: 11 }
  */
-export const lowercases = create<string>((input, index = 0, ctx) => {
-    const result = parser(input, index, ctx);
-    if (!result.ok) {
-        return result;
-    }
-
-    return success(result.value.join(''), result.index);
-});
+export const lowercases = create<string>(parser);

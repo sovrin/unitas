@@ -1,9 +1,7 @@
-import { many1 } from '../combinators/many1';
 import { create } from '../core/parser';
-import { success } from '../core/success';
-import { alphaNum } from './alphaNum';
+import { regex } from '../terminals/regex';
 
-const parser = many1(alphaNum);
+const parser = regex(/[a-zA-Z0-9]+/, 'alphanumeric character');
 
 /**
  * Parse one or more ASCII letters or digits as a string.
@@ -11,11 +9,4 @@ const parser = many1(alphaNum);
  * @example
  * alphaNums('placeholder') // { ok: true, value: 'placeholder', index: 11 }
  */
-export const alphaNums = create<string>((input, index = 0, ctx) => {
-    const result = parser(input, index, ctx);
-    if (!result.ok) {
-        return result;
-    }
-
-    return success(result.value.join(''), result.index);
-});
+export const alphaNums = create<string>(parser);

@@ -25,10 +25,13 @@ export const regex = <T = string>(pattern: RegExp, expected?: string) => {
 
     return create<T>((input, index = 0, ctx) => {
         sticky.lastIndex = index;
-        const match = sticky.exec(input);
 
-        return match
-            ? success<T>(match[0] as T, index + match[0].length)
+        // test() skips building a match array; lastIndex is where the match ended.
+        return sticky.test(input)
+            ? success<T>(
+                  input.slice(index, sticky.lastIndex) as T,
+                  sticky.lastIndex,
+              )
             : reject(ctx, index, described);
     });
 };

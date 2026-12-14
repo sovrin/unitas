@@ -1,9 +1,7 @@
-import { many1 } from '../combinators/many1';
 import { create } from '../core/parser';
-import { success } from '../core/success';
-import { hexDigit } from './hexDigit';
+import { regex } from '../terminals/regex';
 
-const parser = many1(hexDigit);
+const parser = regex(/[0-9a-fA-F]+/, 'hex digit');
 
 /**
  * Parse one or more hexadecimal digits as a string.
@@ -11,11 +9,4 @@ const parser = many1(hexDigit);
  * @example
  * hexDigits('deadbeef') // { ok: true, value: 'deadbeef', index: 8 }
  */
-export const hexDigits = create<string>((input, index = 0, ctx) => {
-    const result = parser(input, index, ctx);
-    if (!result.ok) {
-        return result;
-    }
-
-    return success(result.value.join(''), result.index);
-});
+export const hexDigits = create<string>(parser);

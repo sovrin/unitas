@@ -1,8 +1,7 @@
 import type { Parser } from '../core/parser';
 
 import { create } from '../core/parser';
-import { map } from './map';
-import { sequence } from './sequence';
+import { success } from '../core/success';
 
 /**
  * Parse three parsers in sequence and keep the middle result.
@@ -15,5 +14,22 @@ export const inner = <A, B, C>(
     parserB: Parser<B>,
     parserC: Parser<C>,
 ) => {
-    return create<B>(map(sequence(parserA, parserB, parserC), ([, b]) => b));
+    return create<B>((input, index = 0, ctx) => {
+        const a = parserA(input, index, ctx);
+        if (!a.ok) {
+            return a;
+        }
+
+        const b = parserB(input, a.index, ctx);
+        if (!b.ok) {
+            return b;
+        }
+
+        const c = parserC(input, b.index, ctx);
+        if (!c.ok) {
+            return c;
+        }
+
+        return success(b.value, c.index);
+    });
 };

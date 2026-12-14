@@ -86,17 +86,19 @@ export function map<A>(
     parser: Parser<A>,
     ...transforms: Array<(value: unknown) => unknown>
 ) {
+    // Composed once here, so a single transform costs one call per parse.
+    const transform =
+        transforms.length === 1
+            ? transforms[0]
+            : (value: unknown) =>
+                  transforms.reduce((acc, fn) => fn(acc), value);
+
     return create((input, index = 0, ctx) => {
         const result = parser(input, index, ctx);
         if (!result.ok) {
             return result;
         }
 
-        const finalValue = transforms.reduce(
-            (acc, fn) => fn(acc),
-            result.value as unknown,
-        );
-
-        return success(finalValue, result.index);
+        return success(transform(result.value), result.index);
     });
 }
