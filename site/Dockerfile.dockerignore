@@ -1,0 +1,18 @@
+# The build context is the repo root (see Dockerfile). Keep it small, and never
+# let the host's node_modules or build output overwrite the image's own.
+**/node_modules
+**/.nuxt
+**/.output
+**/dist
+**/.DS_Store
+.git
+.github
+.idea
+.claude
+coverage
+temp
+test
+doc
+site/Dockerfile
+site/Dockerfile.dockerignore
+site/docker-compose.yml

@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+      # The repo root: the site installs the library from `..`.
+      context: ..
+      dockerfile: site/Dockerfile
+    image: unitas-site
+    container_name: unitas-site
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
