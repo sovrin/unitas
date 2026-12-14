@@ -1,0 +1,250 @@
+{
+  "vjatja": {
+    "type": "Parser<string[]>",
+    "from": "compiler"
+  },
+  "1r18dlg": {
+    "type": "Parser<(n) => -n>",
+    "from": "sample"
+  },
+  "1gfkjwx": {
+    "type": "Parser<(n) => n / 100>",
+    "from": "sample"
+  },
+  "1654v5y": {
+    "type": "Parser<(l, r) => l ** r>",
+    "from": "sample"
+  },
+  "pgn1ko": {
+    "type": "Parser<(l, r) => l * r>",
+    "from": "sample"
+  },
+  "ji3gsi": {
+    "type": "Parser<(l, r) => l / r>",
+    "from": "sample"
+  },
+  "1i8jdt6": {
+    "type": "Parser<(l, r) => l + r>",
+    "from": "sample"
+  },
+  "ln2xb2": {
+    "type": "Parser<(l, r) => l - r>",
+    "from": "sample"
+  },
+  "xs6ui4": {
+    "type": "{ pi: number; e: number; }",
+    "from": "compiler"
+  },
+  "1c0tkpk": {
+    "type": "{ sqrt: (x: number) => number; max: (...values: number[]) => number; min: (...values: number[]) => number; }",
+    "from": "compiler"
+  },
+  "1s50q2u": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "w3mhyf": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "shss31": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "14v2s26": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "1e9uro1": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "18kxjr8": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1nthf81": {
+    "type": "Parser<string | string[] | number>",
+    "from": "sample"
+  },
+  "1nxui7y": {
+    "type": "Parser<null>",
+    "from": "sample"
+  },
+  "71kw6c": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1obrm42": {
+    "type": "Parser<string[]>",
+    "from": "sample"
+  },
+  "meexf4": {
+    "type": "Parser<string[]>",
+    "from": "sample"
+  },
+  "1rubxzu": {
+    "type": "Parser<string[] | [string, string[]] | [string, number]>",
+    "from": "sample"
+  },
+  "18l0oe6": {
+    "type": "Parser<(string[] | [string, unknown[]] | [string, number] | [string, boolean] | [string, null])[]>",
+    "from": "sample"
+  },
+  "10pw30o": {
+    "type": "Parser<{ name: string; tags: string[]; stars: number; stable: boolean; fork: null }>",
+    "from": "sample"
+  },
+  "1jk4l2y": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1dwrgd1": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "9lvdmj": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1pw931j": {
+    "type": "Parser<[string, string]>",
+    "from": "compiler"
+  },
+  "1l02nv1": {
+    "type": "Parser<null>",
+    "from": "sample"
+  },
+  "1b3ci1u": {
+    "type": "Parser<[string, string]>",
+    "from": "compiler"
+  },
+  "1bew62r": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1rdaerh": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1mqq07m": {
+    "type": "Parser<number>",
+    "from": "compiler"
+  },
+  "1h2bba6": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1nf9fyf": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1oe0ss3": {
+    "type": "Parser<string | number>",
+    "from": "compiler"
+  },
+  "1oqndeg": {
+    "type": "Parser<{ column: string; equals: string | number; }>",
+    "from": "compiler"
+  },
+  "11lnysk": {
+    "type": "Parser<\"*\" | string[]>",
+    "from": "compiler"
+  },
+  "13w68ny": {
+    "type": "Parser<[\"*\" | string[], string, { column: string; equals: string | number; }]>",
+    "from": "compiler"
+  },
+  "1n25ona": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1fyk6ns": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1678yx5": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "17zoc3h": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "y5347j": {
+    "type": "Parser<boolean>",
+    "from": "compiler"
+  },
+  "1amywmf": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "v0wxqp": {
+    "type": "Parser<[string, string, boolean, string]>",
+    "from": "compiler"
+  },
+  "1ywqdah": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "zip28y": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "1yxtj6z": {
+    "type": "Parser<[number, number, number, string]>",
+    "from": "compiler"
+  },
+  "kwuzy2": {
+    "type": "{ h: number; m: number; s: number; }",
+    "from": "compiler"
+  },
+  "1ni53hu": {
+    "type": "Parser<number>",
+    "from": "compiler"
+  },
+  "8hz4ym": {
+    "type": "Parser<string>",
+    "from": "compiler"
+  },
+  "mb5qca": {
+    "type": "Parser<number>",
+    "from": "compiler"
+  },
+  "1ilz2d9": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "1018pts": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "10e4aea": {
+    "type": "Parser<Spanned<string>>",
+    "from": "compiler"
+  },
+  "qf5gxi": {
+    "type": "Parser<Spanned<string>>",
+    "from": "compiler"
+  },
+  "1gh3qo": {
+    "type": "Parser<[Spanned<string>, Spanned<string>]>",
+    "from": "compiler"
+  },
+  "1tojxhc": {
+    "type": "Parser<number>",
+    "from": "compiler"
+  },
+  "qmsbmo": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "1qpspvf": {
+    "type": "Parser<number>",
+    "from": "sample"
+  },
+  "gl7ygy": {
+    "type": "Parser<number>",
+    "from": "sample"
+  }
+}

@@ -1,0 +1,2764 @@
+:root {
+    --bg: #fafafa;
+    --surface: #f1f1f3;
+    --text: #18181b;
+    --muted: #52525b;
+    --line: #e1e1e5;
+    --accent: #0f766e;
+    --on-accent: #f8fffe;
+    /* Shape: page surfaces use --radius, anything nested in a surface --radius-sm,
+       inline marks (code, kbd) --radius-xs, controls are pills. */
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 4px;
+    --pill: 999px;
+    /* Lines: --line for dividers and controls, --glass-line on glass surfaces;
+       a hovered control gets --line-hover, a selected one --accent. All 1px. */
+    --line-hover: color-mix(in srgb, var(--accent) 45%, var(--line));
+    /* One timing for every hover and selection change. */
+    --hover: 150ms ease;
+    /* Elevation: a glass top edge, then one shadow per level. */
+    --edge: inset 0 1px 0 var(--glass-edge);
+    --shadow-float: 0 8px 24px color-mix(in srgb, var(--text) 10%, transparent);
+    --shadow-panel: 0 16px 48px color-mix(in srgb, var(--text) 7%, transparent);
+    --shadow-overlay: 0 24px 64px
+        color-mix(in srgb, var(--text) 18%, transparent);
+    /* Spacing sits on a 4px grid. Padding by role: */
+    --pad-surface: 1.5rem; /* cards and panels */
+    --pad-strip: 1.25rem; /* the parts of a split panel */
+    --pad-block: 0.75rem 1rem; /* code, inputs, results inside a surface */
+    --pad-block-sm: 0.5rem 0.75rem; /* rows and popovers */
+    --page-block: 2.5rem 5rem; /* top and bottom of an inner page */
+    /* Control heights: buttons, then chips and tabs, then tags. */
+    --control: 2.5rem;
+    --control-sm: 2rem;
+    --control-xs: 1.5rem;
+    /* Strong ease-out for things entering, leaving or changing state. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --tint: color-mix(in srgb, var(--accent) 9%, var(--surface));
+    /* Frosted glass: a translucent fill, a bright top edge and a soft blur. */
+    --glass: color-mix(in srgb, var(--bg) 62%, transparent);
+    --glass-inset: color-mix(in srgb, var(--surface) 55%, transparent);
+    --glass-line: color-mix(in srgb, var(--line) 75%, transparent);
+    --glass-edge: color-mix(in srgb, white 70%, transparent);
+    --glass-blur: blur(24px) saturate(180%);
+    --glass-control: color-mix(in srgb, var(--bg) 55%, transparent);
+    /* A faint grain, so the glass reads as frosted rather than tinted. Static, painted once. */
+    --frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    /* Parse-map hues: one per terminal or primitive a snippet names. */
+    --hue-0: #0f766e;
+    --hue-1: #a3480a;
+    --hue-2: #6d28d9;
+    --hue-3: #be123c;
+    --hue-4: #1d4ed8;
+    --hue-5: #166534;
+    --display: 'Outfit Variable', 'Geist Variable', system-ui, sans-serif;
+    --sans: 'Geist Variable', system-ui, sans-serif;
+    --mono: 'Geist Mono Variable', ui-monospace, monospace;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0c0c0e;
+        --surface: #17171a;
+        --text: #ececee;
+        --muted: #a1a1aa;
+        --line: #2a2a2f;
+        --accent: #2dd4bf;
+        --on-accent: #042f2e;
+        --hue-0: #2dd4bf;
+        --hue-1: #fbbf24;
+        --hue-2: #c4b5fd;
+        --hue-3: #fda4af;
+        --hue-4: #93c5fd;
+        --hue-5: #86efac;
+        --glass-edge: color-mix(in srgb, white 9%, transparent);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.75rem;
+}
+
+h1 {
+    font-size: clamp(2.25rem, 4vw + 1rem, 3.5rem);
+    letter-spacing: -0.035em;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+h3 {
+    font-size: 1.05rem;
+}
+
+p {
+    margin: 0 0 1rem;
+    max-width: 65ch;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+code,
+pre {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+}
+
+:not(pre) > code {
+    background: var(--surface);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+}
+
+/* Code nested deeper inside a block (highlighted lines) is not inline code. */
+pre code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+pre {
+    margin: 0;
+    overflow-x: auto;
+}
+
+::selection {
+    background: color-mix(in oklab, var(--accent) 26%, transparent);
+}
+
+* {
+    scrollbar-color: var(--line) transparent;
+}
+
+/* Syntax: structure stays quiet, names that read input carry the colour. */
+
+.hue-0 {
+    --hue: var(--hue-0);
+}
+.hue-1 {
+    --hue: var(--hue-1);
+}
+.hue-2 {
+    --hue: var(--hue-2);
+}
+.hue-3 {
+    --hue: var(--hue-3);
+}
+.hue-4 {
+    --hue: var(--hue-4);
+}
+.hue-5 {
+    --hue: var(--hue-5);
+}
+
+.tok-keyword,
+.tok-operatorKeyword,
+.tok-modifier {
+    color: color-mix(in oklab, var(--hue-2) 88%, var(--text));
+}
+
+.tok-string,
+.tok-string2 {
+    color: color-mix(in oklab, var(--hue-5) 88%, var(--text));
+}
+
+.tok-number,
+.tok-bool,
+.tok-atom,
+.tok-null {
+    color: color-mix(in oklab, var(--hue-1) 88%, var(--text));
+}
+
+.tok-comment {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.tok-punctuation,
+.tok-operator {
+    color: var(--muted);
+}
+
+.tok-propertyName {
+    color: color-mix(in oklab, var(--hue-4) 78%, var(--text));
+}
+
+.tok-typeName {
+    color: color-mix(in oklab, var(--hue-0) 85%, var(--text));
+}
+
+.tok-export {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tok-leaf {
+    color: var(--hue);
+    font-weight: 600;
+}
+
+/* Parse map: the input, coloured by the parser that read each piece. */
+
+.parsed-box {
+    position: relative;
+}
+
+.parsed .field.mono {
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.parsed .parsed-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+}
+
+.parsed[data-multiline] .parsed-backdrop,
+.parsed[data-multiline] .parsed-field {
+    white-space: pre-wrap;
+    scrollbar-gutter: stable;
+}
+
+.parsed .parsed-field {
+    position: relative;
+    display: block;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--text);
+}
+
+.parsed .parsed-field::selection {
+    color: transparent;
+}
+
+/* Muted so the text reads first: a tinted glyph, a faint wash and a thin underline. */
+.seg-span {
+    color: color-mix(in oklab, var(--hue) 55%, var(--text));
+    background: color-mix(in oklab, var(--hue) 8%, transparent);
+    box-shadow: inset 0 -1.5px 0
+        color-mix(in oklab, var(--hue) 60%, transparent);
+    border-radius: var(--radius-xs);
+    transition: opacity 0.2s ease-out;
+}
+
+.seg-dim {
+    opacity: 0.28;
+}
+
+.seg-unread {
+    color: var(--muted);
+}
+
+.seg-stop {
+    background: color-mix(in oklab, var(--hue-3) 22%, transparent);
+    box-shadow: inset 0 -1.5px 0 var(--hue-3);
+    border-radius: var(--radius-xs);
+}
+
+.parse-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.parse-legend button {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--hue) 35%, var(--line));
+    border-radius: var(--pill);
+    background: color-mix(in oklab, var(--hue) 8%, var(--bg));
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+    cursor: default;
+    min-height: var(--control-xs);
+}
+
+.parse-legend button code {
+    padding: 0;
+    background: none;
+    color: var(--hue);
+    font-weight: 600;
+    font-size: inherit;
+}
+
+.parse-legend button[aria-pressed='true'] {
+    border-color: var(--hue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* A newly read piece inks in from its underline. */
+    .seg-span {
+        animation: ink 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .seg-stop {
+        animation: stop 1.4s ease-in-out infinite;
+    }
+}
+
+@keyframes ink {
+    from {
+        background-color: transparent;
+        color: var(--text);
+        box-shadow: inset 0 -1px 0 transparent;
+    }
+}
+
+@keyframes stop {
+    50% {
+        background-color: color-mix(in oklab, var(--hue-3) 8%, transparent);
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+.finder {
+    max-width: 760px;
+}
+
+main {
+    /* clip, not hidden: hidden would break position: sticky inside. */
+    overflow-x: clip;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Grid children default to their content's width; long code must scroll instead. */
+.api > *,
+.playground-grid > * {
+    min-width: 0;
+}
+
+/* Back to top: appears once the first screen has scrolled away. */
+.top-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100vh;
+    pointer-events: none;
+}
+
+.to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--pill);
+    background: var(--glass-control);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: var(--edge), var(--shadow-float);
+    color: var(--text);
+    font: 500 0.85rem var(--sans);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.5rem) scale(0.96);
+    transition:
+        opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out),
+        border-color var(--hover),
+        visibility 0s linear 200ms;
+    min-height: var(--control);
+}
+
+.to-top[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out),
+        border-color var(--hover);
+}
+
+.to-top:hover {
+    border-color: var(--line-hover);
+}
+
+.to-top:active {
+    transform: scale(0.97);
+}
+
+/* The same two-border chevron as the disclosure and the picker, pointing up. */
+.to-top-chevron {
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.25rem;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+
+/* Page transitions: the header and the top button stay; the page blurs out and the next one comes into focus. */
+.header {
+    view-transition-name: site-header;
+}
+
+::view-transition-old(root) {
+    animation: page-out 160ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+    animation: page-in 320ms var(--ease-out) both;
+}
+
+@keyframes page-out {
+    to {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(10px);
+    }
+}
+
+/* Hints about hovering or keys mean nothing on a touch screen. */
+@media (hover: none) {
+    .hover-only,
+    .keyboard-only {
+        display: none;
+    }
+}
+
+/* Platform shortcut labels stay hidden until the platform is known, so they never flash. */
+.shortcut-pending {
+    visibility: hidden;
+}
+
+/* Keyboard users skip the header; it appears only when focused. */
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 20;
+    padding: 0.5rem 1rem;
+    border-radius: var(--pill);
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 500;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+    transform: none;
+}
+
+main:focus {
+    outline: none;
+}
+
+/* Touch screens: every small control gets a 44px target without changing the desktop look. */
+@media (pointer: coarse) {
+    :root {
+        --control: 44px;
+        --control-sm: 44px;
+        --control-xs: 44px;
+    }
+
+    .header nav a:not(.wide-only),
+    .chip,
+    .parse-legend button,
+    .button.small,
+    .examples-tab {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+/* Hover card for names in code: an export's signature, or where the example defines a name. */
+.code-hover {
+    position: fixed;
+    z-index: 30;
+    width: min(28rem, calc(100vw - 2rem));
+    padding: var(--pad-block);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow-overlay);
+    color: var(--text);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.code-hover[data-above] {
+    transform: translateY(-100%);
+}
+
+.code-hover pre {
+    margin: 0 0 0.5rem;
+    padding: var(--pad-block-sm);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.code-hover p {
+    margin: 0;
+    max-width: none;
+}
+
+.code-hover p + p {
+    margin-top: 0.5rem;
+}
+
+.code-hover-meta {
+    color: var(--muted);
+}
+
+[data-export],
+[data-def] {
+    cursor: help;
+    text-decoration: underline dotted
+        color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .code-hover {
+        animation: code-hover-in 120ms var(--ease-out);
+    }
+}
+
+@keyframes code-hover-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Header and footer */
+
+.header {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    padding-inline: 1.25rem;
+}
+
+.header-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 760px;
+    height: 56px;
+    margin-inline: auto;
+    padding: 0 0.5rem 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: var(--edge), var(--shadow-float);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .header-pill {
+        background: var(--bg);
+        backdrop-filter: none;
+    }
+}
+
+.wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 600 1.15rem var(--display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+.header nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.footer nav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.header nav a,
+.footer a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+/* Phones: the logo stands in for the name (still read out), so the links and search fit. */
+@media (max-width: 480px) {
+    .header {
+        padding-inline: 0.75rem;
+    }
+
+    .header-pill {
+        gap: 0.5rem;
+        padding-left: 0.75rem;
+    }
+
+    .header nav {
+        gap: 0.5rem;
+    }
+
+    .header nav a {
+        font-size: 0.875rem;
+    }
+
+    .wordmark-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.header nav a:hover,
+.header nav a.router-link-active,
+.footer a:hover {
+    color: var(--text);
+}
+
+.wide-only {
+    display: none;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    /* Room below the links for the fixed Top button, so it never covers them. */
+    padding-block: 2rem 5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.footer p {
+    margin: 0;
+}
+
+/* Export search */
+
+.search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.5rem 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--surface);
+    color: var(--muted);
+    font: 0.9rem var(--sans);
+    cursor: pointer;
+    min-height: var(--control);
+}
+
+.search-trigger:hover {
+    color: var(--text);
+    border-color: var(--line-hover);
+}
+
+/* Touch screens have no shortcut to hint at. */
+.search-trigger kbd {
+    display: none;
+}
+
+kbd {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xs);
+    background: var(--bg);
+    font: 0.75rem var(--mono);
+}
+
+.search {
+    width: min(640px, calc(100% - 2rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--edge), var(--shadow-overlay);
+}
+
+.search::backdrop {
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+}
+
+.search-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.search-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Esc closes it too; the button is for touch, where there is no Esc. */
+.search-close {
+    flex: none;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xs);
+    background: var(--glass-control);
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+    cursor: pointer;
+}
+
+.search-close:hover {
+    color: var(--text);
+    border-color: var(--line-hover);
+}
+
+.search-field {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 0 1rem 1.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: 1.05rem var(--sans);
+}
+
+.search-field:focus-visible {
+    outline: none;
+}
+
+.search-body {
+    height: min(24rem, 52vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.search-results {
+    margin: 0;
+    padding: 0.5rem;
+}
+
+.search-option {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem 0.75rem;
+    padding: var(--pad-block-sm);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.search-option[aria-selected='true'] {
+    background: var(--tint);
+}
+
+.search-option > code {
+    color: var(--accent);
+    background: none;
+    padding: 0;
+}
+
+.search-entry {
+    font: 0.8rem var(--mono);
+    color: var(--muted);
+}
+
+.search-group {
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.25rem;
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+}
+
+/* A quiet strip at the bottom, like a status bar. */
+.search-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.search-keys span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.search-desc {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.search-hint {
+    max-width: none;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.search-empty .search-hint {
+    padding-bottom: 0.5rem;
+}
+
+.search-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0 1.25rem 1rem;
+}
+
+.touch-only {
+    display: none;
+}
+
+@media (hover: none) {
+    .touch-only {
+        display: inline;
+    }
+}
+
+/* Controls */
+
+/* Every hoverable control changes colour on the same timing. */
+.chip,
+.search-trigger,
+.search-close,
+.search-option,
+.ai-switch-control,
+.examples-tab,
+.parse-legend button,
+.example-pick select,
+.header nav a,
+.footer a,
+.api-index a,
+.entry h3 a,
+.cell {
+    transition:
+        color var(--hover),
+        border-color var(--hover),
+        background-color var(--hover);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--bg);
+    color: var(--text);
+    font: 500 0.95rem var(--sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color var(--hover),
+        border-color var(--hover),
+        background-color var(--hover),
+        transform 0.15s var(--ease-out);
+    min-height: var(--control);
+}
+
+.button:hover {
+    border-color: var(--line-hover);
+}
+
+.button:active {
+    transform: translateY(1px);
+}
+
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.button.small {
+    padding: 0 0.75rem;
+    font-size: 0.8rem;
+    min-height: var(--control-sm);
+}
+
+.chip {
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--muted);
+    font: 0.85rem var(--sans);
+    cursor: pointer;
+    min-height: var(--control-sm);
+    display: inline-flex;
+    align-items: center;
+}
+
+.chip:hover {
+    color: var(--text);
+    border-color: var(--line-hover);
+}
+
+.chip[aria-pressed='true'] {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.field {
+    width: 100%;
+    padding: var(--pad-block);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font: 1rem var(--sans);
+}
+
+.field::placeholder {
+    color: var(--muted);
+}
+
+.field.mono {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+}
+
+textarea.field {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.help,
+.empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* Code */
+
+.code-block {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.code-block pre {
+    padding: 1rem 5.5rem 1rem 1rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.code-block .button {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+}
+
+.code-frame {
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-sm);
+    background: var(--frost), var(--glass-inset);
+}
+
+.code-frame-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.code-frame-label {
+    overflow: hidden;
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Quieter than a normal button: it sits in a header, not in the content. */
+.code-frame-copy.button {
+    min-height: var(--control-xs);
+    padding: 0 0.5rem;
+    border-color: transparent;
+    background: transparent;
+    font-size: 0.75rem;
+}
+
+.code-frame-copy.button:hover {
+    background: var(--tint);
+}
+
+/* The frame draws the box; the code inside it does not. */
+.code-frame pre,
+.code-frame .example {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+/* Inside a panel that already has a border, the frame only adds its header. */
+.build-panel .code-frame,
+.examples-code .code-frame {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.outcome {
+    display: block;
+    min-height: 3.5rem;
+    padding: var(--pad-block);
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line));
+    background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+}
+
+/* A failure is information, not an alarm: tinted with the stop colour. */
+.outcome[data-kind='failure'],
+.outcome[data-kind='error'] {
+    border-color: color-mix(in oklab, var(--hue-3) 60%, var(--line));
+    background: color-mix(in oklab, var(--hue-3) 6%, var(--surface));
+}
+
+.skeleton {
+    display: block;
+    height: 1rem;
+    width: 40%;
+    border-radius: var(--radius-xs);
+    background: var(--line);
+}
+
+/* Home */
+
+.home > section:not(.hero) {
+    padding-block: clamp(5rem, 10vw, 9rem);
+}
+
+.section-title {
+    font-size: clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 2.5rem;
+}
+
+.hero {
+    position: relative;
+    padding-block: 4rem 3rem;
+}
+
+.page-shader {
+    /* Every page's background: fixed, so the whole page shares one field. */
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* Hidden until its first frame, which is the plain page colour: the teal blooms in from there. */
+    opacity: 0;
+}
+
+.page-shader[data-running] {
+    opacity: 1;
+}
+
+/* Film grain at the screen's own resolution, over the softer, scaled-up shader. Static. */
+.page-shader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--grain) 0 0 / var(--grain-size);
+    opacity: 0.75;
+}
+
+@media (prefers-color-scheme: dark) {
+    .page-shader::after {
+        opacity: 1;
+    }
+}
+
+.page-shader canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-title {
+    max-width: 72rem;
+    font-size: clamp(1.9rem, 4.2vw + 1rem, 5rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    margin-bottom: 2.5rem;
+}
+
+.pill {
+    display: inline-block;
+    padding: 0.05em 0.4em 0.1em;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    border-radius: var(--pill);
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    vertical-align: 0.08em;
+}
+
+.hero-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+}
+
+.hero-body > * {
+    min-width: 0;
+}
+
+.lede {
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 34ch;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.demo {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.demo-code {
+    padding: var(--pad-strip);
+    background: var(--surface);
+    font-size: 0.75rem;
+    line-height: 1.55;
+}
+
+.demo-io {
+    padding: var(--pad-strip);
+}
+
+.demo-io .outcome {
+    margin-top: 0.75rem;
+}
+
+/* The headline is there from the first frame; copy and demo settle in right after. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero-copy,
+    .demo {
+        animation: rise 0.5s var(--ease-out) both;
+    }
+
+    .demo {
+        animation-delay: 0.08s;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+        filter: blur(4px);
+    }
+}
+
+/* Bento: 6 columns, A 4x2, B and C 2x1 beside it, D and E 3x1 below. */
+
+.bento {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-flow: dense;
+    gap: 1rem;
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: var(--pad-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.cell:hover {
+    border-color: var(--line-hover);
+}
+
+.cell h3 {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.cell p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.cell pre {
+    padding: var(--pad-block);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 0.78rem;
+}
+
+.cell-error {
+    background:
+        radial-gradient(
+            90% 70% at 100% 0%,
+            color-mix(in srgb, var(--accent) 14%, transparent),
+            transparent
+        ),
+        var(--surface);
+}
+
+.cell-error .cell-out {
+    border: 1px solid color-mix(in oklab, var(--hue-3) 30%, var(--line));
+    background: color-mix(in oklab, var(--hue-3) 6%, var(--bg));
+    font-size: 0.85rem;
+}
+
+.cell-types pre,
+.cell-recursion pre {
+    font-size: 0.72rem;
+}
+
+.cell-type code {
+    color: var(--accent);
+}
+
+.cell-note {
+    font: 0.8rem var(--mono);
+}
+
+.cell-entries ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.cell-entries li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+}
+
+.cell-entries li span {
+    color: var(--muted);
+}
+
+.cell-agents {
+    background: var(--tint);
+}
+
+.cell-agents .code-block {
+    margin: auto 0 0;
+}
+
+.cell-agents .code-block pre {
+    background: var(--bg);
+}
+
+/* Function finder */
+
+.finder-section {
+    background: var(--surface);
+}
+
+.finder-section .field,
+.finder-section .chip {
+    background: var(--bg);
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.results li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+}
+
+.results li + li {
+    border-top: 1px solid var(--line);
+}
+
+.result-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.result-names a {
+    text-decoration: none;
+}
+
+.result-names code {
+    color: var(--accent);
+}
+
+.result-names {
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.result-intent {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.result-intent code {
+    font-size: 0.85em;
+}
+
+/* The AI search switch: opt-in for the in-browser model, with its download loader. */
+.ai-switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: -0.25rem 0 1.5rem;
+    padding: var(--pad-block);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--frost), var(--glass-inset);
+    box-shadow: var(--edge);
+}
+
+.ai-switch[data-status='ready'] {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-line));
+    background:
+        var(--frost), color-mix(in srgb, var(--accent) 6%, var(--glass-inset));
+}
+
+.ai-switch-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--glass-control);
+    color: var(--text);
+    font: 500 0.9rem var(--sans);
+    cursor: pointer;
+    min-height: var(--control-sm);
+}
+
+.ai-switch-control:hover {
+    border-color: var(--line-hover);
+}
+
+.ai-switch-track {
+    position: relative;
+    width: 2.4rem;
+    height: 1.35rem;
+    border-radius: var(--pill);
+    background: color-mix(in srgb, var(--muted) 30%, transparent);
+    transition: background-color 200ms var(--ease-out);
+}
+
+.ai-switch-thumb {
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 25%, transparent);
+    transition: transform 200ms var(--ease-out);
+}
+
+.ai-switch-control[aria-checked='true'] .ai-switch-track {
+    background: var(--accent);
+}
+
+.ai-switch-control[aria-checked='true'] .ai-switch-thumb {
+    transform: translateX(1.05rem);
+}
+
+/* While loading, the thumb turns into a spinner. */
+.ai-switch[data-status='loading'] .ai-switch-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0.15rem;
+    border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: ai-spin 0.8s linear infinite;
+}
+
+.ai-switch-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    flex: 1 1 18rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.ai-switch[data-status='error'] .ai-switch-state {
+    color: var(--hue-3);
+}
+
+.ai-loader {
+    position: relative;
+    overflow: hidden;
+    width: 9rem;
+    height: 0.35rem;
+    border-radius: var(--pill);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.ai-loader-bar {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-out);
+}
+
+/* A light sweeps the bar: the download is alive even between progress events. */
+.ai-loader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--bg) 70%, transparent),
+        transparent
+    );
+    transform: translateX(-100%);
+    animation: ai-sweep 1.4s var(--ease-out) infinite;
+}
+
+.ai-details {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.ai-details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ai-details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* A chevron drawn with two borders; it turns down when open. */
+.ai-details summary::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 200ms var(--ease-out);
+}
+
+.ai-details[open] summary::after {
+    transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.ai-details summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.ai-details summary:focus-visible {
+    border-radius: var(--radius-xs);
+}
+
+.ai-facts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+}
+
+.ai-facts > div {
+    padding: var(--pad-block);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-sm);
+    background: var(--glass-control);
+}
+
+.ai-facts dt {
+    margin-bottom: 0.125rem;
+    color: var(--text);
+    font-weight: 500;
+}
+
+.ai-facts dd {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.ai-facts code {
+    font-size: 0.9em;
+}
+
+@media (min-width: 640px) {
+    .ai-switch:not(.compact) .ai-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ai-details[open] .ai-facts {
+        animation: ai-facts-in 240ms var(--ease-out);
+    }
+}
+
+@keyframes ai-facts-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.search-ai,
+.search-ai[data-status='ready'] {
+    margin: 0;
+    padding: 0.75rem 1.25rem 1rem;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.search-ai .ai-switch-state {
+    flex-basis: 12rem;
+}
+
+@keyframes ai-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes ai-sweep {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-switch[data-status='loading'] .ai-switch-thumb::after,
+    .ai-loader::after {
+        animation: none;
+    }
+}
+
+/* Calculator chapter: one panel; Back and Next grow the grammar a step at a time. */
+
+.build-grid {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.5rem;
+}
+
+/* Grid children shrink to the column, so wide code scrolls instead of stretching it. */
+.build-grid > * {
+    min-width: 0;
+}
+
+.build-count {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.build-story-text {
+    min-height: 11rem;
+    animation: example-in 240ms var(--ease-out);
+}
+
+.build-story-text h3 {
+    font-size: clamp(1.35rem, 1.2vw + 1rem, 1.85rem);
+    letter-spacing: -0.025em;
+}
+
+.build-story-text p {
+    max-width: 46ch;
+    color: var(--muted);
+}
+
+.build-nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.build-nav .button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.build-panel {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+
+.build-code {
+    padding: var(--pad-strip);
+    background: var(--surface);
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.build-line {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    /* Arrivals wait for the folding lines to clear, then open top-down. */
+    transition:
+        grid-template-rows 360ms var(--ease-out),
+        opacity 360ms var(--ease-out),
+        filter 360ms var(--ease-out),
+        background-color 360ms var(--ease-out);
+    transition-delay: calc(180ms + var(--order, 0) * 40ms);
+}
+
+.build-line > span {
+    display: block;
+    min-height: 0;
+    /* Clip only the height (for the fold); wide lines scroll with the panel instead of being cut off. */
+    overflow-x: visible;
+    overflow-y: clip;
+}
+
+.build-line[data-state='hidden'] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    filter: blur(4px);
+    /* Folding lines go first and fast. */
+    transition-duration: 180ms;
+    transition-delay: 0s;
+}
+
+/* What this step added stays marked while it is the step being read. */
+.build-line[data-state='new'] {
+    background: color-mix(in oklab, var(--accent) 11%, transparent);
+}
+
+.build-io {
+    padding: var(--pad-strip);
+}
+
+.build-io .outcome {
+    margin-top: 0.75rem;
+}
+
+/* The code area keeps one height across steps, so the page below never jumps. */
+.build-stage .build-code {
+    height: 14rem;
+    overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+    .build-grid {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+        gap: 4rem;
+    }
+
+    .build-story {
+        position: sticky;
+        top: 6rem;
+        padding-top: 1rem;
+    }
+
+    .build-stage .build-code {
+        height: 24rem;
+    }
+}
+
+/* Examples */
+
+.examples-io-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.examples-io-head label {
+    margin: 0;
+}
+
+.examples-more {
+    margin-top: 1.25rem;
+    color: var(--muted);
+}
+
+.examples-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.examples-tab {
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--muted);
+    font: 500 0.9rem var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: var(--control-sm);
+    display: inline-flex;
+    align-items: center;
+}
+
+.examples-tab:hover {
+    color: var(--text);
+    border-color: var(--line-hover);
+}
+
+.examples-tab[aria-selected='true'] {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--tint);
+}
+
+.examples-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.examples-body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    min-height: 26rem;
+}
+
+.examples-code {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: var(--pad-surface);
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.examples-code h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+}
+
+.examples-code header p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.examples-code pre {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-x: auto;
+}
+
+.examples-io {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: var(--pad-surface);
+}
+
+.examples-io label {
+    margin: 0;
+}
+
+/* The input wraps and grows with its content, so long inputs show whole. */
+.examples-io .parsed-field {
+    field-sizing: content;
+    min-height: 3.5rem;
+    resize: vertical;
+}
+
+.examples-io .button {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+@media (max-width: 899px) {
+    .examples-tabs {
+        flex-wrap: nowrap;
+        margin-inline: -1.25rem;
+        padding-inline: 1.25rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 1.25rem;
+        scrollbar-width: none;
+        /* The fade says there are more tabs off to the right. */
+        mask-image: linear-gradient(90deg, black 85%, transparent);
+    }
+
+    .examples-tab {
+        flex: none;
+        scroll-snap-align: start;
+    }
+
+    .examples-body {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .examples-code {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* A switched example settles in, so the change reads as a change. */
+    .examples-body {
+        animation: example-in 240ms var(--ease-out);
+    }
+}
+
+@keyframes option-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+        filter: blur(3px);
+    }
+}
+
+@keyframes example-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+        filter: blur(6px);
+    }
+}
+
+/* Closing call to action */
+
+.cta {
+    text-align: center;
+}
+
+.cta h2 {
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    letter-spacing: -0.045em;
+    margin-bottom: 2rem;
+}
+
+.cta-install {
+    display: inline-block;
+}
+
+.cta-install pre {
+    padding: 1.25rem 7rem 1.25rem 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: var(--pill);
+    background: var(--tint);
+    font-size: clamp(1rem, 1.5vw + 0.5rem, 1.5rem);
+}
+
+.cta-install .button {
+    top: 50%;
+    right: 0.9rem;
+    transform: translateY(-50%);
+}
+
+.cta p {
+    margin: 1rem auto 0;
+    color: var(--muted);
+}
+
+/* API reference */
+
+.api {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'side' 'main';
+    gap: 1.5rem 2rem;
+    padding-block: var(--page-block);
+}
+
+.api-title {
+    grid-area: title;
+}
+
+.api-side {
+    grid-area: side;
+}
+
+.api-main {
+    grid-area: main;
+}
+
+/* Phones: the module links only; desktop adds every export under its module. */
+.api-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 1rem;
+}
+
+.api-index ul {
+    display: none;
+}
+
+.api-index a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.api-index a:hover,
+.api-index a[aria-current] {
+    color: var(--text);
+}
+
+.api-index-module span {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+}
+
+/* Prose stays at a readable measure; code blocks keep the full width. */
+.api-main p {
+    max-width: 40rem;
+    text-wrap: pretty;
+}
+
+.api-main h2 {
+    padding-top: 2rem;
+    scroll-margin-top: 96px;
+}
+
+.api-tagline {
+    color: var(--muted);
+}
+
+/* Each export on its own card: the text never sits on the moving background.
+   Mostly opaque instead of blurred, since a live blur on 145 cards would cost every frame. */
+.entry {
+    margin-bottom: 1rem;
+    padding: var(--pad-surface);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius);
+    background: var(--frost), color-mix(in srgb, var(--bg) 86%, transparent);
+    box-shadow: var(--edge), var(--shadow-panel);
+    scroll-margin-top: 96px;
+}
+
+.entry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.entry-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.entry > p {
+    color: var(--text);
+}
+
+.entry .code-frame {
+    margin: 1rem 0 0;
+}
+
+/* The entry you jumped to flashes once, so the eye lands on it. */
+.entry:target {
+    animation: entry-found 1.6s var(--ease-out);
+}
+
+.entry:target h3 a {
+    color: var(--accent);
+}
+
+@keyframes entry-found {
+    from {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+}
+
+.entry h3 a {
+    font-family: var(--mono);
+    text-decoration: none;
+}
+
+.entry h3 a:hover {
+    color: var(--accent);
+}
+
+.signature,
+.example {
+    padding: var(--pad-block);
+    border-radius: var(--radius);
+    background: var(--surface);
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+}
+
+.signature {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.example {
+    background: transparent;
+    border: 1px solid var(--line);
+}
+
+/* Playground */
+
+/* Here the input and result sit beside the editor, not inside a panel, so they share its radius. */
+.playground-grid .field,
+.playground-grid .outcome {
+    border-radius: var(--radius);
+}
+
+.playground {
+    padding-block: var(--page-block);
+}
+
+.playground-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.example-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--muted);
+}
+
+/* A native select, so keyboard and screen readers work as people expect; the chevron is two gradients. */
+.example-pick select {
+    appearance: none;
+    min-width: 13rem;
+    padding: 0 2.25rem 0 1rem;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--pill);
+    background:
+        linear-gradient(45deg, transparent 50%, currentColor 50%) right 1.15rem
+            center / 0.35rem 0.35rem no-repeat,
+        linear-gradient(135deg, currentColor 50%, transparent 50%) right 0.8rem
+            center / 0.35rem 0.35rem no-repeat,
+        var(--glass-control);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: var(--edge);
+    color: var(--text);
+    font: 500 0.95rem var(--sans);
+    cursor: pointer;
+    min-height: var(--control);
+}
+
+.example-pick select:hover {
+    border-color: var(--line-hover);
+}
+
+.playground-about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-height: 2.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.playground-about p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.playground-edit h2,
+.playground-out label {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.playground-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.playground-out .parsed-field {
+    field-sizing: content;
+    min-height: 3.5rem;
+    max-height: 16rem;
+    resize: vertical;
+}
+
+.playground-out-head h2[data-kind='value'] {
+    color: var(--accent);
+}
+
+.playground-out-head h2[data-kind='failure'],
+.playground-out-head h2[data-kind='error'] {
+    color: var(--hue-3);
+}
+
+.playground-consent {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: var(--pad-block);
+    border: 1px solid color-mix(in srgb, var(--hue-1) 40%, var(--glass-line));
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--hue-1) 7%, var(--glass-inset));
+}
+
+.playground-consent p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.playground-trace {
+    margin-top: 1.25rem;
+}
+
+.playground-trace summary {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.playground-bar h1 {
+    font-size: 2rem;
+    margin: 0;
+}
+
+.playground-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+.playground-edit .code-editor,
+.editor-fallback {
+    margin-bottom: 0.75rem;
+}
+
+.editor-fallback {
+    min-height: min(18rem, 40dvh);
+}
+
+.cm-export-info {
+    max-width: 28rem;
+    padding: var(--pad-block-sm);
+    font: 0.85rem/1.5 var(--sans);
+}
+
+.cm-export-info pre {
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+}
+
+.cm-export-info p {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+}
+
+.cm-export-info a {
+    color: var(--accent);
+    font-size: 0.8rem;
+}
+
+.playground-out-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.playground-out .playground-out-head h2 {
+    margin-right: auto;
+}
+
+.playground-out h2 {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.trace {
+    padding: var(--pad-block);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    max-height: 22rem;
+    font-size: 0.8rem;
+}
+
+@media (min-width: 768px) {
+    .wide-only {
+        display: inline;
+    }
+
+    .search-trigger kbd {
+        display: inline;
+    }
+
+    .header-pill,
+    .header nav {
+        gap: 1.5rem;
+    }
+
+    .bento {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cell-error {
+        grid-column: span 2;
+    }
+
+    .results li {
+        grid-template-columns: 15rem 1fr;
+        align-items: baseline;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero {
+        padding-block: 5rem 5rem;
+    }
+
+    .hero-body {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+    }
+
+    .bento {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .cell-error {
+        grid-column: span 4;
+        grid-row: span 2;
+    }
+
+    .cell-types,
+    .cell-recursion {
+        grid-column: span 2;
+    }
+
+    .cell-entries,
+    .cell-agents {
+        grid-column: span 3;
+    }
+
+    .api {
+        grid-template-columns: 220px minmax(0, 1fr);
+        grid-template-areas: 'side title' 'side main';
+    }
+
+    /* A glass panel, so the index stays readable over the moving background. */
+    .api-side {
+        position: sticky;
+        top: 84px;
+        align-self: start;
+        padding: 1rem 0.75rem 0.75rem 1rem;
+        border: 1px solid var(--glass-line);
+        border-radius: var(--radius);
+        background: var(--frost), var(--glass);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: var(--edge), var(--shadow-panel);
+    }
+
+    .api-index {
+        display: block;
+        max-height: calc(100dvh - 84px - 9.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .api-index-module {
+        display: block;
+        margin-top: 0.75rem;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .api-index ul {
+        display: block;
+        margin: 0.25rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .api-index li a {
+        display: block;
+        padding: 0.125rem 0 0.125rem 0.75rem;
+        border-left: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 0.8rem;
+    }
+
+    .api-index li a[aria-current] {
+        border-left-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .playground-grid {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+
+    /* The result stays in view while the code scrolls. */
+    .playground-out {
+        position: sticky;
+        top: 6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Keep the fades that say what changed; drop anything that moves or resizes. */
+    .button {
+        transition:
+            color var(--hover),
+            border-color var(--hover),
+            background-color var(--hover);
+    }
+
+    .button:active {
+        transform: none;
+    }
+
+    .build-line,
+    .build-line[data-state='hidden'] {
+        transition:
+            opacity 150ms ease,
+            background-color 150ms ease;
+        transition-delay: 0s;
+    }
+
+    .build-story-text {
+        animation: none;
+    }
+}
+
+/* Agents */
+
+.agents {
+    padding-block: var(--page-block);
+}
+
+.agents .lede {
+    max-width: 60ch;
+    margin-bottom: 2.5rem;
+}
+
+.console {
+    display: grid;
+    gap: 1rem;
+    padding: var(--pad-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.console > .help {
+    max-width: 38rem;
+}
+
+.console-form {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+}
+
+.console-field {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.console-field .muted {
+    margin-left: 0.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.console .outcome pre {
+    max-height: 32rem;
+    overflow: auto;
+    white-space: pre-wrap;
+}
+
+.agents-setup {
+    display: grid;
+    /* minmax(0, 1fr): the long install command scrolls instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 4rem;
+}
+
+.agents-setup h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.35rem;
+}
+
+.agents-setup p {
+    max-width: 60ch;
+    margin-bottom: 1rem;
+    color: var(--muted);
+}
+
+.status {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+}
+
+.status[data-on='true'] {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+@media (min-width: 768px) {
+    .agents-setup {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Glass surfaces. Declared last so they win over each panel's own fill. */
+.demo,
+.cell,
+.build-panel,
+.examples-panel,
+.search,
+.finder-section,
+.console {
+    border-color: var(--glass-line);
+    background: var(--frost), var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--edge), var(--shadow-panel);
+}
+
+/* The dialog floats above everything, so it keeps the deepest shadow. */
+.search {
+    box-shadow: var(--edge), var(--shadow-overlay);
+}
+
+.demo-code,
+.build-code,
+.examples-code,
+.cell pre,
+.code-block pre,
+.cell-agents .code-block pre {
+    background: var(--glass-inset);
+}
+
+/* The API page repeats this 145 times: translucent, but no live blur, so scrolling stays smooth. */
+.example {
+    border-color: var(--glass-line);
+    background: var(--frost), var(--glass-inset);
+}
+
+.examples-code {
+    border-color: var(--glass-line);
+}
+
+/* Controls: lighter glass pills that keep their own blur. */
+.button:not(.primary),
+.search-trigger,
+.examples-tab,
+.chip,
+.parse-legend button {
+    background: var(--glass-control);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: var(--edge);
+}
+
+.examples-tab[aria-selected='true'] {
+    background: color-mix(in srgb, var(--accent) 14%, var(--glass-control));
+}
+
+.parse-legend button {
+    background: color-mix(in srgb, var(--hue) 10%, var(--glass-control));
+}
+
+.field {
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+
+kbd {
+    background: var(--glass-control);
+}
+
+.outcome {
+    background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+.outcome[data-kind='failure'],
+.outcome[data-kind='error'] {
+    background: color-mix(in oklab, var(--hue-3) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* @starting-style gives the opening a start; allow-discrete keeps it on screen while it closes. */
+    .search {
+        transform-origin: 50% 0;
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        transition:
+            opacity 160ms ease,
+            transform 160ms ease,
+            overlay 160ms allow-discrete,
+            display 160ms allow-discrete;
+    }
+
+    .search[open] {
+        opacity: 1;
+        transform: none;
+        transition-duration: 300ms;
+        transition-timing-function: var(--ease-out);
+    }
+
+    @starting-style {
+        .search[open] {
+            opacity: 0;
+            transform: translateY(-12px) scale(0.97);
+        }
+    }
+
+    /* The page behind blurs in, instead of switching to blurred. */
+    .search::backdrop {
+        opacity: 0;
+        -webkit-backdrop-filter: blur(0);
+        backdrop-filter: blur(0);
+        transition:
+            opacity 160ms ease,
+            -webkit-backdrop-filter 160ms ease,
+            backdrop-filter 160ms ease,
+            overlay 160ms allow-discrete,
+            display 160ms allow-discrete;
+    }
+
+    .search[open]::backdrop {
+        opacity: 1;
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        backdrop-filter: blur(14px) saturate(140%);
+        transition-duration: 360ms;
+        transition-timing-function: var(--ease-out);
+    }
+
+    @starting-style {
+        .search[open]::backdrop {
+            opacity: 0;
+            -webkit-backdrop-filter: blur(0);
+            backdrop-filter: blur(0);
+        }
+    }
+
+    /* Only the empty state eases in: rows re-render on every keystroke, so animating them flickers. */
+    .search-empty {
+        animation: option-in 240ms var(--ease-out) both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .build-line[data-state='hidden'] {
+        filter: none;
+    }
+
+    .entry:target {
+        animation: none;
+    }
+
+    /* The top button only fades; Nuxt already skips page transitions here. */
+    .to-top,
+    .to-top:active {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .api-side,
+    .demo,
+    .cell,
+    .build-panel,
+    .examples-panel,
+    .search,
+    .finder-section,
+    .example,
+    .console,
+    .button:not(.primary),
+    .search-trigger,
+    .examples-tab,
+    .chip,
+    .parse-legend button,
+    .to-top,
+    .ai-switch-control,
+    .example-pick select,
+    .ai-facts > div {
+        background: var(--bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .demo-code,
+    .build-code,
+    .examples-code,
+    .cell pre,
+    .code-block pre,
+    .cell-agents .code-block pre,
+    .field,
+    .ai-switch:not(.search-ai) {
+        background: var(--surface);
+    }
+}
