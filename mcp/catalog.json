@@ -81,7 +81,7 @@
         {
             "group": "Matching a single thing",
             "intent": "a fixed number of characters, or a run",
-            "names": ["take", "takeWhile"]
+            "names": ["take", "takeWhile", "takeUntil"]
         },
         {
             "group": "Matching a single thing",
@@ -619,6 +619,15 @@
             "example": "take(3)('abcdef') // { ok: true, value: 'abc', index: 3 }\n ",
             "file": "src/terminals/take.ts",
             "signature": "take(count: number): Parser<string>"
+        },
+        {
+            "name": "takeUntil",
+            "module": "terminals",
+            "entry": "unitas/terminals",
+            "description": "Parse the text up to a delimiter, without consuming it. Fails if the delimiter never follows.",
+            "example": "takeUntil(':')('host: x') // { ok: true, value: 'host', index: 4 }\ntakeUntil(' in ')('a b in c') // { ok: true, value: 'a b', index: 3 }\ntakeUntil(':')('host') // { ok: false, index: 0, expected: [\"text followed by ':'\"] }\n ",
+            "file": "src/terminals/takeUntil.ts",
+            "signature": "takeUntil(delimiter: string): Parser<string>"
         },
         {
             "name": "takeWhile",
@@ -1683,6 +1692,7 @@
         "src/terminals/string.ts": "import { reject } from '../core/failure';\nimport { create } from '../core/parser';\nimport { success } from '../core/success';\n\n/**\n * Parse a specific string.\n *\n * @example\n * string('hello')('hello world') // { ok: true, value: 'hello', index: 5 }\n */\nexport const string = <S extends string>(str: S) => {\n    const described = [`'${str}'`];\n    const { length } = str;\n\n    return create<S>((input, index = 0, ctx) => {\n        return input.startsWith(str, index)\n            ? success(str, index + length)\n            : reject(ctx, index, described);\n    });\n};\n",
         "src/terminals/stringOf.ts": "import { reject } from '../core/failure';\nimport { create } from '../core/parser';\nimport { success } from '../core/success';\n\n/**\n * Parse any one character from a string of characters, like `charOf` with a\n * string.\n *\n * @example\n * stringOf('abc')('abcdef') // { ok: true, value: 'a', index: 1 }\n */\nexport const stringOf = (chars: string) => {\n    const described = [`one of '${chars}'`];\n\n    return create<string>((input, index = 0, ctx) =>\n        index < input.length && chars.includes(input[index])\n            ? success(input[index], index + 1)\n            : reject(ctx, index, described),\n    );\n};\n",
         "src/terminals/take.ts": "import { reject } from '../core/failure';\nimport { create } from '../core/parser';\nimport { success } from '../core/success';\n\n/**\n * Parse exactly `count` characters, whatever they are.\n *\n * @example\n * take(3)('abcdef') // { ok: true, value: 'abc', index: 3 }\n */\nexport const take = (count: number) => {\n    const described = [`${count} more character${count === 1 ? '' : 's'}`];\n\n    return create<string>((input, index = 0, ctx) =>\n        input.length - index >= count\n            ? success(input.slice(index, index + count), index + count)\n            : reject(ctx, index, described),\n    );\n};\n",
+        "src/terminals/takeUntil.ts": "import { reject } from '../core/failure';\nimport { create } from '../core/parser';\nimport { success } from '../core/success';\n\n/**\n * Parse the text up to a delimiter, without consuming it. Fails if the delimiter\n * never follows.\n *\n * @example\n * takeUntil(':')('host: x') // { ok: true, value: 'host', index: 4 }\n * takeUntil(' in ')('a b in c') // { ok: true, value: 'a b', index: 3 }\n * takeUntil(':')('host') // { ok: false, index: 0, expected: [\"text followed by ':'\"] }\n */\nexport const takeUntil = (delimiter: string) => {\n    if (delimiter === '') {\n        throw new Error('takeUntil needs a non-empty delimiter');\n    }\n    const described = [`text followed by '${delimiter}'`];\n\n    return create<string>((input, index = 0, ctx) => {\n        const end = input.indexOf(delimiter, index);\n\n        return end === -1\n            ? reject(ctx, index, described)\n            : success(input.slice(index, end), end);\n    });\n};\n",
         "src/terminals/takeWhile.ts": "import { create } from '../core/parser';\nimport { success } from '../core/success';\n\n/**\n * Parse characters while a predicate holds. Never fails, and may match nothing.\n *\n * @example\n * takeWhile((c) => c !== 'x')('abcx') // { ok: true, value: 'abc', index: 3 }\n * takeWhile((c) => c !== 'x')('xyz') // { ok: true, value: '', index: 0 }\n */\nexport const takeWhile = (predicate: (char: string) => boolean) => {\n    return create<string>((input, index = 0) => {\n        let end = index;\n        while (end < input.length && predicate(input[end])) {\n            end++;\n        }\n\n        return success(input.slice(index, end), end);\n    });\n};\n",
         "src/terminals/token.ts": "import { lexeme } from '../combinators/lexeme';\nimport { create } from '../core/parser';\nimport { string } from './string';\n\n/**\n * Parse a string and the whitespace after it, whatever follows. Unlike `word`,\n * it also matches `let` at the start of `let1`.\n *\n * @example\n * token('let')('let x') // { ok: true, value: 'let', index: 4 }\n * token('let')('let1') // { ok: true, value: 'let', index: 3 }\n * token('let')('let  x') // { ok: true, value: 'let', index: 5 }\n */\nexport const token = <T extends string>(input: T) => {\n    return create<T>(lexeme(string(input)));\n};\n",
         "src/terminals/word.ts": "import { lexeme } from '../combinators/lexeme';\nimport { map } from '../combinators/map';\nimport { sequence } from '../combinators/sequence';\nimport { create } from '../core/parser';\nimport { regex } from './regex';\nimport { string } from './string';\n\n/**\n * Parse a keyword and the whitespace after it, failing if a word character\n * follows. So `let` matches in `let x` but not in `let1`.\n *\n * @example\n * word('let')('let x') // { ok: true, value: 'let', index: 4 }\n * word('let')('let1') // { ok: false, index: 3, expected: ['end of word'] }\n * word('if')('if (x)') // { ok: true, value: 'if', index: 3 }\n */\n// Named so a failure reads \"expected end of word\", not the lookahead's regex source.\nconst boundary = regex(/(?!\\w)/, 'end of word');\n\nexport const word = (targetWord: string) => {\n    return create<string>(\n        lexeme(map(sequence(string(targetWord), boundary), ([w]) => w)),\n    );\n};\n",

@@ -10,6 +10,7 @@ export * from './satisfy';
 export * from './string';
 export * from './stringOf';
 export * from './take';
+export * from './takeUntil';
 export * from './takeWhile';
 export * from './token';
 export * from './word';

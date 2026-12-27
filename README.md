@@ -50,7 +50,7 @@ run(commit, 'feat(site) theme toggle');
 
 - No dependencies, ESM only, typed throughout.
 - Five entry points, so a bundler only pulls in what you import.
-- 145 exports, grouped by what they do and [indexed below](#api-index).
+- 146 exports, grouped by what they do and [indexed below](#api-index).
 - `grammar` lets rules refer to each other, and to themselves, without forward declarations.
 
 > **Note:** This library is in active development. The API may change before v1.0.0.
@@ -95,7 +95,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | a character passing a predicate                           | `satisfy`                                                                                  |
 | a regular expression                                      | `regex`                                                                                    |
 | a regular expression, keeping its capture groups          | `groups`, `namedGroups`                                                                    |
-| a fixed number of characters, or a run                    | `take`, `takeWhile`                                                                        |
+| a fixed number of characters, or a run                    | `take`, `takeWhile`, `takeUntil`                                                           |
 | a keyword not glued to more word characters               | `word`                                                                                     |
 | a word that must end at whitespace or the end of input    | `term`                                                                                     |
 | a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
@@ -436,7 +436,7 @@ Types, constructors and the grammar runner. **17** exports — [full reference �
 
 ### Terminals — `unitas/terminals`
 
-Factories that match the input string directly. **16** exports — [full reference →][api-terminals]
+Factories that match the input string directly. **17** exports — [full reference →][api-terminals]
 
 |                                          |                                                                                        |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -453,6 +453,7 @@ Factories that match the input string directly. **16** exports — [full referen
 | [`string`][terminals-string]             | Parse a specific string.                                                               |
 | [`stringOf`][terminals-stringof]         | Parse any one character from a string of characters, like `charOf` with a string.      |
 | [`take`][terminals-take]                 | Parse exactly `count` characters, whatever they are.                                   |
+| [`takeUntil`][terminals-takeuntil]       | Parse the text up to a delimiter, without consuming it.                                |
 | [`takeWhile`][terminals-takewhile]       | Parse characters while a predicate holds.                                              |
 | [`token`][terminals-token]               | Parse a string and the whitespace after it, whatever follows.                          |
 | [`word`][terminals-word]                 | Parse a keyword and the whitespace after it, failing if a word character follows.      |
@@ -622,6 +623,7 @@ Plain helpers for `map` callbacks. **8** exports — [full reference →][api-ut
 [terminals-string]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#string
 [terminals-stringof]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#stringof
 [terminals-take]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#take
+[terminals-takeuntil]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#takeuntil
 [terminals-takewhile]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#takewhile
 [terminals-token]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#token
 [terminals-word]: https://github.com/sovrin/unitas/blob/master/doc/api/terminals.md#word

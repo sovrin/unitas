@@ -87,6 +87,7 @@ const QUERIES = [
     ['character matching a predicate function', ['satisfy']],
     ['take the next n characters', ['take']],
     ['consume characters while a condition holds', ['takeWhile']],
+    ['text up to a delimiter string', ['takeUntil']],
     ['keep only the middle of three results', ['inner', 'nth']],
     ['keep the left result of two parsers', ['left']],
     ['join an array of strings into one string', ['join', 'concat', 'fuse']],

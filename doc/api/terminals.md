@@ -12,7 +12,7 @@ import { char, string, regex } from 'unitas/terminals';
 
 ## Index
 
-16 exports: [`abbreviation`](#abbreviation) · [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
+17 exports: [`abbreviation`](#abbreviation) · [`caseless`](#caseless) · [`char`](#char) · [`charOf`](#charof) · [`groups`](#groups) · [`namedGroups`](#namedgroups) · [`noneOf`](#noneof) · [`oneOf`](#oneof) · [`regex`](#regex) · [`satisfy`](#satisfy) · [`string`](#string) · [`stringOf`](#stringof) · [`take`](#take) · [`takeUntil`](#takeuntil) · [`takeWhile`](#takewhile) · [`token`](#token) · [`word`](#word)
 
 ## Reference
 
@@ -128,6 +128,16 @@ Parse exactly `count` characters, whatever they are.
 
 ```typescript
 take(3)('abcdef'); // { ok: true, value: 'abc', index: 3 }
+```
+
+### `takeUntil`
+
+Parse the text up to a delimiter, without consuming it. Fails if the delimiter never follows.
+
+```typescript
+takeUntil(':')('host: x'); // { ok: true, value: 'host', index: 4 }
+takeUntil(' in ')('a b in c'); // { ok: true, value: 'a b', index: 3 }
+takeUntil(':')('host'); // { ok: false, index: 0, expected: ["text followed by ':'"] }
 ```
 
 ### `takeWhile`

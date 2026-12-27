@@ -1104,6 +1104,19 @@ describe('examples from source', () => {
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });
         });
 
+        it('takeUntil: never follows.', () => {
+            const result0 = takeUntil(':')('host: x');
+            expect(result0).toEqual({ ok: true, value: 'host', index: 4 });
+            const result1 = takeUntil(' in ')('a b in c');
+            expect(result1).toEqual({ ok: true, value: 'a b', index: 3 });
+            const result2 = takeUntil(':')('host');
+            expect(result2).toEqual({
+                ok: false,
+                index: 0,
+                expected: ["text followed by ':'"],
+            });
+        });
+
         it('takeWhile: Parse characters while a predicate holds. Never fails, and may match nothing.', () => {
             const result0 = takeWhile((c) => c !== 'x')('abcx');
             expect(result0).toEqual({ ok: true, value: 'abc', index: 3 });

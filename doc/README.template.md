@@ -95,7 +95,7 @@ The library is broad on purpose: each function does one small thing, so grammars
 | a character passing a predicate                           | `satisfy`                                                                                  |
 | a regular expression                                      | `regex`                                                                                    |
 | a regular expression, keeping its capture groups          | `groups`, `namedGroups`                                                                    |
-| a fixed number of characters, or a run                    | `take`, `takeWhile`                                                                        |
+| a fixed number of characters, or a run                    | `take`, `takeWhile`, `takeUntil`                                                                      |
 | a keyword not glued to more word characters               | `word`                                                                                     |
 | a word that must end at whitespace or the end of input    | `term`                                                                                     |
 | a token, eating trailing whitespace                       | `token`, `lexeme`                                                                          |
