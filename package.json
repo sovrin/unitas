@@ -85,7 +85,7 @@
         "build:watch": "tsdown --watch",
         "test": "vitest run",
         "test:watch": "vitest",
-        "test:types": "attw --pack .",
+        "test:types": "attw --pack . --profile esm-only",
         "test:extract": "tsx bin/extract-examples.mjs && oxfmt ./test/examples.test.ts",
         "test:coverage": "vitest run --coverage",
         "eval:mcp": "node bin/eval-mcp.mjs",
