@@ -424,14 +424,7 @@ Other clients take the same command in their MCP config: `npx -y -p unitas unita
 
 ## Contributing
 
-```bash
-npm test                  # run the suite
-npm run build             # compile to dist/
-npm run generate:index    # regenerate barrel files after adding a source file
-npm run generate:readme   # regenerate README.md and doc/api/ from JSDoc
-```
-
-Every export lives in its own file with a co-located test and a JSDoc `@example`. Those examples are the single source of truth: they are extracted into `test/examples.test.ts` and into the documentation, so they cannot drift.
+[CONTRIBUTING.md](https://github.com/sovrin/unitas/blob/master/CONTRIBUTING.md) explains how to report a bug, suggest a parser or send a pull request. There is also a [code of conduct](https://github.com/sovrin/unitas/blob/master/CODE_OF_CONDUCT.md).
 
 ## License
 
